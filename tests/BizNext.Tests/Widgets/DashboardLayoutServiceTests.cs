@@ -70,6 +70,23 @@ public sealed class DashboardLayoutServiceTests
     }
 
     [Fact]
+    public void SizeMustStayWithinDescriptorBounds()
+    {
+        var descriptor = new WidgetDescriptor(
+            "a", "A", "test", "module",
+            [WidgetSize.Small, WidgetSize.Wide],
+            WidgetOwnerKind.Module,
+            WidgetSize.Small,
+            WidgetSize.Wide);
+        var service = new DashboardLayoutService(Registry(descriptor));
+        var added = service.Add("a", WidgetSize.Small);
+
+        Assert.True(added.Success);
+        Assert.False(service.Resize(added.Instance!.InstanceId, WidgetSize.Large).Success);
+        Assert.Equal(WidgetSize.Small, service.Instances[0].Size);
+    }
+
+    [Fact]
     public void ReplaceKeepsUnknownProviders()
     {
         var service = new DashboardLayoutService(Registry(Descriptor("a", WidgetSize.Small)));

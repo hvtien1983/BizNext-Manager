@@ -30,6 +30,8 @@ public sealed class Step2BTests
     public void DescriptorDefaultsToModuleOwner()
     {
         Assert.Equal(WidgetOwnerKind.Module, Descriptor("weather").Owner);
+        Assert.Equal(WidgetSize.Small, Descriptor("weather").MinSize);
+        Assert.Equal(WidgetSize.Large, Descriptor("weather").MaxSize);
         var standalone = new WidgetDescriptor(
             "clock", "Đồng hồ", "clock", string.Empty,
             new[] { WidgetSize.Small }, WidgetOwnerKind.Standalone);

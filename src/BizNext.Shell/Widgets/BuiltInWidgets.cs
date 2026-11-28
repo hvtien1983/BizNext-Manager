@@ -12,7 +12,9 @@ internal static class BuiltInWidgets
         "clock",
         string.Empty,
         [WidgetSize.Small, WidgetSize.Wide, WidgetSize.Large],
-        WidgetOwnerKind.Standalone);
+        WidgetOwnerKind.Standalone,
+        WidgetSize.Small,
+        WidgetSize.Large);
 
     internal static readonly WidgetDescriptor Shortcuts = new(
         "widget.shortcuts",
@@ -20,7 +22,9 @@ internal static class BuiltInWidgets
         "shortcuts",
         string.Empty,
         [WidgetSize.Small, WidgetSize.Wide],
-        WidgetOwnerKind.Standalone);
+        WidgetOwnerKind.Standalone,
+        WidgetSize.Small,
+        WidgetSize.Wide);
 
     internal static readonly WidgetDescriptor Greeting = new(
         "widget.greeting",
@@ -28,7 +32,9 @@ internal static class BuiltInWidgets
         "greeting",
         string.Empty,
         [WidgetSize.Small, WidgetSize.Wide],
-        WidgetOwnerKind.Standalone);
+        WidgetOwnerKind.Standalone,
+        WidgetSize.Small,
+        WidgetSize.Wide);
 
     internal static IReadOnlyList<WidgetDescriptor> Descriptors { get; } =
         [Clock, Shortcuts, Greeting];

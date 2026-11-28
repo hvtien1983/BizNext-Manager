@@ -260,7 +260,7 @@ di chuyển/đổi cỡ/xóa, xác nhận xóa, khôi phục mặc định), `Wi
 activate/deactivate), `DashboardLayoutService` (chống va chạm, `FindFreeSlot`),
 3 widget chuẩn Clock (`TimeProvider`, timer dừng khi ẩn), Module shortcuts và
 Greeting; `DashboardLayoutStore` ghi atomic sau thay đổi, file hỏng không ghi đè.
-Build 0/0, test 38/38.
+Build 0/0, test 39/39.
 
 1. `WidgetHost` hiển thị Loading/Content/Error, retry và cô lập lỗi từng thẻ;
    xử lý activate đang chạy khi Home bị ẩn, dừng timer và dispose đúng lúc.

@@ -7,4 +7,6 @@ public sealed record WidgetDescriptor(
     string Kind,
     string OwnerModuleId,
     IReadOnlyList<WidgetSize> SupportedSizes,
-    WidgetOwnerKind Owner = WidgetOwnerKind.Module);
+    WidgetOwnerKind Owner = WidgetOwnerKind.Module,
+    WidgetSize MinSize = WidgetSize.Small,
+    WidgetSize MaxSize = WidgetSize.Large);

@@ -6,7 +6,7 @@
 > Cập nhật 2026-11-28: Bước 1B (navigation data-driven) + 1C (ModuleViewHost +
 > lifecycle) + 2A (WidgetCard/IThemeService/NavigationRequest) + 2B
 > (widget contracts/registry/layout store) + 2C (DashboardView/WidgetHost/lưới +
-> widget chuẩn) trên `main`; 38/38 test.
+> widget chuẩn) trên `main`; 39/39 test.
 
 ## 1. Tổng quan
 
@@ -548,7 +548,7 @@ Các control names có ý nghĩa khi kiểm thử/automation:
 
 ## 8. Test infrastructure và giới hạn
 
-`BizNext.Tests` dùng xUnit/VSTest, gồm **38 test** theo source hiện tại:
+`BizNext.Tests` dùng xUnit/VSTest, gồm **39 test** theo source hiện tại:
 
 - `JsonFileStorageTests` (4): missing/default + round-trip, JSON corrupt/null,
   atomic overwrite, lỗi serialization giữ file cũ và dọn file tạm.
@@ -566,8 +566,9 @@ Các control names có ý nghĩa khi kiểm thử/automation:
 - `Step2BTests` (5): registry chặn ID trùng/lookup không phân biệt hoa thường;
   descriptor owner mặc định Module; layout store mặc định khi thiếu file +
   round-trip; từ chối schema version mới; từ chối instance không hợp lệ.
-- `DashboardLayoutServiceTests` (5): thêm vào ô trống đầu, từ chối widget/size
-  không hợp lệ, move/resize chống va chạm và biên, remove/reset, giữ provider lạ.
+- `DashboardLayoutServiceTests` (6): thêm vào ô trống đầu, từ chối widget/size
+  không hợp lệ, resize/move chống va chạm và biên, remove/reset, giữ provider lạ,
+  size phải nằm trong Min/Max của descriptor.
 - `WidgetHostTests` (6, STA): render + activate Content, render lần hai không
   lỗi reparent, lỗi cô lập + retry, provider thiếu → Locked,
   deactivate/dispose, một widget lỗi không ảnh hưởng widget khác.
@@ -592,7 +593,7 @@ QuickScan GUI test harness. QuickScan preview chưa an toàn vì view dùng các
 
 Baseline lịch sử ghi nhận 13/13 test ở commit `42860dc`, 14/14 khi thêm test
 overwrite; 1B/1C (2026-11-28) đạt **16/16**, 2A/2B (2026-11-28) đạt **23/23**,
-2C (2026-11-28) đạt **38/38** với Release build 0 warning/0 error.
+2C (2026-11-28) đạt **39/39** với Release build 0 warning/0 error.
 Đây là kết quả lần xác minh trước, không đại diện cho lần build/test mới nhất.
 Xem [docs/baseline.md](./docs/baseline.md).
 

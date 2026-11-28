@@ -59,7 +59,7 @@ public sealed class DashboardLayoutService
             return DashboardLayoutChangeResult.Fail($"Không tìm thấy widget '{widgetId}'.");
         }
 
-        if (!descriptor.SupportedSizes.Contains(size))
+        if (!IsSupported(descriptor, size))
         {
             return DashboardLayoutChangeResult.Fail(
                 $"Widget '{descriptor.Title}' không hỗ trợ kích thước {size}.");
@@ -129,7 +129,7 @@ public sealed class DashboardLayoutService
         }
 
         if (!_registry.TryGet(instance.WidgetId, out var descriptor) ||
-            !descriptor.SupportedSizes.Contains(size))
+            !IsSupported(descriptor, size))
         {
             return DashboardLayoutChangeResult.Fail($"Widget '{instance.WidgetId}' không hỗ trợ kích thước {size}.");
         }
@@ -152,6 +152,10 @@ public sealed class DashboardLayoutService
     }
 
     public void Reset() => _layout = DashboardLayout.Empty;
+
+    private static bool IsSupported(WidgetDescriptor descriptor, WidgetSize size) =>
+        descriptor.SupportedSizes.Contains(size) &&
+        WidgetGridMetrics.IsWithin(size, descriptor.MinSize, descriptor.MaxSize);
 
     public bool CanPlace(int row, int column, int width, int height, string? ignoreInstanceId = null)
     {

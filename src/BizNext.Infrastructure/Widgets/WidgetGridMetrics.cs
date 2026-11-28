@@ -17,6 +17,14 @@ public static class WidgetGridMetrics
             _ => (1, 1)
         };
 
+    public static bool IsWithin(WidgetSize size, WidgetSize minSize, WidgetSize maxSize)
+    {
+        var (width, height) = GetCellSize(size);
+        var (minWidth, minHeight) = GetCellSize(minSize);
+        var (maxWidth, maxHeight) = GetCellSize(maxSize);
+        return width >= minWidth && height >= minHeight && width <= maxWidth && height <= maxHeight;
+    }
+
     public static int GetRowCount(IEnumerable<WidgetInstance> instances)
     {
         ArgumentNullException.ThrowIfNull(instances);

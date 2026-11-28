@@ -17,6 +17,7 @@ internal sealed class WidgetTile : Grid
     {
         Instance = instance;
         Descriptor = descriptor;
+        ClipToBounds = true;
 
         _card = new WidgetCard
         {
