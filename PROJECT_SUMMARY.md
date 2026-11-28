@@ -4,7 +4,8 @@
 > trong repo, không phải thiết kế đích. Các mục “planned/deferred” được tách
 > khỏi phần đã triển khai. Bỏ qua `bin/`, `obj/` và file build sinh tự động.
 > Cập nhật 2026-11-28: Bước 1B (navigation data-driven) + 1C (ModuleViewHost +
-> lifecycle) trên `main`; 16/16 test.
+> lifecycle) + 2A (WidgetCard/IThemeService/NavigationRequest) + 2B
+> (widget contracts/registry/layout store) trên `main`; 23/23 test.
 
 ## 1. Tổng quan
 
@@ -546,7 +547,7 @@ Các control names có ý nghĩa khi kiểm thử/automation:
 
 ## 8. Test infrastructure và giới hạn
 
-`BizNext.Tests` dùng xUnit/VSTest, gồm **16 test** theo source hiện tại:
+`BizNext.Tests` dùng xUnit/VSTest, gồm **23 test** theo source hiện tại:
 
 - `JsonFileStorageTests` (4): missing/default + round-trip, JSON corrupt/null,
   atomic overwrite, lỗi serialization giữ file cũ và dọn file tạm.
@@ -559,6 +560,11 @@ Các control names có ý nghĩa khi kiểm thử/automation:
   hiển thị file kèm warning, QuickScan settings round-trip giữ thư mục user set.
 - `WpfCompositionTests` (2): icon resource của Shell; khởi tạo module views,
   shared resources/theme trên STA thread.
+- `Step2ATests` (3): `Navigate(NavigationRequest)` + từ chối ID sai; `ThemeService`
+  áp dụng và phát sự kiện; `WidgetCard` state/message/retry (STA).
+- `Step2BTests` (4): registry chặn ID trùng/lookup không phân biệt hoa thường;
+  descriptor owner mặc định Module; layout store mặc định khi thiếu file +
+  round-trip; từ chối schema version mới.
 
 `TemporaryDirectory` hỗ trợ test storage cô lập. Test scanner dùng
 `FakeScannerService`; test không gọi thiết bị WIA thật. WPF QuickScan view test
@@ -571,7 +577,8 @@ QuickScan GUI test harness. QuickScan preview chưa an toàn vì view dùng các
 đường dẫn LocalAppData hiện hành.
 
 Baseline lịch sử ghi nhận 13/13 test ở commit `42860dc`, 14/14 khi thêm test
-overwrite; 1B/1C (2026-11-28) đạt **16/16** với Release build 0 warning/0 error.
+overwrite; 1B/1C (2026-11-28) đạt **16/16**, 2A/2B (2026-11-28) đạt **23/23** với
+Release build 0 warning/0 error.
 Đây là kết quả lần xác minh trước, không đại diện cho lần build/test mới nhất.
 Xem [docs/baseline.md](./docs/baseline.md).
 
@@ -615,19 +622,23 @@ xác minh đường dẫn settings/library/PDF.
 
 ## 10. Trạng thái công việc và ranh giới
 
-- Working branch được kiểm tra: `refactor/three-tier`; HEAD vẫn là
-  `42860dc`. Thay đổi bước 0/1A và các tài liệu liên quan đang ở working tree,
-  chưa commit tại thời điểm kiểm kê 2026-11-28.
+- Working branch được kiểm tra: `main`; HEAD `e47af10` (1C + 2A).
 - Bước 0: baseline test bổ sung, `docs/baseline.md`, `docs/smoke-test.md`.
 - Bước 1A: Shell DI composition root; giữ module contract, đường dẫn, điều hướng.
 - Bước 1B (2026-11-28): sidebar/Dashboard data-driven từ catalog; metadata thêm
   `Icon`/`Order`; bỏ hardcode selection.
 - Bước 1C (2026-11-28): `ModuleViewHost` + `IBizNextModuleLifecycle`; lỗi tạo
   view → thẻ lỗi + Thử lại, không sập Shell, không lưu lựa chọn thất bại.
-- 1B/1C đang ở working tree trên `main` (HEAD `813e1ad`), **chưa commit**; phải
-  giữ nguyên, không checkout/reset/ghi đè. Nhánh `feature/notes` (`32a1d59`) có
-  Notes redesign + WPF-UI, không có trên `main`.
-- Bước tiếp theo (Bước 2: Dashboard/widget) chưa được duyệt; chỉ làm theo phạm
+- Bước 2A (2026-11-28): `WidgetCard` (Loading/Content/Error/Locked) trong
+  DesignSystem; `IThemeService`/`ThemeService`; `NavigationRequest` +
+  `ModuleNavigationService.Navigate`.
+- Bước 2B (2026-11-28): `WidgetDescriptor`/`WidgetInstance`/`DashboardLayout`
+  (schema version), `IWidget` lifecycle, `WidgetOwnerKind`, `WidgetRegistry`,
+  `DashboardLayoutStore` (JSON nguyên tử, giữ provider thiếu).
+- 2B đang ở working tree trên `main`, **chưa commit**; phải giữ nguyên, không
+  checkout/reset/ghi đè. Nhánh `feature/notes` (`32a1d59`) có Notes redesign +
+  WPF-UI, không có trên `main`.
+- Bước tiếp theo (Bước 2C: WidgetHost/Home/lưới) chưa được duyệt; chỉ làm theo phạm
   vi người dùng duyệt. Xem [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md) và
   [PROJECT_TAICAUTRUC.md](./PROJECT_TAICAUTRUC.md).
 

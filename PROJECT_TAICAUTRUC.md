@@ -36,8 +36,9 @@ hay di trú dữ liệu nếu chưa được yêu cầu hoặc phê duyệt.
 | Mã nền | Nhánh `refactor/three-tier`, bắt đầu từ commit `42860dc`; thay đổi bước 0 và 1A đang ở working tree, **chưa commit**. |
 | Bước 0 | Build Debug/Release baseline không lỗi; test baseline 13/13, sau bổ sung test JSON 14/14. Người dùng báo 15/15 mục smoke đạt trên môi trường thử. Chi tiết và giới hạn xem [baseline](./docs/baseline.md). |
 | Bước 1A theo phương án B | Đã thêm `Microsoft.Extensions.DependencyInjection` và composition root `ShellComposition`; đăng ký module, catalog, navigation, settings và cửa sổ. Build Release và 14/14 test đạt; người dùng báo smoke đạt lại. Chưa có Generic Host hoặc `IAppPaths`. |
-| Bước 1B, 1C | **Đã thực hiện (2026-11-28, trên `main`)**: 1B navigation/catalog data-driven + metadata `Icon`/`Order`; 1C `ModuleViewHost` + lifecycle optional + lỗi inline/retry. Bước 2+ chưa triển khai. Không nhầm 1B/1C ở đây với 1B trong bộ prompt gốc. |
-| Git baseline | Nhánh `main`, HEAD `813e1ad`; thay đổi 1B/1C ở working tree, **chưa commit**. Tag `baseline-before-refactor` chưa có; quy tắc ignore riêng cho `QuickScanManager/` chưa bổ sung. |
+| Bước 1B, 1C | **Đã thực hiện (2026-11-28, trên `main`)**: 1B navigation/catalog data-driven + metadata `Icon`/`Order`; 1C `ModuleViewHost` + lifecycle optional + lỗi inline/retry. Không nhầm 1B/1C ở đây với 1B trong bộ prompt gốc. |
+| Bước 2A, 2B | **Đã thực hiện (2026-11-28, trên `main`)**: 2A `WidgetCard`/`IThemeService`/`NavigationRequest`; 2B hợp đồng widget + `WidgetRegistry` + `DashboardLayoutStore` (JSON nguyên tử, schema version). Bước 2C+ chưa triển khai. |
+| Git baseline | Nhánh `main`, HEAD `e47af10` (1C + 2A); thay đổi 2B ở working tree, **chưa commit**. Tag `baseline-before-refactor` chưa có; quy tắc ignore riêng cho `QuickScanManager/` chưa bổ sung. |
 
 Build baseline là build tăng dần; số cảnh báo chỉ phản ánh lượt build đó.
 Smoke test là kết quả người dùng cung cấp, không phải toàn bộ đều được xác minh
@@ -215,7 +216,13 @@ cần được duyệt riêng, không thể giả định là không sửa các 
 
 ### Bước 2 — Dashboard và khung widget
 
-#### 2A. Nền UI, theme và điều hướng sâu
+#### 2A. Nền UI, theme và điều hướng sâu — đã thực hiện (2026-11-28)
+
+Đã thêm `WidgetCard` (ContentControl + `WidgetCardState`, nút Thử lại dùng
+`PrimaryButton`) vào DesignSystem; `IThemeService`/`ThemeService` bọc
+`ThemeManager` (giữ `shell-settings.json`, map `System` qua
+`App.IsSystemUsingDarkTheme`); `NavigationRequest` + `ModuleNavigationService.Navigate`
+vẫn gọi `SelectModule` cũ. Build 0/0, test 2A đạt.
 
 1. Tái dùng `BizNext.DesignSystem`; nếu cần bổ sung `WidgetCard` tại đây với
    các trạng thái nội dung, đang tải, lỗi và khóa có icon/text, keyboard focus.
@@ -224,7 +231,15 @@ cần được duyệt riêng, không thể giả định là không sửa các 
 3. Giữ `shell-settings.json` cũ, theme hiện tại, xử lý module/route không có
    bằng thông báo; test chuyển theme và tài nguyên WPF trong cả Shell/QuickScan.
 
-#### 2B. Hợp đồng, registry và lưu bố cục
+#### 2B. Hợp đồng, registry và lưu bố cục — đã thực hiện (2026-11-28)
+
+Đã thêm `WidgetDescriptor` (kèm `WidgetOwnerKind` Standalone/Module),
+`WidgetInstance`, `DashboardLayout` (schema version), `IWidget`
+(Activate/Refresh/Deactivate/Dispose), `WidgetRegistry` (chặn ID trùng) và
+`DashboardLayoutStore` (JSON nguyên tử qua `JsonFileStorage`, giữ layout có
+provider thiếu, từ chối version mới). Đăng ký DI trong `ShellComposition`
+(registry rỗng, đường dẫn mặc định `%LocalAppData%\BizNext-Manager`).
+Build 0/0, test 23/23.
 
 1. Định nghĩa `WidgetDescriptor` (ID, tiêu đề, loại, chủ module, kích thước
    hỗ trợ), `WidgetInstance` (instance ID, vị trí, size, settings) và

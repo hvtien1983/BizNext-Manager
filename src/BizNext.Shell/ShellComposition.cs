@@ -1,7 +1,10 @@
+using System.IO;
 using BizNext.Contracts;
 using BizNext.Contracts.Theming;
 using BizNext.Infrastructure.Modules;
 using BizNext.Infrastructure.Settings;
+using BizNext.Infrastructure.Storage;
+using BizNext.Infrastructure.Widgets;
 using BizNext.Modules.Notes;
 using BizNext.Modules.QuickScan;
 using BizNext.Modules.QuickScan.Models;
@@ -18,11 +21,20 @@ internal static class ShellComposition
         string? quickScanSettingsLoadError,
         ShellSettingsStore shellSettingsStore,
         ShellSettings shellSettings,
-        string? shellSettingsLoadError)
+        string? shellSettingsLoadError,
+        string? dashboardLayoutPath = null)
     {
         var services = new ServiceCollection();
         services.AddSingleton(shellSettingsStore);
         services.AddSingleton(shellSettings);
+        services.AddSingleton(_ => new WidgetRegistry([]));
+        services.AddSingleton(provider => new DashboardLayoutStore(
+            provider.GetRequiredService<JsonFileStorage>(),
+            dashboardLayoutPath ?? Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "BizNext-Manager",
+                "dashboard-layout.json")));
+        services.AddSingleton<JsonFileStorage>();
         services.AddSingleton<IBizNextModule>(
             _ => new QuickScanModule(quickScanSettings, quickScanSettingsLoadError));
         services.AddSingleton<IBizNextModule, NotesModule>();

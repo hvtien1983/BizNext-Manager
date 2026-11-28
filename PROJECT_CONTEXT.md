@@ -117,9 +117,11 @@ liệt kê trong [`PROJECT_SUMMARY.md`](./PROJECT_SUMMARY.md).
 
 ## Test infrastructure and verification
 
-`tests/BizNext.Tests` là xUnit/VSTest với **16 test** hiện có: JSON storage (4),
+`tests/BizNext.Tests` là xUnit/VSTest với **23 test** hiện có: JSON storage (4),
 module catalog/navigation (4, gồm sort theo `Order`), `ModuleViewHost` (1, STA:
-cache/lỗi/lifecycle), QuickScan service/command (5), WPF composition (2). Test
+cache/lỗi/lifecycle), QuickScan service/command (5), WPF composition (2), bước 2A
+(3: navigation request, theme service, `WidgetCard` STA) và bước 2B (4: registry,
+owner, layout round-trip/default, schema version). Test
 dùng temporary directories và fake scanner; WPF tests dùng STA. QuickScan
 view-construction test không kích hoạt `Loaded` hoặc quét thật.
 `tests/BizNext.TestHost` là preview app cho một số component/module placeholder,
@@ -127,7 +129,7 @@ không phải QuickScan GUI harness.
 
 Baseline lịch sử: 13/13 test trên commit gốc `42860dc`, 14/14 sau test overwrite;
 1B/1C (2026-11-28) chạy `dotnet build -c Release` 0 warning/0 error và
-`dotnet test` **16/16 pass**. Người dùng xác nhận 15/15 mục checklist smoke đạt
+`dotnet test` **16/16 pass**; 2A/2B (2026-11-28) **23/23 pass**. Người dùng xác nhận 15/15 mục checklist smoke đạt
 ngày 2026-11-27 (kết quả người dùng báo, không phải tự động xác minh mới nhất).
 Chi tiết ở [`docs/baseline.md`](./docs/baseline.md) và
 [`docs/smoke-test.md`](./docs/smoke-test.md).
@@ -156,23 +158,26 @@ giai đoạn sau nếu chưa được duyệt.
 - **Step 1C — Vòng đời & lỗi module (2026-11-28):** `ModuleViewHost` +
   `IBizNextModuleLifecycle` (optional); lỗi tạo view → thẻ lỗi + Thử lại, không
   sập Shell, không lưu lựa chọn thất bại; build 0/0, test 16/16.
-- **Not yet authorized:** Bước 2 (Dashboard/widget) và các bước sau vẫn là
+- **Step 2A — Nền UI/theme/điều hướng (2026-11-28):** `WidgetCard` + trạng thái
+  Loading/Content/Error/Locked trong DesignSystem; `IThemeService`
+  (`ThemeService` bọc `ThemeManager`, map `System`); `NavigationRequest` +
+  `ModuleNavigationService.Navigate` (giữ `SelectModule` cũ). Build 0/0.
+- **Step 2B — Hợp đồng/registry/layout (2026-11-28):** `WidgetDescriptor`
+  (owner Standalone/Module), `WidgetInstance`, `DashboardLayout` (schema version),
+  `IWidget` (Activate/Refresh/Deactivate/Dispose), `WidgetRegistry` (chặn ID
+  trùng), `DashboardLayoutStore` (JSON nguyên tử, giữ provider thiếu, từ chối
+  version mới). Build 0/0, test 23/23.
+- **Not yet authorized:** Bước 2C (WidgetHost/Home/lưới) và các bước sau vẫn là
   roadmap, chưa được duyệt triển khai.
 
 ### Git handoff
 
-Lần kiểm tra ngày 2026-11-28: branch `main`, HEAD `813e1ad`. Các thay đổi 1B/1C
-đang ở working tree, **chưa commit**: `src/BizNext.Contracts/Models/BizNextModuleMetadata.cs`,
-`src/BizNext.Contracts/IBizNextModuleLifecycle.cs` (mới),
-`src/BizNext.Infrastructure/Modules/ModuleCatalog.cs`,
-`src/BizNext.Infrastructure/Modules/ModuleViewHost.cs` (mới),
-`src/BizNext.Modules.QuickScan/QuickScanModule.cs`,
-`src/BizNext.Modules.Notes/NotesModule.cs`,
-`src/BizNext.Modules.WeatherCalendar/WeatherCalendarModule.cs`,
-`src/BizNext.Shell/MainWindow.xaml(.cs)`, `src/BizNext.Shell/ShellComposition.cs`,
-`tests/BizNext.Tests/Shell/ModuleNavigationTests.cs`,
-`tests/BizNext.Tests/TestSupport/TestModule.cs`,
-`tests/BizNext.Tests/Modules/ModuleViewHostTests.cs` (mới), và hai tài liệu này.
+Lần kiểm tra ngày 2026-11-28: branch `main`, HEAD `e47af10` (1C + 2A). Các thay
+đổi 2B đang ở working tree, **chưa commit**: `src/BizNext.Contracts/Widgets/`
+(`WidgetSize`, `WidgetDescriptor`, `WidgetInstance`, `DashboardLayout`,
+`WidgetOwnerKind`, `IWidget`), `src/BizNext.Infrastructure/Widgets/`
+(`WidgetRegistry`, `DashboardLayoutStore`), `src/BizNext.Shell/ShellComposition.cs`,
+`tests/BizNext.Tests/Widgets/Step2BTests.cs` (mới), và ba tài liệu này.
 Giữ nguyên; không reset/checkout/ghi đè. Nhánh `feature/notes` (commit `32a1d59`)
 chứa Notes redesign + WPF-UI, **không** có trên `main`.
 
