@@ -77,6 +77,13 @@ public sealed class WidgetHost : IDisposable
             Grid.SetRowSpan(entry.Tile, WidgetGridMetrics.GetCellSize(instance.Size).Height);
             Grid.SetColumnSpan(entry.Tile, WidgetGridMetrics.GetCellSize(instance.Size).Width);
             entry.Tile.Margin = new Thickness(0, 0, 12, 12);
+
+            // Tile được tái sử dụng; gỡ khỏi lưới cũ trước khi thêm vào lưới mới.
+            if (entry.Tile.Parent is Panel previousParent)
+            {
+                previousParent.Children.Remove(entry.Tile);
+            }
+
             grid.Children.Add(entry.Tile);
         }
 

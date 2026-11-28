@@ -86,6 +86,23 @@ public sealed class WidgetHostTests
     }
 
     [Fact]
+    public void RenderTwiceReusesTileWithoutReparentingError()
+    {
+        RunSta(() =>
+        {
+            var widget = new FakeWidget(Descriptor("a"));
+            var host = CreateHost([new FakeProvider("a", () => widget)], Descriptor("a"));
+            var instance = Instance("i-1", "a");
+
+            host.Render([instance]);
+            var grid = (Grid)host.Render([instance]);
+
+            Assert.Single(grid.Children);
+            Assert.Equal(1, host.TileCount);
+        });
+    }
+
+    [Fact]
     public void MissingProviderShowsLocked()
     {
         RunSta(() =>
