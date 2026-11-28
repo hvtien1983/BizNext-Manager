@@ -569,19 +569,18 @@ Các control names có ý nghĩa khi kiểm thử/automation:
 - `DashboardLayoutServiceTests` (6): thêm vào ô trống đầu, từ chối widget/size
   không hợp lệ, resize/move chống va chạm và biên, remove/reset, giữ provider lạ,
   size phải nằm trong Min/Max của descriptor.
-- `WidgetHostTests` (6, STA): render + activate Content, render lần hai không
+- `WidgetHostTests` (5, STA): render + activate Content, render lần hai không
   lỗi reparent, lỗi cô lập + retry, provider thiếu → Locked,
-  deactivate/dispose, một widget lỗi không ảnh hưởng widget khác.
+  deactivate/dispose.
 - `ClockWidgetTests` (2, STA): activate render giờ + timer chạy/dừng, refresh
   theo `TimeProvider` giả.
 - `DashboardViewAutomationTests` (1, STA): bấm nút “Thêm” trong thư viện hai lần,
-  bấm “Di chuyển xuống” và “Đổi kích thước”; kiểm tra tile/instance và không lỗi
-  reparent.
+  bấm “Đổi kích thước”; kiểm tra tile/instance và không lỗi reparent.
 - `ModuleSettingsRegistryTests` (1): tra cứu provider không phân biệt hoa thường,
   chặn module đăng ký trùng.
 - `RealUserUiSmokeTests` (1, opt-in `BIZNEXT_UI_SMOKE=1`): chạy app Release thật,
-  dùng UI Automation + `SendInput` chuột OS để thêm widget và di chuyển; kiểm tra
-  `dashboard-layout.json`.
+  dùng UI Automation + `SendInput` chuột OS để thêm widget, mở QuickScan và cửa sổ
+  cài đặt; kiểm tra `dashboard-layout.json`.
 
 `TemporaryDirectory` hỗ trợ test storage cô lập. Test scanner dùng
 `FakeScannerService`; test không gọi thiết bị WIA thật. WPF QuickScan view test
@@ -639,7 +638,7 @@ xác minh đường dẫn settings/library/PDF.
 
 ## 10. Trạng thái công việc và ranh giới
 
-- Working branch được kiểm tra: `main`; HEAD `f597aad` (2C).
+- Working branch được kiểm tra: `main`; HEAD `fbdbcf0` (2D + sửa treo settings).
 - Bước 0: baseline test bổ sung, `docs/baseline.md`, `docs/smoke-test.md`.
 - Bước 1A: Shell DI composition root; giữ module contract, đường dẫn, điều hướng.
 - Bước 1B (2026-11-28): sidebar/Dashboard data-driven từ catalog; metadata thêm
@@ -660,9 +659,9 @@ xác minh đường dẫn settings/library/PDF.
 - Bước 2D (2026-11-28): `IModuleSettingsProvider`/`ModuleSettingsRegistry`,
   `ModuleSettingsWindow` (Chung + module), nút cài đặt góc dưới phải, QuickScan
   chuyển sang provider/view; widget kéo-thả bằng tiêu đề, bỏ nút điều hướng.
-- 2D đang ở working tree trên `main`, **chưa commit**; phải giữ nguyên, không
-  checkout/reset/ghi đè. Nhánh `feature/notes` (`32a1d59`) có Notes redesign +
-  WPF-UI, không có trên `main`.
+- Bước 2D (2026-11-28) đã commit trên `main`; kèm sửa widget kẹt Loading và
+  deadlock khi mở cài đặt QuickScan. Nhánh `feature/notes` (`32a1d59`) có Notes
+  redesign + WPF-UI, không có trên `main`.
 - Bước tiếp theo (cache nâng cao) chưa được duyệt; chỉ làm theo phạm vi người dùng
   duyệt. Xem [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md) và
   [PROJECT_TAICAUTRUC.md](./PROJECT_TAICAUTRUC.md).

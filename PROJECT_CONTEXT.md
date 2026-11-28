@@ -121,9 +121,9 @@ liệt kê trong [`PROJECT_SUMMARY.md`](./PROJECT_SUMMARY.md).
 module catalog/navigation (4, gồm sort theo `Order`), `ModuleViewHost` (1, STA:
 cache/lỗi/lifecycle), QuickScan service/command (5), WPF composition (2), bước 2A
 (3: navigation request, theme service, `WidgetCard` STA), bước 2B (5: registry,
-owner, layout round-trip/default, schema version, instance không hợp lệ) và bước
-2C (16: layout service 6, `WidgetHost` 6, `ClockWidget` 2, automation 1, OS smoke 1) và
-2D (1: module settings registry). Test
+owner, layout round-trip/default, schema version, instance không hợp lệ), bước
+2C (layout service, `WidgetHost`, `ClockWidget`, automation, OS smoke) và
+2D (module settings registry). Test
 dùng temporary directories và fake scanner; WPF tests dùng STA. QuickScan
 view-construction test không kích hoạt `Loaded` hoặc quét thật.
 `tests/BizNext.TestHost` là preview app cho một số component/module placeholder,
@@ -132,7 +132,7 @@ không phải QuickScan GUI harness.
 Baseline lịch sử: 13/13 test trên commit gốc `42860dc`, 14/14 sau test overwrite;
 1B/1C (2026-11-28) chạy `dotnet build -c Release` 0 warning/0 error và
 `dotnet test` **16/16 pass**; 2A/2B (2026-11-28) **23/23 pass**; 2C (2026-11-28)
-**40/40 pass**. Người dùng xác nhận 15/15 mục checklist smoke đạt
+**39/39 pass**; 2D (2026-11-28) **40/40 pass**. Người dùng xác nhận 15/15 mục checklist smoke đạt
 ngày 2026-11-27 (kết quả người dùng báo, không phải tự động xác minh mới nhất).
 Chi tiết ở [`docs/baseline.md`](./docs/baseline.md) và
 [`docs/smoke-test.md`](./docs/smoke-test.md).
@@ -186,14 +186,11 @@ giai đoạn sau nếu chưa được duyệt.
 
 ### Git handoff
 
-Lần kiểm tra ngày 2026-11-28: branch `main`, HEAD `f597aad` (2C). Các thay đổi
-2D đang ở working tree, **chưa commit**: `src/BizNext.Contracts/Settings/`,
-`src/BizNext.Infrastructure/Settings/ModuleSettingsRegistry.cs`,
-`src/BizNext.Shell/ModuleSettingsWindow.xaml(.cs)`, `MainWindow.xaml(.cs)`,
-`ShellComposition.cs`, `src/BizNext.Modules.QuickScan/QuickScanSettings*`,
-`QuickScanView.xaml(.cs)`, `WidgetTile.cs`, `DashboardView.xaml(.cs)`, tests và ba
-tài liệu này. Giữ nguyên; không reset/checkout/ghi đè. Nhánh `feature/notes`
-(`32a1d59`) chứa Notes redesign + WPF-UI, **không** có trên `main`.
+Lần kiểm tra ngày 2026-11-28: branch `main`, HEAD `fbdbcf0` (2D + sửa treo
+mở cài đặt QuickScan). Bước 2D đã commit (`3b0c1f0`); các commit sửa lỗi 2C/2D
+đã nằm trên `main`. Working tree chỉ còn thay đổi smoke assertion
+`Đang tải…`. Nhánh `feature/notes` (`32a1d59`) chứa Notes redesign + WPF-UI,
+**không** có trên `main`.
 
 ## Current documentation map
 

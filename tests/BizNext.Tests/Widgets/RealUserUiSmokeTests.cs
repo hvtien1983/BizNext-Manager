@@ -56,7 +56,7 @@ public sealed class RealUserUiSmokeTests
 
             ClickByName(window, "Đồng hồ");
             Thread.Sleep(1000);
-            Assert.Null(FindByName(window, "Đang tải dữ liệu…"));
+            Assert.Null(FindByName(window, "Đang tải…"));
 
             using var document = JsonDocument.Parse(File.ReadAllText(layoutPath));
             var instances = document.RootElement.GetProperty("Instances");

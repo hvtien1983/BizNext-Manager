@@ -33,14 +33,14 @@ hay di trú dữ liệu nếu chưa được yêu cầu hoặc phê duyệt.
 
 | Hạng mục | Trạng thái |
 | --- | --- |
-| Mã nền | Nhánh `refactor/three-tier`, bắt đầu từ commit `42860dc`; thay đổi bước 0 và 1A đang ở working tree, **chưa commit**. |
+| Mã nền | Nhánh `main`, bắt đầu từ commit `42860dc`; bước 0–2D đã commit trên `main`. |
 | Bước 0 | Build Debug/Release baseline không lỗi; test baseline 13/13, sau bổ sung test JSON 14/14. Người dùng báo 15/15 mục smoke đạt trên môi trường thử. Chi tiết và giới hạn xem [baseline](./docs/baseline.md). |
 | Bước 1A theo phương án B | Đã thêm `Microsoft.Extensions.DependencyInjection` và composition root `ShellComposition`; đăng ký module, catalog, navigation, settings và cửa sổ. Build Release và 14/14 test đạt; người dùng báo smoke đạt lại. Chưa có Generic Host hoặc `IAppPaths`. |
 | Bước 1B, 1C | **Đã thực hiện (2026-11-28, trên `main`)**: 1B navigation/catalog data-driven + metadata `Icon`/`Order`; 1C `ModuleViewHost` + lifecycle optional + lỗi inline/retry. Không nhầm 1B/1C ở đây với 1B trong bộ prompt gốc. |
 | Bước 2A, 2B | **Đã thực hiện (2026-11-28, trên `main`)**: 2A `WidgetCard`/`IThemeService`/`NavigationRequest`; 2B hợp đồng widget + `WidgetRegistry` + `DashboardLayoutStore` (JSON nguyên tử, schema version). |
 | Bước 2C | **Đã thực hiện (2026-11-28, trên `main`)**: `DashboardView` (thư viện inline, lưới 4 cột, kéo-thả, đổi cỡ/xóa), `WidgetHost`/`WidgetTile`, `DashboardLayoutService`, 3 widget chuẩn, lưu atomic. |
-| Bước 2D | **Đã thực hiện (2026-11-28, working tree)**: `IModuleSettingsProvider`/`ModuleSettingsRegistry`, `ModuleSettingsWindow` (Chung + module), nút cài đặt góc dưới phải, QuickScan settings provider/view. |
-| Git baseline | Nhánh `main`, HEAD `f597aad` (2C); thay đổi 2D ở working tree, **chưa commit**. Tag `baseline-before-refactor` chưa có; quy tắc ignore riêng cho `QuickScanManager/` chưa bổ sung. |
+| Bước 2D | **Đã thực hiện (2026-11-28, trên `main`)**: `IModuleSettingsProvider`/`ModuleSettingsRegistry`, `ModuleSettingsWindow` (Chung + module), nút cài đặt góc dưới phải, QuickScan settings provider/view; widget kéo-thả bằng tiêu đề. |
+| Git baseline | Nhánh `main`, HEAD `fbdbcf0` (2D + sửa treo settings). Tag `baseline-before-refactor` chưa có; quy tắc ignore riêng cho `QuickScanManager/` chưa bổ sung. |
 
 Build baseline là build tăng dần; số cảnh báo chỉ phản ánh lượt build đó.
 Smoke test là kết quả người dùng cung cấp, không phải toàn bộ đều được xác minh
