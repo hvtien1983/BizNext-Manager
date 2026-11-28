@@ -1,0 +1,131 @@
+using System.Diagnostics;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Automation;
+using BizNext.Tests.TestSupport;
+
+namespace BizNext.Tests.Widgets;
+
+/// <summary>
+/// Smoke chạy app thật và bấm chuột OS-level qua UI Automation. Chỉ chạy khi
+/// đặt biến môi trường BIZNEXT_UI_SMOKE=1 để không ảnh hưởng test thường.
+/// </summary>
+public sealed class RealUserUiSmokeTests
+{
+    [Fact]
+    public void RealAppAddAndMoveWidgetWithOsMouse()
+    {
+        if (Environment.GetEnvironmentVariable("BIZNEXT_UI_SMOKE") != "1")
+        {
+            return;
+        }
+
+        using var temp = new TemporaryDirectory();
+        var layoutPath = Path.Combine(temp.Path, "dashboard-layout.json");
+        var repo = FindRepositoryRoot();
+        var startInfo = new ProcessStartInfo(
+            "dotnet",
+            $"run --project \".\\src\\BizNext.Shell\\BizNext.Shell.csproj\" -c Release --no-build -- --layout \"{layoutPath}\"")
+        {
+            WorkingDirectory = repo,
+            UseShellExecute = false
+        };
+
+        using var app = Process.Start(startInfo)
+                        ?? throw new InvalidOperationException("Không khởi chạy được BizNext.Shell.");
+        try
+        {
+            var window = WaitForWindow(app);
+            var expander = FindByName(window, "Thư viện widget")
+                           ?? throw new InvalidOperationException("Không tìm thấy thư viện widget.");
+            var expandPattern = (ExpandCollapsePattern)expander.GetCurrentPattern(ExpandCollapsePattern.Pattern);
+            try
+            {
+                expandPattern.Expand();
+            }
+            catch (InvalidOperationException)
+            {
+                // Expander đã mở sẵn.
+            }
+
+            ClickByName(window, "Đồng hồ");
+            Thread.Sleep(500);
+            ClickByName(window, "Di chuyển xuống");
+            Thread.Sleep(700);
+
+            using var document = JsonDocument.Parse(File.ReadAllText(layoutPath));
+            var instances = document.RootElement.GetProperty("Instances");
+            Assert.Equal(1, instances.GetArrayLength());
+            Assert.Equal(1, instances[0].GetProperty("Row").GetInt32());
+        }
+        finally
+        {
+            app.Kill(true);
+            app.WaitForExit(5000);
+        }
+    }
+
+    private static AutomationElement WaitForWindow(Process app)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(30);
+        while (DateTime.UtcNow < deadline)
+        {
+            app.Refresh();
+            var target = app;
+            if (target.MainWindowHandle == IntPtr.Zero)
+            {
+                target = Process.GetProcessesByName("BizNext.Shell")
+                    .FirstOrDefault(candidate => candidate.MainWindowHandle != IntPtr.Zero)
+                    ?? app;
+            }
+
+            if (target.MainWindowHandle != IntPtr.Zero)
+            {
+                var window = AutomationElement.FromHandle(target.MainWindowHandle);
+                if (window is not null)
+                {
+                    return window;
+                }
+            }
+
+            Thread.Sleep(200);
+        }
+
+        throw new InvalidOperationException("Không thấy cửa sổ BizNext Manager.");
+    }
+
+    private static AutomationElement? FindByName(AutomationElement root, string name) =>
+        root.FindFirst(
+            TreeScope.Descendants,
+            new PropertyCondition(AutomationElement.NameProperty, name));
+
+    private static void ClickByName(AutomationElement root, string name)
+    {
+        var element = FindByName(root, name)
+                      ?? throw new InvalidOperationException($"Không tìm thấy '{name}'.");
+        var point = element.GetClickablePoint();
+        SetCursorPos((int)point.X, (int)point.Y);
+        mouse_event(0x0002);
+        mouse_event(0x0004);
+    }
+
+    private static string FindRepositoryRoot()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "BizNext-Manager.sln")))
+        {
+            directory = directory.Parent;
+        }
+
+        return directory?.FullName
+               ?? throw new InvalidOperationException("Không tìm thấy repo root.");
+    }
+
+    [DllImport("user32.dll")]
+    private static extern bool SetCursorPos(int x, int y);
+
+    [DllImport("user32.dll")]
+    private static extern void mouse_event(uint flags, uint dx = 0, uint dy = 0, uint data = 0, UIntPtr extraInfo = default);
+}

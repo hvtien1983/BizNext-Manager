@@ -53,6 +53,14 @@ public partial class App : Application
             new JsonFileStorage());
         var shellSettings = new ShellSettings();
         string? shellSettingsLoadError = null;
+        string? dashboardLayoutPath = null;
+        for (var index = 0; index < e.Args.Length - 1; index++)
+        {
+            if (string.Equals(e.Args[index], "--layout", StringComparison.OrdinalIgnoreCase))
+            {
+                dashboardLayoutPath = e.Args[index + 1];
+            }
+        }
         try
         {
             shellSettings = await shellSettingsStore.LoadAsync();
@@ -83,7 +91,9 @@ public partial class App : Application
         }
 
         _services = ShellComposition.Create(
-            settings, settingsLoadError, shellSettingsStore, shellSettings, shellSettingsLoadError);
+            settings, settingsLoadError, shellSettingsStore,             shellSettings,
+            shellSettingsLoadError,
+            dashboardLayoutPath);
         _services.GetRequiredService<IThemeService>().Apply(shellSettings.Theme.Value);
         var mainWindow = _services.GetRequiredService<MainWindow>();
         MainWindow = mainWindow;
