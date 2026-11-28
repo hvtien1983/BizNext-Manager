@@ -16,7 +16,7 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{StaticResource CardCornerRadius}"
+                            CornerRadius="{DynamicResource CardCornerRadius}"
                             Padding="{TemplateBinding Padding}">
                         <Grid>
                             <Grid.RowDefinitions>
@@ -59,7 +59,7 @@
                                                FontSize="12"
                                                Foreground="{DynamicResource TextDangerBrush}" />
                                     <Button Content="Thử lại"
-                                            Style="{StaticResource PrimaryButton}"
+                                            Style="{DynamicResource PrimaryButton}"
                                             HorizontalAlignment="Left"
                                             Margin="0,10,0,0"
                                             Command="{TemplateBinding RetryCommand}" />

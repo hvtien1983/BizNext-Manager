@@ -42,6 +42,50 @@ public sealed class Step2ATests
     }
 
     [Fact]
+    public void WidgetCardErrorTemplateResolvesSharedResources()
+    {
+        Exception? error = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                var resources = new System.Windows.ResourceDictionary
+                {
+                    Source = new Uri(
+                        "pack://application:,,,/BizNext.DesignSystem;component/Themes/App.xaml")
+                };
+
+                var card = new WidgetCard
+                {
+                    State = WidgetCardState.Error,
+                    Message = "boom",
+                    Style = (System.Windows.Style)resources["WidgetCard"]
+                };
+                card.Resources.MergedDictionaries.Add(resources);
+
+                card.Measure(new System.Windows.Size(240, 104));
+                card.Arrange(new System.Windows.Rect(0, 0, 240, 104));
+                card.UpdateLayout();
+            }
+            catch (Exception exception)
+            {
+                error = exception;
+            }
+        })
+        {
+            IsBackground = true
+        };
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+
+        if (error is not null)
+        {
+            throw new InvalidOperationException("WidgetCard template test failed.", error);
+        }
+    }
+
+    [Fact]
     public void WidgetCardExposesStateAndRetry()
     {
         Exception? error = null;
