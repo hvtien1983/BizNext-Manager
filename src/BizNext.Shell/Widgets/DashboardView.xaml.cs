@@ -144,16 +144,24 @@ public sealed partial class DashboardView : UserControl
 
     private void WireTile(WidgetTile tile)
     {
-        tile.MoveUpRequested += instance =>
-            Change(() => _service.Move(instance.InstanceId, instance.Row - 1, instance.Column));
-        tile.MoveDownRequested += instance =>
-            Change(() => _service.Move(instance.InstanceId, instance.Row + 1, instance.Column));
-        tile.MoveLeftRequested += instance =>
-            Change(() => _service.Move(instance.InstanceId, instance.Row, instance.Column - 1));
-        tile.MoveRightRequested += instance =>
-            Change(() => _service.Move(instance.InstanceId, instance.Row, instance.Column + 1));
+        tile.DragEnded += (instance, position) => EndDrag(tile, instance, position);
         tile.ResizeRequested += instance => ResizeTile(instance);
         tile.RemoveRequested += instance => RemoveTile(instance);
+    }
+
+    private void EndDrag(WidgetTile tile, WidgetInstance instance, Point position)
+    {
+        if (WidgetGridHost.Content is not Grid grid || grid.ActualWidth <= 0)
+        {
+            return;
+        }
+
+        var point = tile.TranslatePoint(position, grid);
+        var cellWidth = grid.ActualWidth / WidgetGridMetrics.Columns;
+        const double cellHeight = 104;
+        var column = (int)Math.Floor(point.X / cellWidth);
+        var row = (int)Math.Floor(point.Y / cellHeight);
+        Change(() => _service.Move(instance.InstanceId, row, column));
     }
 
     private void ResizeTile(WidgetInstance instance)

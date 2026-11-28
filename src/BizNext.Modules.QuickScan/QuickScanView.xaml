@@ -751,22 +751,6 @@
                            Tag="{Binding StatusSeverity, Converter={StaticResource EnumToStringConverter}}" Style="{StaticResource Fluent.StatusText.Dynamic}"
                            TextTrimming="CharacterEllipsis"
                            VerticalAlignment="Center" />
-                <Button Grid.Column="2"
-                        Style="{StaticResource StatusBarButton}"
-                        Margin="12,0,0,0"
-                        VerticalAlignment="Center"
-                        Click="OpenAppSettings_Click"
-                        ToolTip="Cài đặt QuickScan"
-                        AutomationProperties.Name="Cài đặt ứng dụng">
-                    <StackPanel Orientation="Horizontal">
-                        <controls:SvgIcon Source="pack://application:,,,/BizNext.Modules.QuickScan;component/Assets/geometric-settings.svg"
-                                          Width="14"
-                                          Height="14"
-                                          Margin="0,0,6,0"
-                                          Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-                        <TextBlock Text="Cài đặt" />
-                    </StackPanel>
-                </Button>
             </Grid>
         </Border>
     </Grid>

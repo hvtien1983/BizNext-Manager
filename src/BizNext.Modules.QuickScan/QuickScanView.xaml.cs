@@ -84,39 +84,6 @@ public partial class QuickScanView : UserControl
         Window.GetWindow(this)
         ?? throw new InvalidOperationException("The QuickScan module is not hosted in a window.");
 
-    private async void OpenAppSettings_Click(object sender, RoutedEventArgs e)
-    {
-        var dialog = new AppSettingsWindow(
-            _scannerViewModel.GetApplicationSettingsCopy(),
-            _scannerViewModel.ConfiguredScanners)
-        {
-            Owner = OwnerWindow
-        };
-        if (dialog.ShowDialog() != true || dialog.Settings is null)
-        {
-            return;
-        }
-
-        try
-        {
-            await _scannerViewModel.SaveApplicationSettingsAsync(dialog.Settings);
-        }
-        catch (Exception exception) when (
-            exception is IOException or
-                UnauthorizedAccessException or
-                ArgumentException or
-                InvalidOperationException or
-                System.Security.SecurityException)
-        {
-            MessageBox.Show(
-                OwnerWindow,
-                $"Không lưu được cài đặt ứng dụng. {exception.Message}",
-                "Lỗi lưu cài đặt",
-                MessageBoxButton.OK,
-                MessageBoxImage.Error);
-        }
-    }
-
     private async void QuickScanView_Loaded(object sender, RoutedEventArgs e)
     {
         if (_initialized)

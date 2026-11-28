@@ -6,7 +6,7 @@
 > Cập nhật 2026-11-28: Bước 1B (navigation data-driven) + 1C (ModuleViewHost +
 > lifecycle) + 2A (WidgetCard/IThemeService/NavigationRequest) + 2B
 > (widget contracts/registry/layout store) + 2C (DashboardView/WidgetHost/lưới +
-> widget chuẩn) trên `main`; 39/39 test.
+> widget chuẩn) + 2D (module settings + kéo-thả) trên `main`; 40/40 test.
 
 ## 1. Tổng quan
 
@@ -548,7 +548,7 @@ Các control names có ý nghĩa khi kiểm thử/automation:
 
 ## 8. Test infrastructure và giới hạn
 
-`BizNext.Tests` dùng xUnit/VSTest, gồm **39 test** theo source hiện tại:
+`BizNext.Tests` dùng xUnit/VSTest, gồm **40 test** theo source hiện tại:
 
 - `JsonFileStorageTests` (4): missing/default + round-trip, JSON corrupt/null,
   atomic overwrite, lỗi serialization giữ file cũ và dọn file tạm.
@@ -577,6 +577,8 @@ Các control names có ý nghĩa khi kiểm thử/automation:
 - `DashboardViewAutomationTests` (1, STA): bấm nút “Thêm” trong thư viện hai lần,
   bấm “Di chuyển xuống” và “Đổi kích thước”; kiểm tra tile/instance và không lỗi
   reparent.
+- `ModuleSettingsRegistryTests` (1): tra cứu provider không phân biệt hoa thường,
+  chặn module đăng ký trùng.
 - `RealUserUiSmokeTests` (1, opt-in `BIZNEXT_UI_SMOKE=1`): chạy app Release thật,
   dùng UI Automation + `SendInput` chuột OS để thêm widget và di chuyển; kiểm tra
   `dashboard-layout.json`.
@@ -593,7 +595,7 @@ QuickScan GUI test harness. QuickScan preview chưa an toàn vì view dùng các
 
 Baseline lịch sử ghi nhận 13/13 test ở commit `42860dc`, 14/14 khi thêm test
 overwrite; 1B/1C (2026-11-28) đạt **16/16**, 2A/2B (2026-11-28) đạt **23/23**,
-2C (2026-11-28) đạt **39/39** với Release build 0 warning/0 error.
+2C (2026-11-28) đạt **39/39**, 2D (2026-11-28) đạt **40/40** với Release build 0 warning/0 error.
 Đây là kết quả lần xác minh trước, không đại diện cho lần build/test mới nhất.
 Xem [docs/baseline.md](./docs/baseline.md).
 
@@ -637,7 +639,7 @@ xác minh đường dẫn settings/library/PDF.
 
 ## 10. Trạng thái công việc và ranh giới
 
-- Working branch được kiểm tra: `main`; HEAD `37b7d17` (2B).
+- Working branch được kiểm tra: `main`; HEAD `f597aad` (2C).
 - Bước 0: baseline test bổ sung, `docs/baseline.md`, `docs/smoke-test.md`.
 - Bước 1A: Shell DI composition root; giữ module contract, đường dẫn, điều hướng.
 - Bước 1B (2026-11-28): sidebar/Dashboard data-driven từ catalog; metadata thêm
@@ -650,16 +652,19 @@ xác minh đường dẫn settings/library/PDF.
 - Bước 2B (2026-11-28): `WidgetDescriptor`/`WidgetInstance`/`DashboardLayout`
   (schema version), `IWidget` lifecycle, `WidgetOwnerKind`, `WidgetRegistry`,
   `DashboardLayoutStore` (JSON nguyên tử, giữ provider thiếu).
-- Bước 2C (2026-11-28): `DashboardView` (thư viện inline, lưới 4 cột, toolbar
-  di chuyển/đổi cỡ/xóa, xác nhận, khôi phục), `WidgetHost`/`WidgetTile`
+- Bước 2C (2026-11-28): `DashboardView` (thư viện inline, lưới 4 cột, kéo-thả,
+  đổi cỡ/xóa, xác nhận, khôi phục), `WidgetHost`/`WidgetTile`
   (Loading/Content/Error/Locked, retry, cô lập lỗi, cache `InstanceId`),
-  `DashboardLayoutService` (chống va chạm), 3 widget chuẩn Clock/Shortcuts/
-  Greeting, lưu atomic, file hỏng không ghi đè.
-- 2C đang ở working tree trên `main`, **chưa commit**; phải giữ nguyên, không
+  `DashboardLayoutService` (chống va chạm, Min/Max size), 3 widget chuẩn
+  Clock/Shortcuts/Greeting, lưu atomic, file hỏng không ghi đè.
+- Bước 2D (2026-11-28): `IModuleSettingsProvider`/`ModuleSettingsRegistry`,
+  `ModuleSettingsWindow` (Chung + module), nút cài đặt góc dưới phải, QuickScan
+  chuyển sang provider/view; widget kéo-thả bằng tiêu đề, bỏ nút điều hướng.
+- 2D đang ở working tree trên `main`, **chưa commit**; phải giữ nguyên, không
   checkout/reset/ghi đè. Nhánh `feature/notes` (`32a1d59`) có Notes redesign +
   WPF-UI, không có trên `main`.
-- Bước tiếp theo (Bước 2D: cài đặt/cache nâng cao) chưa được duyệt; chỉ làm theo phạm
-  vi người dùng duyệt. Xem [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md) và
+- Bước tiếp theo (cache nâng cao) chưa được duyệt; chỉ làm theo phạm vi người dùng
+  duyệt. Xem [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md) và
   [PROJECT_TAICAUTRUC.md](./PROJECT_TAICAUTRUC.md).
 
 ## 11. Tài liệu liên quan

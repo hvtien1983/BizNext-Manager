@@ -1,0 +1,59 @@
+<UserControl x:Class="BizNext.Modules.QuickScan.QuickScanSettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{DynamicResource SurfaceCanvasBrush}"
+             FontFamily="Segoe UI"
+             Foreground="{DynamicResource TextPrimaryBrush}">
+    <Border Padding="18"
+            Style="{DynamicResource SectionCard}">
+        <StackPanel>
+            <TextBlock Text="THƯ MỤC LƯU PDF MẶC ĐỊNH"
+                       Style="{StaticResource FieldLabel}" />
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="PdfDirectoryTextBox"
+                         Style="{StaticResource InputTextBox}"
+                         IsReadOnly="True"
+                         AutomationProperties.Name="Thư mục lưu PDF mặc định" />
+                <Button Grid.Column="2"
+                        Content="Chọn thư mục..."
+                        Style="{StaticResource Fluent.Button.Secondary}"
+                        Click="BrowsePdfDirectory_Click" />
+            </Grid>
+            <TextBlock Text="File PDF mới sẽ được lưu vào thư mục này."
+                       Margin="1,5,0,0"
+                       FontSize="{StaticResource CompactCaptionFontSize}"
+                       Foreground="{DynamicResource TextMutedBrush}" />
+
+            <TextBlock Text="MÁY SCAN MẶC ĐỊNH"
+                       Style="{StaticResource FieldLabel}"
+                       Margin="0,20,0,5" />
+            <ComboBox x:Name="DefaultScannerComboBox"
+                      Style="{StaticResource Fluent.ComboBox}"
+                      DisplayMemberPath="DisplayName"
+                      SelectedValuePath="DeviceId"
+                      AutomationProperties.Name="Máy scan mặc định" />
+            <TextBlock x:Name="ScannerHelpText"
+                       Text="Chỉ hiển thị máy scan đã có bí danh/cấu hình trong ứng dụng."
+                       Margin="1,5,0,0"
+                       FontSize="{StaticResource CompactCaptionFontSize}"
+                       Foreground="{DynamicResource TextMutedBrush}"
+                       TextWrapping="Wrap" />
+
+            <CheckBox x:Name="AppendTimestampCheckBox"
+                      Margin="0,22,0,0"
+                      FontSize="{StaticResource CompactControlFontSize}"
+                      Foreground="{DynamicResource TextPrimaryBrush}"
+                      Content="Tự thêm thời gian vào tên file để tránh trùng"
+                      AutomationProperties.Name="Tự thêm thời gian vào tên file PDF" />
+            <TextBlock Text="Định dạng: yyyy-MM-dd_hh-mm-ss.pdf"
+                       Margin="22,4,0,0"
+                       FontSize="{StaticResource CompactCaptionFontSize}"
+                       Foreground="{DynamicResource TextMutedBrush}" />
+        </StackPanel>
+    </Border>
+</UserControl>

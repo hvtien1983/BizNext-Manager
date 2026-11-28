@@ -169,6 +169,17 @@
             </Border>
 
             <ContentControl x:Name="ContentHost" Grid.Row="1" />
+            <Button x:Name="ModuleSettingsButton"
+                    Grid.Row="1"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Bottom"
+                    Margin="0,0,18,18"
+                    Visibility="Collapsed"
+                    Click="OpenModuleSettings_Click"
+                    AutomationProperties.Name="Cài đặt tiện ích"
+                    Style="{StaticResource Fluent.Button.Secondary}">
+                <TextBlock Text="⚙  Cài đặt" />
+            </Button>
         </Grid>
     </Grid>
 </Window>

@@ -8,10 +8,12 @@ using BizNext.DesignSystem.Components;
 
 namespace BizNext.Shell.Widgets;
 
-/// <summary>Một ô Dashboard: WidgetCard + toolbar di chuyển/đổi cỡ/xóa.</summary>
+/// <summary>Một ô Dashboard: WidgetCard + toolbar đổi cỡ/xóa; kéo thả bằng tiêu đề.</summary>
 internal sealed class WidgetTile : Grid
 {
     private readonly WidgetCard _card;
+    private Point _dragStart;
+    private bool _dragging;
 
     public WidgetTile(WidgetInstance instance, WidgetDescriptor descriptor)
     {
@@ -28,9 +30,12 @@ internal sealed class WidgetTile : Grid
         };
         _card.SetResourceReference(FrameworkElement.StyleProperty, "WidgetCard");
 
-        var toolbar = BuildToolbar();
         Children.Add(_card);
-        Children.Add(toolbar);
+        Children.Add(BuildToolbar());
+
+        PreviewMouseLeftButtonDown += OnPreviewMouseLeftButtonDown;
+        MouseMove += OnMouseMove;
+        MouseLeftButtonUp += OnMouseLeftButtonUp;
     }
 
     public WidgetInstance Instance { get; }
@@ -39,13 +44,11 @@ internal sealed class WidgetTile : Grid
 
     internal WidgetCardState State => _card.State;
 
-    public event Action<WidgetInstance>? MoveUpRequested;
+    public event Action<WidgetInstance, Point>? DragStarted;
 
-    public event Action<WidgetInstance>? MoveDownRequested;
+    public event Action<WidgetInstance, Point>? DragMoved;
 
-    public event Action<WidgetInstance>? MoveLeftRequested;
-
-    public event Action<WidgetInstance>? MoveRightRequested;
+    public event Action<WidgetInstance, Point>? DragEnded;
 
     public event Action<WidgetInstance>? ResizeRequested;
 
@@ -61,6 +64,62 @@ internal sealed class WidgetTile : Grid
 
     public void SetRetry(ICommand? command) => _card.RetryCommand = command;
 
+    private void OnPreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (IsOverButton(e.OriginalSource))
+        {
+            return;
+        }
+
+        _dragStart = e.GetPosition(this);
+        _dragging = true;
+        Cursor = Cursors.SizeAll;
+        Opacity = 0.75;
+        CaptureMouse();
+        DragStarted?.Invoke(Instance, _dragStart);
+    }
+
+    private void OnMouseMove(object sender, MouseEventArgs e)
+    {
+        if (!_dragging)
+        {
+            return;
+        }
+
+        DragMoved?.Invoke(Instance, e.GetPosition(this));
+    }
+
+    private void OnMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (!_dragging)
+        {
+            return;
+        }
+
+        var position = e.GetPosition(this);
+        _dragging = false;
+        Cursor = Cursors.Arrow;
+        Opacity = 1;
+        ReleaseMouseCapture();
+        DragEnded?.Invoke(Instance, position);
+    }
+
+    private static bool IsOverButton(object? source)
+    {
+        var current = source as DependencyObject;
+        while (current is not null)
+        {
+            if (current is Button)
+            {
+                return true;
+            }
+
+            current = VisualTreeHelper.GetParent(current);
+        }
+
+        return false;
+    }
+
     private FrameworkElement BuildToolbar()
     {
         var panel = new StackPanel
@@ -71,10 +130,6 @@ internal sealed class WidgetTile : Grid
             Margin = new Thickness(8)
         };
 
-        AddToolButton(panel, "↑", "Di chuyển lên", () => MoveUpRequested?.Invoke(Instance));
-        AddToolButton(panel, "↓", "Di chuyển xuống", () => MoveDownRequested?.Invoke(Instance));
-        AddToolButton(panel, "←", "Di chuyển sang trái", () => MoveLeftRequested?.Invoke(Instance));
-        AddToolButton(panel, "→", "Di chuyển sang phải", () => MoveRightRequested?.Invoke(Instance));
         AddToolButton(panel, "⤢", "Đổi kích thước", () => ResizeRequested?.Invoke(Instance));
         AddToolButton(panel, "✕", "Xóa widget", () => RemoveRequested?.Invoke(Instance));
 
@@ -99,7 +154,7 @@ internal sealed class WidgetTile : Grid
             Padding = new Thickness(5, 2, 5, 2),
             Margin = new Thickness(0, 0, 2, 0),
             FontSize = 11,
-            Cursor = System.Windows.Input.Cursors.Hand,
+            Cursor = Cursors.Hand,
             Background = Brushes.Transparent,
             BorderThickness = new Thickness(0)
         };

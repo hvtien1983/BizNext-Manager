@@ -19,6 +19,7 @@ public partial class MainWindow : Window
     private readonly ModuleNavigationService _navigation;
     private readonly ModuleViewHost _viewHost;
     private readonly DashboardView _dashboardView;
+    private readonly ModuleSettingsRegistry _settingsRegistry;
     private readonly IThemeService _themeService;
     private readonly ShellSettingsStore _settingsStore;
     private readonly ShellSettings _settings;
@@ -31,6 +32,7 @@ public partial class MainWindow : Window
         ModuleNavigationService navigation,
         ModuleViewHost viewHost,
         DashboardView dashboardView,
+        ModuleSettingsRegistry settingsRegistry,
         IThemeService themeService,
         ShellSettingsStore settingsStore,
         ShellSettings settings,
@@ -49,6 +51,7 @@ public partial class MainWindow : Window
         _navigation = navigation;
         _viewHost = viewHost;
         _dashboardView = dashboardView;
+        _settingsRegistry = settingsRegistry;
         _themeService = themeService;
         _navigation.SelectedModuleChanged += ShowModule;
         _settingsStore = settingsStore;
@@ -90,30 +93,36 @@ public partial class MainWindow : Window
         }
     }
 
-    private async void OpenDashboardSettings_Click(object sender, RoutedEventArgs e)
+    private void OpenDashboardSettings_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new DashboardSettingsWindow(_settings.Theme ?? ThemePreference.Light)
+        var dialog = new ModuleSettingsWindow(
+            _settingsStore,
+            _settings,
+            _themeService,
+            _settingsRegistry)
         {
             Owner = this
         };
-        if (dialog.ShowDialog() != true || dialog.SelectedTheme is not { } theme)
+        dialog.ShowDialog();
+    }
+
+    private void OpenModuleSettings_Click(object sender, RoutedEventArgs e)
+    {
+        if (_navigation.SelectedModuleId is not { } moduleId)
         {
             return;
         }
 
-        var previousTheme = _settings.Theme;
-        _settings.Theme = theme;
-        try
+        var dialog = new ModuleSettingsWindow(
+            _settingsStore,
+            _settings,
+            _themeService,
+            _settingsRegistry,
+            moduleId)
         {
-            await _settingsStore.SaveAsync(_settings);
-            _themeService.Apply(theme);
-        }
-        catch (Exception exception) when (
-            exception is IOException or UnauthorizedAccessException or ArgumentException)
-        {
-            _settings.Theme = previousTheme;
-            ShowSettingsSaveError(exception);
-        }
+            Owner = this
+        };
+        dialog.ShowDialog();
     }
 
     private void NavigationButton_Click(object sender, RoutedEventArgs e)
@@ -195,6 +204,9 @@ public partial class MainWindow : Window
 
         var module = _moduleCatalog.GetRequiredModule(moduleId);
         ContentHost.Content = view;
+        ModuleSettingsButton.Visibility = _settingsRegistry.TryGet(moduleId, out _)
+            ? Visibility.Visible
+            : Visibility.Collapsed;
         ShellPageTitle.Text = module.Metadata.Name;
         ShellPageSubtitle.Text = module.Metadata.Description;
         _lastNavigationSucceeded = true;
@@ -215,6 +227,7 @@ public partial class MainWindow : Window
         _viewHost.DeactivateCurrent();
         _dashboardView.Activate();
         ContentHost.Content = _dashboardView;
+        ModuleSettingsButton.Visibility = Visibility.Collapsed;
         ShellPageTitle.Text = "Dashboard";
         ShellPageSubtitle.Text = "Tập trung các tiện ích bạn cần mỗi ngày.";
         _lastNavigationSucceeded = true;

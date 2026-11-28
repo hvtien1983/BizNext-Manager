@@ -38,8 +38,9 @@ hay di trú dữ liệu nếu chưa được yêu cầu hoặc phê duyệt.
 | Bước 1A theo phương án B | Đã thêm `Microsoft.Extensions.DependencyInjection` và composition root `ShellComposition`; đăng ký module, catalog, navigation, settings và cửa sổ. Build Release và 14/14 test đạt; người dùng báo smoke đạt lại. Chưa có Generic Host hoặc `IAppPaths`. |
 | Bước 1B, 1C | **Đã thực hiện (2026-11-28, trên `main`)**: 1B navigation/catalog data-driven + metadata `Icon`/`Order`; 1C `ModuleViewHost` + lifecycle optional + lỗi inline/retry. Không nhầm 1B/1C ở đây với 1B trong bộ prompt gốc. |
 | Bước 2A, 2B | **Đã thực hiện (2026-11-28, trên `main`)**: 2A `WidgetCard`/`IThemeService`/`NavigationRequest`; 2B hợp đồng widget + `WidgetRegistry` + `DashboardLayoutStore` (JSON nguyên tử, schema version). |
-| Bước 2C | **Đã thực hiện (2026-11-28, trên `main`)**: `DashboardView` (thư viện inline, lưới 4 cột, toolbar), `WidgetHost`/`WidgetTile` (states/retry/cô lập lỗi), `DashboardLayoutService`, 3 widget chuẩn, lưu atomic. Bước 2D+ chưa triển khai. |
-| Git baseline | Nhánh `main`, HEAD `37b7d17` (2B); thay đổi 2C ở working tree, **chưa commit**. Tag `baseline-before-refactor` chưa có; quy tắc ignore riêng cho `QuickScanManager/` chưa bổ sung. |
+| Bước 2C | **Đã thực hiện (2026-11-28, trên `main`)**: `DashboardView` (thư viện inline, lưới 4 cột, kéo-thả, đổi cỡ/xóa), `WidgetHost`/`WidgetTile`, `DashboardLayoutService`, 3 widget chuẩn, lưu atomic. |
+| Bước 2D | **Đã thực hiện (2026-11-28, working tree)**: `IModuleSettingsProvider`/`ModuleSettingsRegistry`, `ModuleSettingsWindow` (Chung + module), nút cài đặt góc dưới phải, QuickScan settings provider/view. |
+| Git baseline | Nhánh `main`, HEAD `f597aad` (2C); thay đổi 2D ở working tree, **chưa commit**. Tag `baseline-before-refactor` chưa có; quy tắc ignore riêng cho `QuickScanManager/` chưa bổ sung. |
 
 Build baseline là build tăng dần; số cảnh báo chỉ phản ánh lượt build đó.
 Smoke test là kết quả người dùng cung cấp, không phải toàn bộ đều được xác minh
@@ -260,7 +261,7 @@ di chuyển/đổi cỡ/xóa, xác nhận xóa, khôi phục mặc định), `Wi
 activate/deactivate), `DashboardLayoutService` (chống va chạm, `FindFreeSlot`),
 3 widget chuẩn Clock (`TimeProvider`, timer dừng khi ẩn), Module shortcuts và
 Greeting; `DashboardLayoutStore` ghi atomic sau thay đổi, file hỏng không ghi đè.
-Build 0/0, test 39/39.
+Build 0/0, test 40/40.
 
 1. `WidgetHost` hiển thị Loading/Content/Error, retry và cô lập lỗi từng thẻ;
    xử lý activate đang chạy khi Home bị ẩn, dừng timer và dispose đúng lúc.

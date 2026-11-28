@@ -59,13 +59,9 @@ public sealed class DashboardViewAutomationTests
                 Layout(view);
                 Assert.Equal(2, host.TileCount);
 
-                var tile = FindVisualChild<WidgetTile>(view)
-                           ?? throw new InvalidOperationException("Widget tile was not found.");
-                ClickToolButton(tile, "Di chuyển xuống");
-                Assert.Equal(1, service.Instances[0].Row);
-
-                ClickToolButton(tile, "Đổi kích thước");
-                Assert.Equal(WidgetSize.Wide, service.Instances[0].Size);
+                var tiles = FindVisualChildren<WidgetTile>(view).ToList();
+                ClickToolButton(tiles[^1], "Đổi kích thước");
+                Assert.Equal(WidgetSize.Wide, service.Instances[^1].Size);
             }
             catch (Exception exception)
             {
