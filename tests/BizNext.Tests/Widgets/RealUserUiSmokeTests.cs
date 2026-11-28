@@ -38,6 +38,10 @@ public sealed class RealUserUiSmokeTests
         try
         {
             var window = WaitForWindow(app);
+            window.SetFocus();
+            Thread.Sleep(300);
+            ClickByName(window, "Dashboard");
+            Thread.Sleep(500);
             var expander = FindByName(window, "Thư viện widget")
                            ?? throw new InvalidOperationException("Không tìm thấy thư viện widget.");
             var expandPattern = (ExpandCollapsePattern)expander.GetCurrentPattern(ExpandCollapsePattern.Pattern);
@@ -57,6 +61,20 @@ public sealed class RealUserUiSmokeTests
             using var document = JsonDocument.Parse(File.ReadAllText(layoutPath));
             var instances = document.RootElement.GetProperty("Instances");
             Assert.Equal(1, instances.GetArrayLength());
+
+            ClickByName(window, "QuickScan");
+            Thread.Sleep(800);
+            var settingsButton = FindByName(window, "Cài đặt tiện ích")
+                                 ?? throw new InvalidOperationException("Không thấy nút cài đặt tiện ích.");
+            ((InvokePattern)settingsButton.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
+            Thread.Sleep(800);
+
+            var settingsWindow = AutomationElement.RootElement.FindFirst(
+                TreeScope.Descendants,
+                new PropertyCondition(AutomationElement.NameProperty, "Cài đặt BizNext Manager"))
+                ?? throw new InvalidOperationException("Không mở được cửa sổ cài đặt.");
+            var windowPattern = (WindowPattern)settingsWindow.GetCurrentPattern(WindowPattern.Pattern);
+            windowPattern.Close();
         }
         finally
         {

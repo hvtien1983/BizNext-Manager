@@ -60,7 +60,9 @@ public sealed class QuickScanSettingsProvider : IModuleSettingsProvider
     {
         try
         {
-            var config = _configStore.LoadAsync().GetAwaiter().GetResult();
+            // Tránh deadlock: CreateView chạy trên UI thread, không block trực tiếp
+            // vào async continuation cần UI dispatcher.
+            var config = Task.Run(() => _configStore.LoadAsync()).GetAwaiter().GetResult();
             return config.Profiles
                 .Select(profile => new ScannerOption(
                     profile.DeviceId,
