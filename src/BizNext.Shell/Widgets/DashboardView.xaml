@@ -29,7 +29,7 @@
                                         Margin="0,0,8,8"
                                         Click="AddWidget_Click"
                                         AutomationProperties.Name="{Binding Title}"
-                                        Style="{StaticResource SecondaryButton}" />
+                                        Style="{DynamicResource SecondaryButton}" />
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
@@ -37,7 +37,7 @@
                             HorizontalAlignment="Left"
                             Click="ResetLayout_Click"
                             AutomationProperties.Name="Khôi phục bố cục mặc định"
-                            Style="{StaticResource SecondaryButton}" />
+                            Style="{DynamicResource SecondaryButton}" />
                 </StackPanel>
             </Expander>
 
@@ -46,7 +46,7 @@
             <Border x:Name="EmptyState"
                     Margin="0,16,0,0"
                     Padding="24"
-                    Style="{StaticResource SectionCard}">
+                    Style="{DynamicResource SectionCard}">
                 <StackPanel>
                     <TextBlock Text="Chưa có widget"
                                FontSize="16"
