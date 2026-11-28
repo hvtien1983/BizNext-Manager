@@ -1,10 +1,12 @@
 using BizNext.Contracts;
+using BizNext.Contracts.Theming;
 using BizNext.Infrastructure.Modules;
 using BizNext.Infrastructure.Settings;
 using BizNext.Modules.Notes;
 using BizNext.Modules.QuickScan;
 using BizNext.Modules.QuickScan.Models;
 using BizNext.Modules.WeatherCalendar;
+using BizNext.Shell.Theming;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace BizNext.Shell;
@@ -27,9 +29,13 @@ internal static class ShellComposition
         services.AddSingleton<IBizNextModule, WeatherCalendarModule>();
         services.AddSingleton<ModuleCatalog>();
         services.AddSingleton<ModuleNavigationService>();
+        services.AddSingleton<ModuleViewHost>();
+        services.AddSingleton<IThemeService, ThemeService>();
         services.AddSingleton(provider => new MainWindow(
             provider.GetRequiredService<ModuleCatalog>(),
             provider.GetRequiredService<ModuleNavigationService>(),
+            provider.GetRequiredService<ModuleViewHost>(),
+            provider.GetRequiredService<IThemeService>(),
             provider.GetRequiredService<ShellSettingsStore>(),
             provider.GetRequiredService<ShellSettings>(),
             shellSettingsLoadError));

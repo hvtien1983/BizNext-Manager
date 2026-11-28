@@ -32,6 +32,9 @@
         <ResourceDictionary Source="pack://application:,,,/BizNext.DesignSystem;component/Themes/Shared/ButtonVariantStyles.xaml" />
         <ResourceDictionary Source="pack://application:,,,/BizNext.DesignSystem;component/Themes/Shared/CardStyles.xaml" />
         <ResourceDictionary Source="pack://application:,,,/BizNext.DesignSystem;component/Themes/Shared/DataGridStyles.xaml" />
+
+        <!-- 8. Widget card (states: Loading/Content/Error/Locked) -->
+        <ResourceDictionary Source="pack://application:,,,/BizNext.DesignSystem;component/Themes/Shared/WidgetCardStyles.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
 </ResourceDictionary>

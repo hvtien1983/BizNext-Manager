@@ -36,8 +36,8 @@ hay di trú dữ liệu nếu chưa được yêu cầu hoặc phê duyệt.
 | Mã nền | Nhánh `refactor/three-tier`, bắt đầu từ commit `42860dc`; thay đổi bước 0 và 1A đang ở working tree, **chưa commit**. |
 | Bước 0 | Build Debug/Release baseline không lỗi; test baseline 13/13, sau bổ sung test JSON 14/14. Người dùng báo 15/15 mục smoke đạt trên môi trường thử. Chi tiết và giới hạn xem [baseline](./docs/baseline.md). |
 | Bước 1A theo phương án B | Đã thêm `Microsoft.Extensions.DependencyInjection` và composition root `ShellComposition`; đăng ký module, catalog, navigation, settings và cửa sổ. Build Release và 14/14 test đạt; người dùng báo smoke đạt lại. Chưa có Generic Host hoặc `IAppPaths`. |
-| Bước 1B, 1C và sau đó | Chưa triển khai. Không nhầm 1B/1C trong tài liệu này với 1B trong bộ prompt gốc. |
-| Git baseline | Nhánh đã tạo; tag `baseline-before-refactor` chưa có. Không có `QuickScanManager/` ở gốc repo được Git theo dõi; quy tắc ignore riêng cho thư mục đó chưa được bổ sung. Đây là các mục của prompt gốc, không tự coi là đã hoàn thành. |
+| Bước 1B, 1C | **Đã thực hiện (2026-11-28, trên `main`)**: 1B navigation/catalog data-driven + metadata `Icon`/`Order`; 1C `ModuleViewHost` + lifecycle optional + lỗi inline/retry. Bước 2+ chưa triển khai. Không nhầm 1B/1C ở đây với 1B trong bộ prompt gốc. |
+| Git baseline | Nhánh `main`, HEAD `813e1ad`; thay đổi 1B/1C ở working tree, **chưa commit**. Tag `baseline-before-refactor` chưa có; quy tắc ignore riêng cho `QuickScanManager/` chưa bổ sung. |
 
 Build baseline là build tăng dần; số cảnh báo chỉ phản ánh lượt build đó.
 Smoke test là kết quả người dùng cung cấp, không phải toàn bộ đều được xác minh
@@ -167,7 +167,12 @@ bước trong bộ prompt gốc. Mỗi mục nhỏ có thể cần một kế ho
   cache view. Không áp dụng Generic Host hay `IAppPaths` trong nhịp đã duyệt.
 - Test thành phần DI, module cuối, cache QuickScan; build và smoke như mục 2.
 
-#### 1B. Điều hướng và catalog theo dữ liệu — kế tiếp, chưa triển khai
+#### 1B. Điều hướng và catalog theo dữ liệu — đã thực hiện (2026-11-28)
+
+Đã chuyển sidebar và thẻ Home sang dữ liệu catalog (`ItemsSource = ModuleCatalog.Modules`);
+`BizNextModuleMetadata` thêm `Icon`/`Order` (additive); bỏ `SetNavigationSelection`
+cứng; ID không đăng ký → Dashboard; giữ thứ tự/ID/đường dẫn/view cache. Build 0/0,
+test đạt.
 
 1. Chuyển sidebar và thẻ Home từ danh sách cứng sang dữ liệu catalog; Dashboard
    vẫn là đích riêng. Giữ thứ tự, tên, biểu tượng và hành vi hiện tại.
@@ -179,7 +184,12 @@ bước trong bộ prompt gốc. Mỗi mục nhỏ có thể cần một kế ho
 **Nghiệm thu:** UI và điều hướng hiện hữu không hồi quy, không mất trạng thái
 QuickScan, cấu hình cũ vẫn mở đúng module.
 
-#### 1C. Vòng đời và lỗi module — chưa triển khai
+#### 1C. Vòng đời và lỗi module — đã thực hiện (2026-11-28)
+
+Đã thêm `IBizNextModuleLifecycle` (optional) + `ModuleViewHost` (tạo/cache view,
+cô lập lỗi). Lỗi tạo view → thẻ lỗi inline + nút Thử lại, không sập Shell, không
+lưu `LastSelectedModuleId` khi thất bại; lifecycle Activate/Deactivate/Dispose;
+`Dispose` dọn view. Test `ModuleViewHostTests` (STA). Build 0/0, test 16/16.
 
 1. Thiết kế contract vòng đời **tùy chọn** hoặc adapter cho module cũ; không
    ép viết lại nghiệp vụ QuickScan. Đăng ký dịch vụ trước khi dựng container.

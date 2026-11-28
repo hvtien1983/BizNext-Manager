@@ -1,9 +1,12 @@
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using BizNext.Contracts;
 using BizNext.Contracts.Models;
+using BizNext.Contracts.Theming;
 using BizNext.Infrastructure.Modules;
 using BizNext.Infrastructure.Settings;
 
@@ -13,28 +16,35 @@ public partial class MainWindow : Window
 {
     private readonly ModuleCatalog _moduleCatalog;
     private readonly ModuleNavigationService _navigation;
+    private readonly ModuleViewHost _viewHost;
+    private readonly IThemeService _themeService;
     private readonly ShellSettingsStore _settingsStore;
     private readonly ShellSettings _settings;
     private readonly string? _settingsLoadError;
-    private readonly Dictionary<string, FrameworkElement> _viewCache =
-        new(StringComparer.OrdinalIgnoreCase);
     private bool _suppressSelection;
+    private bool _lastNavigationSucceeded;
 
     public MainWindow(
         ModuleCatalog moduleCatalog,
         ModuleNavigationService navigation,
+        ModuleViewHost viewHost,
+        IThemeService themeService,
         ShellSettingsStore settingsStore,
         ShellSettings settings,
         string? settingsLoadError)
     {
         ArgumentNullException.ThrowIfNull(moduleCatalog);
         ArgumentNullException.ThrowIfNull(navigation);
+        ArgumentNullException.ThrowIfNull(viewHost);
+        ArgumentNullException.ThrowIfNull(themeService);
         ArgumentNullException.ThrowIfNull(settingsStore);
         ArgumentNullException.ThrowIfNull(settings);
         InitializeComponent();
 
         _moduleCatalog = moduleCatalog;
         _navigation = navigation;
+        _viewHost = viewHost;
+        _themeService = themeService;
         _navigation.SelectedModuleChanged += ShowModule;
         _settingsStore = settingsStore;
         _settings = settings;
@@ -45,6 +55,7 @@ public partial class MainWindow : Window
         DashboardCards.ItemsSource = _moduleCatalog.Modules;
 
         Loaded += MainWindow_Loaded;
+        Closed += (_, _) => _viewHost.DeactivateCurrent();
     }
 
     private void MainWindow_Loaded(object sender, RoutedEventArgs e)
@@ -82,7 +93,7 @@ public partial class MainWindow : Window
         try
         {
             await _settingsStore.SaveAsync(_settings);
-            App.ApplyTheme(theme);
+            _themeService.Apply(theme);
         }
         catch (Exception exception) when (
             exception is IOException or UnauthorizedAccessException or ArgumentException)
@@ -92,7 +103,7 @@ public partial class MainWindow : Window
         }
     }
 
-    private async void NavigationButton_Click(object sender, RoutedEventArgs e)
+    private void NavigationButton_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { Tag: string target })
         {
@@ -102,15 +113,41 @@ public partial class MainWindow : Window
         if (string.Equals(target, "dashboard", StringComparison.OrdinalIgnoreCase))
         {
             ShowDashboard();
-            _settings.LastSelectedModuleId = null;
+            PersistSelection(null);
         }
-        else
+        else if (NavigateToModule(target))
         {
-            NavigateToModule(target);
-            _settings.LastSelectedModuleId = target;
+            PersistSelection(target);
+        }
+    }
+
+    private void SidebarModuleList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_suppressSelection)
+        {
+            return;
         }
 
-        await SaveSettingsAsync();
+        if (SidebarModuleList.SelectedItem is IBizNextModule module &&
+            NavigateToModule(module.Metadata.Id))
+        {
+            PersistSelection(module.Metadata.Id);
+        }
+    }
+
+    private void ModuleCard_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: IBizNextModule module } &&
+            NavigateToModule(module.Metadata.Id))
+        {
+            PersistSelection(module.Metadata.Id);
+        }
+    }
+
+    private void PersistSelection(string? moduleId)
+    {
+        _settings.LastSelectedModuleId = moduleId;
+        _ = SaveSettingsAsync();
     }
 
     private async Task SaveSettingsAsync()
@@ -126,11 +163,12 @@ public partial class MainWindow : Window
         }
     }
 
-    private void NavigateToModule(string moduleId)
+    private bool NavigateToModule(string moduleId)
     {
         _ = _moduleCatalog.GetRequiredModule(moduleId);
         _navigation.SelectModule(moduleId);
         SetNavigationSelection(moduleId);
+        return _lastNavigationSucceeded;
     }
 
     private void ShowModule(string? moduleId)
@@ -138,23 +176,22 @@ public partial class MainWindow : Window
         if (moduleId is null)
         {
             SetNavigationSelection(null);
-            ContentHost.Content = DashboardHome;
-            ShellPageTitle.Text = "Dashboard";
-            ShellPageSubtitle.Text = "Tập trung các tiện ích bạn cần mỗi ngày.";
+            ShowDashboardContent();
+            return;
+        }
+
+        if (!_viewHost.TryGetView(moduleId, out var view, out var error) || view is null)
+        {
+            _lastNavigationSucceeded = false;
+            ShowModuleError(moduleId, error);
             return;
         }
 
         var module = _moduleCatalog.GetRequiredModule(moduleId);
-        if (!_viewCache.TryGetValue(moduleId, out var view))
-        {
-            view = module.CreateView()
-                ?? throw new InvalidOperationException($"Module '{moduleId}' returned no view.");
-            _viewCache.Add(moduleId, view);
-        }
-
         ContentHost.Content = view;
         ShellPageTitle.Text = module.Metadata.Name;
         ShellPageSubtitle.Text = module.Metadata.Description;
+        _lastNavigationSucceeded = true;
     }
 
     private void ShowDashboard()
@@ -163,10 +200,53 @@ public partial class MainWindow : Window
         if (_navigation.SelectedModuleId is null)
         {
             SetNavigationSelection(null);
-            ContentHost.Content = DashboardHome;
-            ShellPageTitle.Text = "Dashboard";
-            ShellPageSubtitle.Text = "Tập trung các tiện ích bạn cần mỗi ngày.";
+            ShowDashboardContent();
         }
+    }
+
+    private void ShowDashboardContent()
+    {
+        _viewHost.DeactivateCurrent();
+        ContentHost.Content = DashboardHome;
+        ShellPageTitle.Text = "Dashboard";
+        ShellPageSubtitle.Text = "Tập trung các tiện ích bạn cần mỗi ngày.";
+        _lastNavigationSucceeded = true;
+    }
+
+    private void ShowModuleError(string moduleId, Exception? error)
+    {
+        Trace.TraceError($"Không tạo được view cho module '{moduleId}': {error}");
+
+        var card = new Border { Style = (Style)FindResource("SectionCard") };
+        var panel = new StackPanel();
+        panel.Children.Add(new TextBlock
+        {
+            Text = "Không mở được tiện ích",
+            FontSize = 18,
+            FontWeight = FontWeights.Bold
+        });
+        panel.Children.Add(new TextBlock
+        {
+            Text = error?.Message ?? "Lỗi không xác định.",
+            Margin = new Thickness(0, 8, 0, 0),
+            TextWrapping = TextWrapping.Wrap,
+            Foreground = (Brush)FindResource("TextMutedBrush")
+        });
+
+        var retry = new Button
+        {
+            Content = "Thử lại",
+            Style = (Style)FindResource("PrimaryButton"),
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Margin = new Thickness(0, 16, 0, 0)
+        };
+        retry.Click += (_, _) => NavigateToModule(moduleId);
+        panel.Children.Add(retry);
+
+        card.Child = panel;
+        ContentHost.Content = card;
+        ShellPageTitle.Text = "Lỗi";
+        ShellPageSubtitle.Text = "Tiện ích chưa mở được. Bạn có thể thử lại.";
     }
 
     private void SetNavigationSelection(string? moduleId)
@@ -178,31 +258,6 @@ public partial class MainWindow : Window
             : _moduleCatalog.Modules.FirstOrDefault(module =>
                 string.Equals(module.Metadata.Id, moduleId, StringComparison.OrdinalIgnoreCase));
         _suppressSelection = false;
-    }
-
-    private void SidebarModuleList_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (_suppressSelection)
-        {
-            return;
-        }
-
-        if (SidebarModuleList.SelectedItem is IBizNextModule module)
-        {
-            NavigateToModule(module.Metadata.Id);
-            _settings.LastSelectedModuleId = module.Metadata.Id;
-            _ = SaveSettingsAsync();
-        }
-    }
-
-    private void ModuleCard_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is FrameworkElement { DataContext: IBizNextModule module })
-        {
-            NavigateToModule(module.Metadata.Id);
-            _settings.LastSelectedModuleId = module.Metadata.Id;
-            _ = SaveSettingsAsync();
-        }
     }
 
     private void ShowSettingsSaveError(Exception exception)

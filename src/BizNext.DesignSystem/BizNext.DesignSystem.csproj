@@ -5,4 +5,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
   </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BizNext.Contracts\BizNext.Contracts.csproj" />
+  </ItemGroup>
 </Project>

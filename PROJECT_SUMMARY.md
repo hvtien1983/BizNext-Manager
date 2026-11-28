@@ -3,6 +3,8 @@
 > **Kiểm kê mã nguồn ngày 2026-11-28.** Đây là mô tả implementation đang có
 > trong repo, không phải thiết kế đích. Các mục “planned/deferred” được tách
 > khỏi phần đã triển khai. Bỏ qua `bin/`, `obj/` và file build sinh tự động.
+> Cập nhật 2026-11-28: Bước 1B (navigation data-driven) + 1C (ModuleViewHost +
+> lifecycle) trên `main`; 16/16 test.
 
 ## 1. Tổng quan
 
@@ -40,6 +42,7 @@ docs/
 src/
 ├── BizNext.Contracts/
 │   ├── IBizNextModule.cs
+│   ├── IBizNextModuleLifecycle.cs
 │   └── Models/
 │       ├── BizNextModuleMetadata.cs
 │       └── ThemePreference.cs
@@ -73,6 +76,7 @@ src/
 ├── BizNext.Infrastructure/
 │   ├── Modules/ModuleCatalog.cs
 │   ├── Modules/ModuleNavigationService.cs
+│   ├── Modules/ModuleViewHost.cs
 │   ├── Settings/ShellSettings.cs
 │   ├── Settings/ShellSettingsStore.cs
 │   └── Storage/JsonFileStorage.cs
@@ -213,36 +217,44 @@ assembly scanning hoặc plugin discovery.
 
 - [`ModuleCatalog`](./src/BizNext.Infrastructure/Modules/ModuleCatalog.cs)
   nhận `IEnumerable<IBizNextModule>` trong constructor, xác thực module,
-  từ chối ID rỗng/trùng (không phân biệt hoa thường), giữ thứ tự đăng ký.
+  từ chối ID rỗng/trùng (không phân biệt hoa thường); `Modules` trả danh sách
+  **đã sort theo `Metadata.Order`** (ổn định, giữ thứ tự đăng ký khi bằng nhau).
   API: `Modules`, `TryGetModule(string, out ...)`,
   `GetRequiredModule(string)`. Không có `Register`.
 - [`ModuleNavigationService`](./src/BizNext.Infrastructure/Modules/ModuleNavigationService.cs)
   có `SelectedModuleId`, event `SelectedModuleChanged` và
   `SelectModule(string?)`. ID không hợp lệ bị từ chối; event chỉ phát khi
   lựa chọn thay đổi.
+- [`ModuleViewHost`](./src/BizNext.Infrastructure/Modules/ModuleViewHost.cs)
+  (IDisposable): `TryGetView(id, out view, out error)` tạo + cache view theo ID;
+  lỗi khi tạo view trả `false` + `error` (không cache, không ném); gọi
+  `IBizNextModuleLifecycle.Activate/Deactivate/Dispose` khi module hỗ trợ;
+  `DeactivateCurrent`; `Dispose` dọn view + lifecycle.
 - [`ShellComposition`](./src/BizNext.Shell/ShellComposition.cs) đăng ký
   `ShellSettingsStore`, `ShellSettings`, QuickScan/Notes/Weather modules,
-  catalog, navigation và `MainWindow` singleton; bật `ValidateOnBuild` và
-  `ValidateScopes`.
+  catalog, navigation, `ModuleViewHost` và `MainWindow` singleton; bật
+  `ValidateOnBuild` và `ValidateScopes`.
 - [`App`](./src/BizNext.Shell/App.xaml.cs) đọc settings khi startup, chọn
   scanner thật/giả theo `QUICKSCAN_USE_FAKE_SCANNER=1`, áp dụng theme, tạo
   ServiceProvider và hiển thị MainWindow; Dispose provider khi thoát.
 - [`MainWindow`](./src/BizNext.Shell/MainWindow.xaml.cs) điều hướng đến module,
-  khôi phục module cuối, cache view theo ID (không phân biệt hoa thường), giữ
-  view cùng trạng thái trong phiên chạy và lưu lựa chọn vào Shell settings.
+  khôi phục module cuối, **sidebar/Dashboard sinh từ catalog** (data-driven),
+  dùng `ModuleViewHost` để tạo/cache view; lỗi hiển thị thẻ lỗi + nút Thử lại;
+  chỉ lưu `LastSelectedModuleId` khi tạo view thành công.
 - Các method chính ở Shell: `App.OnStartup`, `App.OnExit`, `App.ApplyTheme`,
   `App.IsSystemUsingDarkTheme`; `MainWindow.MainWindow_Loaded`,
-  `OpenDashboardSettings_Click`, `NavigationButton_Click`, `SaveSettingsAsync`,
-  `NavigateToModule`, `ShowModule`, `ShowDashboard`,
+  `OpenDashboardSettings_Click`, `NavigationButton_Click`,
+  `SidebarModuleList_SelectionChanged`, `ModuleCard_Click`, `SaveSettingsAsync`,
+  `NavigateToModule`, `ShowModule`, `ShowDashboard`, `ShowModuleError`,
   `SetNavigationSelection`, `ShowSettingsSaveError`.
 
 State fields chính của Shell: `App._services`; `MainWindow._moduleCatalog`,
-`_navigation`, `_settingsStore`, `_settings`, `_settingsLoadError`,
-`_viewCache`. MainWindow subscribe `SelectedModuleChanged` và lưu các view đã
-tạo trong dictionary theo module ID.
+`_navigation`, `_viewHost`, `_settingsStore`, `_settings`, `_settingsLoadError`,
+`_suppressSelection`, `_lastNavigationSucceeded`. MainWindow subscribe
+`SelectedModuleChanged`; view cache + lifecycle do `ModuleViewHost` quản lý.
 
-Chưa dùng Generic Host, `IAppPaths`, module manifest, lifecycle interface mới
-hoặc data-driven dashboard.
+Chưa dùng Generic Host, `IAppPaths`, module manifest hay data-driven dashboard
+(widget). `IBizNextModuleLifecycle` là lifecycle tùy chọn, không ép module cũ.
 
 ## 5. Settings và lưu trữ dữ liệu
 
@@ -534,12 +546,14 @@ Các control names có ý nghĩa khi kiểm thử/automation:
 
 ## 8. Test infrastructure và giới hạn
 
-`BizNext.Tests` dùng xUnit/VSTest, gồm **14 test** theo source hiện tại:
+`BizNext.Tests` dùng xUnit/VSTest, gồm **16 test** theo source hiện tại:
 
 - `JsonFileStorageTests` (4): missing/default + round-trip, JSON corrupt/null,
   atomic overwrite, lỗi serialization giữ file cũ và dọn file tạm.
-- `ModuleNavigationTests` (3): ID invalid/duplicate, lookup/order, selection
-  event và lựa chọn invalid.
+- `ModuleNavigationTests` (4): ID invalid/duplicate, lookup/order, sort theo
+  `Metadata.Order`, selection event và lựa chọn invalid.
+- `ModuleViewHostTests` (1, STA): cache cùng instance, module lỗi trả false +
+  không cache, lifecycle Activate/Deactivate/Dispose.
 - `QuickScanTests` (5): command predicate/notification, fake scanner ghi trong
   temporary directory, browser ghép file với metadata, metadata corrupt vẫn
   hiển thị file kèm warning, QuickScan settings round-trip giữ thư mục user set.
@@ -556,10 +570,10 @@ Sáng/Tối, view placeholder Notes/Weather và preview Shell settings; không p
 QuickScan GUI test harness. QuickScan preview chưa an toàn vì view dùng các
 đường dẫn LocalAppData hiện hành.
 
-Baseline lịch sử ghi nhận 13/13 test ở commit `42860dc`, sau đó 14/14 khi thêm
-test overwrite; Release build 0 warning/0 error được ghi nhận trong lượt
-1A. Đây là kết quả lần xác minh trước, không đại diện cho lần build/test mới
-nhất. Xem [docs/baseline.md](./docs/baseline.md).
+Baseline lịch sử ghi nhận 13/13 test ở commit `42860dc`, 14/14 khi thêm test
+overwrite; 1B/1C (2026-11-28) đạt **16/16** với Release build 0 warning/0 error.
+Đây là kết quả lần xác minh trước, không đại diện cho lần build/test mới nhất.
+Xem [docs/baseline.md](./docs/baseline.md).
 
 Người dùng xác nhận toàn bộ 15 mục smoke checklist đạt ngày 2026-11-27, kể cả
 lượt sau 1A. Đây là kết quả người dùng báo trong môi trường thử; không phải
@@ -604,15 +618,17 @@ xác minh đường dẫn settings/library/PDF.
 - Working branch được kiểm tra: `refactor/three-tier`; HEAD vẫn là
   `42860dc`. Thay đổi bước 0/1A và các tài liệu liên quan đang ở working tree,
   chưa commit tại thời điểm kiểm kê 2026-11-28.
-- Bước 0: baseline test bổ sung, `docs/baseline.md`,
-  `docs/smoke-test.md`; người dùng xác nhận checklist đạt.
-- Bước 1A: Shell DI composition root; giữ nguyên module contract, đường dẫn
-  dữ liệu, điều hướng và view cache. User cũng xác nhận checklist sau 1A đạt.
-- Các thay đổi đang có trong working tree phải được giữ nguyên; không checkout,
-  reset hoặc ghi đè chúng khi làm việc tiếp.
-- Bước tiếp theo trong roadmap không tự động được cấp phép bởi việc cập nhật
-  summary. Chỉ thực hiện theo phạm vi đã được người dùng duyệt; xem
-  [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md) và
+- Bước 0: baseline test bổ sung, `docs/baseline.md`, `docs/smoke-test.md`.
+- Bước 1A: Shell DI composition root; giữ module contract, đường dẫn, điều hướng.
+- Bước 1B (2026-11-28): sidebar/Dashboard data-driven từ catalog; metadata thêm
+  `Icon`/`Order`; bỏ hardcode selection.
+- Bước 1C (2026-11-28): `ModuleViewHost` + `IBizNextModuleLifecycle`; lỗi tạo
+  view → thẻ lỗi + Thử lại, không sập Shell, không lưu lựa chọn thất bại.
+- 1B/1C đang ở working tree trên `main` (HEAD `813e1ad`), **chưa commit**; phải
+  giữ nguyên, không checkout/reset/ghi đè. Nhánh `feature/notes` (`32a1d59`) có
+  Notes redesign + WPF-UI, không có trên `main`.
+- Bước tiếp theo (Bước 2: Dashboard/widget) chưa được duyệt; chỉ làm theo phạm
+  vi người dùng duyệt. Xem [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md) và
   [PROJECT_TAICAUTRUC.md](./PROJECT_TAICAUTRUC.md).
 
 ## 11. Tài liệu liên quan

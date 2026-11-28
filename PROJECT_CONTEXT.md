@@ -14,10 +14,11 @@ Generic Host.
 
 ## Current architecture
 
-- `BizNext.Contracts`: `IBizNextModule`, `BizNextModuleMetadata`,
-  `ThemePreference`.
-- `BizNext.Infrastructure`: `ModuleCatalog`, `ModuleNavigationService`,
-  `ShellSettingsStore`, `JsonFileStorage`.
+- `BizNext.Contracts`: `IBizNextModule`, `IBizNextModuleLifecycle` (tùy chọn),
+  `BizNextModuleMetadata` (có `Icon`, `Order`), `ThemePreference`.
+- `BizNext.Infrastructure`: `ModuleCatalog` (sort theo `Order`), `ModuleNavigationService`,
+  `ModuleViewHost` (tạo/cache/lifecycle view, cô lập lỗi), `ShellSettingsStore`,
+  `JsonFileStorage`.
 - `BizNext.DesignSystem`: WPF semantic tokens, Light/Dark themes, shared styles,
   SVG component và converters.
 - `BizNext.Modules.QuickScan`: view, viewmodel, scanner/PDF/library behavior.
@@ -26,16 +27,18 @@ Generic Host.
 - `ScanDevice`: scanner contract, WIA/fake implementation, scanner profile store.
 - `BizNext.Shell`: startup, DI composition, Dashboard, navigation, theme.
 
-Shell composition hiện dùng `Microsoft.Extensions.DependencyInjection` trong
-[`ShellComposition.cs`](./src/BizNext.Shell/ShellComposition.cs). Module được
-đăng ký tĩnh. `ModuleCatalog` nhận danh sách module qua constructor và cung cấp
-`Modules`, `TryGetModule`, `GetRequiredModule`; navigation state là
-`SelectedModuleId` trên `ModuleNavigationService`. MainWindow giữ cache view
-để trạng thái module không mất khi điều hướng trong cùng phiên.
+Shell composition dùng `Microsoft.Extensions.DependencyInjection` trong
+[`ShellComposition.cs`](./src/BizNext.Shell/ShellComposition.cs). Module đăng ký
+tĩnh. `ModuleCatalog` cung cấp `Modules` (đã sort theo `Metadata.Order`),
+`TryGetModule`, `GetRequiredModule`; navigation state là `SelectedModuleId` trên
+`ModuleNavigationService`. **Sidebar và Dashboard sinh từ catalog** (data-driven,
+không hardcode). `MainWindow` dùng `ModuleViewHost` để tạo/cache view module:
+lỗi khi tạo view hiển thị thẻ lỗi + nút Thử lại (không sập Shell, không lưu lựa
+chọn thất bại); lifecycle `Activate/Deactivate/Dispose` gọi khi module hỗ trợ.
 
 Đây chưa phải kiến trúc ba tầng đích: QuickScan vẫn có một số phụ thuộc trực
-tiếp tới WPF và các đường dẫn local. Chưa có `IAppPaths`, module manifest hoặc
-module lifecycle mới. Xem [`docs/architecture.md`](./docs/architecture.md) và
+tiếp tới WPF và các đường dẫn local. Chưa có `IAppPaths`, module manifest hay
+Generic Host. Xem [`docs/architecture.md`](./docs/architecture.md) và
 [`PROJECT_TAICAUTRUC.md`](./PROJECT_TAICAUTRUC.md).
 
 ## Module and UI ownership
@@ -114,19 +117,19 @@ liệt kê trong [`PROJECT_SUMMARY.md`](./PROJECT_SUMMARY.md).
 
 ## Test infrastructure and verification
 
-`tests/BizNext.Tests` là xUnit/VSTest với 14 test hiện có: JSON storage (4),
-module catalog/navigation (3), QuickScan service/command (5), WPF composition
-(2). Test dùng temporary directories và fake scanner; WPF tests dùng STA.
-QuickScan view-construction test không kích hoạt `Loaded` hoặc quét thật.
+`tests/BizNext.Tests` là xUnit/VSTest với **16 test** hiện có: JSON storage (4),
+module catalog/navigation (4, gồm sort theo `Order`), `ModuleViewHost` (1, STA:
+cache/lỗi/lifecycle), QuickScan service/command (5), WPF composition (2). Test
+dùng temporary directories và fake scanner; WPF tests dùng STA. QuickScan
+view-construction test không kích hoạt `Loaded` hoặc quét thật.
 `tests/BizNext.TestHost` là preview app cho một số component/module placeholder,
 không phải QuickScan GUI harness.
 
-Baseline lịch sử: 13/13 test trên commit gốc `42860dc`, tăng thành 14/14 sau
-test overwrite; bước 1A có Release build 0 warning/0 error được ghi nhận.
-Người dùng xác nhận 15/15 mục checklist smoke đạt ngày 2026-11-27, bao gồm
-lượt sau bước 1A. Đây là kết quả người dùng báo từ môi trường thử, không phải
-kết quả tự động xác minh mới nhất. Chi tiết ở
-[`docs/baseline.md`](./docs/baseline.md) và
+Baseline lịch sử: 13/13 test trên commit gốc `42860dc`, 14/14 sau test overwrite;
+1B/1C (2026-11-28) chạy `dotnet build -c Release` 0 warning/0 error và
+`dotnet test` **16/16 pass**. Người dùng xác nhận 15/15 mục checklist smoke đạt
+ngày 2026-11-27 (kết quả người dùng báo, không phải tự động xác minh mới nhất).
+Chi tiết ở [`docs/baseline.md`](./docs/baseline.md) và
 [`docs/smoke-test.md`](./docs/smoke-test.md).
 
 Commands từ repo root:
@@ -145,26 +148,33 @@ giai đoạn sau nếu chưa được duyệt.
 
 - **Step 0 — baseline/smoke:** đã thêm test overwrite JSON và tài liệu
   `docs/baseline.md`, `docs/smoke-test.md`; người dùng xác nhận checklist đạt.
-- **Step 1A — Shell DI composition:** đã thêm composition root DI và cập nhật
-  startup/test; giữ module contract, user paths, navigation và view caching.
-  Build Release và 14 test đạt theo ghi nhận trước; người dùng xác nhận smoke
-  checklist đạt lại.
-- **Not yet authorized:** data-driven navigation/module lifecycle và các bước
-  tái cấu trúc tiếp theo vẫn là roadmap, không nằm trong thay đổi tài liệu này.
+- **Step 1A — Shell DI composition:** đã thêm composition root DI; giữ module
+  contract, user paths, navigation và view caching.
+- **Step 1B — Navigation/catalog theo dữ liệu (2026-11-28):** sidebar + Dashboard
+  sinh từ `ModuleCatalog`; `BizNextModuleMetadata` thêm `Icon`/`Order`; bỏ
+  hardcode selection; build 0/0, test đạt.
+- **Step 1C — Vòng đời & lỗi module (2026-11-28):** `ModuleViewHost` +
+  `IBizNextModuleLifecycle` (optional); lỗi tạo view → thẻ lỗi + Thử lại, không
+  sập Shell, không lưu lựa chọn thất bại; build 0/0, test 16/16.
+- **Not yet authorized:** Bước 2 (Dashboard/widget) và các bước sau vẫn là
+  roadmap, chưa được duyệt triển khai.
 
 ### Git handoff
 
-Lần kiểm tra ngày 2026-11-28: branch `refactor/three-tier`, HEAD
-`42860dc`. Thay đổi bước 0/1A và tài liệu đang nằm trong working tree, chưa
-commit. Các file đã có thay đổi gồm `PROJECT_CONTEXT.md`, `README.md`,
-`docs/architecture.md`, `src/BizNext.Shell/App.xaml.cs`,
-`src/BizNext.Shell/BizNext.Shell.csproj`,
-`src/BizNext.Shell/MainWindow.xaml.cs`,
-`tests/BizNext.Tests/Infrastructure/JsonFileStorageTests.cs`,
-`tests/BizNext.Tests/Integration/WpfCompositionTests.cs`, cùng các file mới
-`PROJECT_TAICAUTRUC.md`, `docs/baseline.md`, `docs/smoke-test.md`,
-`src/BizNext.Shell/ShellComposition.cs`. Giữ nguyên các thay đổi này; không
-reset/checkout hoặc ghi đè nội dung chưa commit.
+Lần kiểm tra ngày 2026-11-28: branch `main`, HEAD `813e1ad`. Các thay đổi 1B/1C
+đang ở working tree, **chưa commit**: `src/BizNext.Contracts/Models/BizNextModuleMetadata.cs`,
+`src/BizNext.Contracts/IBizNextModuleLifecycle.cs` (mới),
+`src/BizNext.Infrastructure/Modules/ModuleCatalog.cs`,
+`src/BizNext.Infrastructure/Modules/ModuleViewHost.cs` (mới),
+`src/BizNext.Modules.QuickScan/QuickScanModule.cs`,
+`src/BizNext.Modules.Notes/NotesModule.cs`,
+`src/BizNext.Modules.WeatherCalendar/WeatherCalendarModule.cs`,
+`src/BizNext.Shell/MainWindow.xaml(.cs)`, `src/BizNext.Shell/ShellComposition.cs`,
+`tests/BizNext.Tests/Shell/ModuleNavigationTests.cs`,
+`tests/BizNext.Tests/TestSupport/TestModule.cs`,
+`tests/BizNext.Tests/Modules/ModuleViewHostTests.cs` (mới), và hai tài liệu này.
+Giữ nguyên; không reset/checkout/ghi đè. Nhánh `feature/notes` (commit `32a1d59`)
+chứa Notes redesign + WPF-UI, **không** có trên `main`.
 
 ## Current documentation map
 

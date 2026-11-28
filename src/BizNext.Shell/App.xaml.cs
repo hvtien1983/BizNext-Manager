@@ -5,7 +5,7 @@ using System.Text.Json;
 using System.Windows;
 using Microsoft.Win32;
 using BizNext.Contracts.Models;
-using BizNext.DesignSystem.Utils;
+using BizNext.Contracts.Theming;
 using BizNext.Infrastructure.Settings;
 using BizNext.Infrastructure.Storage;
 using BizNext.Modules.QuickScan.Models;
@@ -82,10 +82,9 @@ public partial class App : Application
             }
         }
 
-        ApplyTheme(shellSettings.Theme.Value);
-
         _services = ShellComposition.Create(
             settings, settingsLoadError, shellSettingsStore, shellSettings, shellSettingsLoadError);
+        _services.GetRequiredService<IThemeService>().Apply(shellSettings.Theme.Value);
         var mainWindow = _services.GetRequiredService<MainWindow>();
         MainWindow = mainWindow;
         mainWindow.Show();
@@ -97,20 +96,7 @@ public partial class App : Application
         base.OnExit(e);
     }
 
-    public static void ApplyTheme(ThemePreference preference)
-    {
-        var useDarkTheme = preference switch
-        {
-            ThemePreference.Light => false,
-            ThemePreference.Dark => true,
-            ThemePreference.System => IsSystemUsingDarkTheme(),
-            _ => throw new ArgumentOutOfRangeException(nameof(preference), preference, null)
-        };
-
-        ThemeManager.SetTheme(useDarkTheme ? AppTheme.Dark : AppTheme.Light);
-    }
-
-    private static bool IsSystemUsingDarkTheme()
+    internal static bool IsSystemUsingDarkTheme()
     {
         try
         {
