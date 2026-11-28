@@ -43,12 +43,14 @@ public sealed class DashboardViewAutomationTests
                 ((Expander)view.FindName("WidgetLibraryPanel")!).IsExpanded = true;
 
                 Layout(view);
+                view.Activate();
                 view.Render();
                 Layout(view);
 
                 var library = (ItemsControl)view.FindName("WidgetLibraryList")!;
                 ClickFirstLibraryButton(library);
                 Assert.Single(service.Instances);
+                Assert.Equal(WidgetCardState.Content, host.GetState(service.Instances[0].InstanceId));
 
                 Layout(view);
                 ClickFirstLibraryButton(library);

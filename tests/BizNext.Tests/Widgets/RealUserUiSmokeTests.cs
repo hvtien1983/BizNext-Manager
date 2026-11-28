@@ -51,7 +51,8 @@ public sealed class RealUserUiSmokeTests
             }
 
             ClickByName(window, "Đồng hồ");
-            Thread.Sleep(500);
+            Thread.Sleep(1000);
+            Assert.Null(FindByName(window, "Đang tải dữ liệu…"));
             ClickByName(window, "Di chuyển xuống");
             Thread.Sleep(700);
 

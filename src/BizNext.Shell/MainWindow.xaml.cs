@@ -73,6 +73,11 @@ public partial class MainWindow : Window
         {
             NavigateToModule(moduleId);
         }
+        else
+        {
+            SetNavigationSelection(null);
+            ShowDashboardContent();
+        }
 
         if (_settingsLoadError is not null)
         {

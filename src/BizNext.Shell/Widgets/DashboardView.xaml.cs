@@ -42,6 +42,8 @@ public sealed partial class DashboardView : UserControl
         Loaded += (_, _) => _ = LoadAsync();
     }
 
+    internal bool IsActive => _active;
+
     public void Activate()
     {
         if (_active)
