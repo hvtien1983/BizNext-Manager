@@ -2,6 +2,8 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Markup;
 using BizNext.Contracts.Models;
+using BizNext.Contracts.Widgets;
+using BizNext.DesignSystem.Components;
 using BizNext.DesignSystem.Utils;
 using BizNext.Modules.Notes;
 using BizNext.Modules.WeatherCalendar;
@@ -29,8 +31,41 @@ internal static class ComponentCatalog
             _ => new WeatherCalendarModule().CreateView()),
         new("Shell", "Cài đặt Dashboard",
             "Mở hộp thoại cài đặt thật, không đọc hoặc lưu cấu hình ứng dụng.",
-            owner => CreateSettingsPreview(owner))
+            owner => CreateSettingsPreview(owner)),
+        new("DesignSystem", "WidgetCard states",
+            "Bốn trạng thái Loading/Content/Error/Locked của WidgetCard dùng chung.",
+            _ => CreateWidgetCardPreview())
     ];
+
+    private static FrameworkElement CreateWidgetCardPreview()
+    {
+        var panel = new StackPanel();
+        var states = new[]
+        {
+            (WidgetCardState.Loading, "Đang tải dữ liệu…"),
+            (WidgetCardState.Content, "Nội dung widget"),
+            (WidgetCardState.Error, "Không tải được dữ liệu."),
+            (WidgetCardState.Locked, "Widget không khả dụng.")
+        };
+
+        foreach (var (state, message) in states)
+        {
+            var card = new WidgetCard
+            {
+                Header = state.ToString(),
+                Icon = "▦",
+                State = state,
+                Message = message,
+                Content = new TextBlock { Text = "Nội dung", TextWrapping = TextWrapping.Wrap },
+                Margin = new Thickness(0, 0, 0, 12),
+                HorizontalAlignment = HorizontalAlignment.Stretch
+            };
+            card.SetResourceReference(FrameworkElement.StyleProperty, "WidgetCard");
+            panel.Children.Add(card);
+        }
+
+        return panel;
+    }
 
     private static FrameworkElement CreateSettingsPreview(Window owner)
     {

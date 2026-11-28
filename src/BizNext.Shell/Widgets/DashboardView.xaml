@@ -1,0 +1,63 @@
+<UserControl x:Class="BizNext.Shell.Widgets.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{DynamicResource SurfaceCanvasBrush}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28">
+            <TextBlock x:Name="LayoutWarning"
+                       Margin="0,0,0,12"
+                       FontSize="12"
+                       Foreground="{DynamicResource TextWarningBrush}"
+                       TextWrapping="Wrap"
+                       Visibility="Collapsed" />
+
+            <Expander x:Name="WidgetLibraryPanel"
+                      Header="Thư viện widget"
+                      IsExpanded="False"
+                      Margin="0,0,0,16">
+                <StackPanel Margin="0,8,0,0">
+                    <ItemsControl x:Name="WidgetLibraryList">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Content="{Binding Title}"
+                                        Tag="{Binding}"
+                                        Margin="0,0,8,8"
+                                        Click="AddWidget_Click"
+                                        AutomationProperties.Name="{Binding Title}"
+                                        Style="{StaticResource SecondaryButton}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Content="Khôi phục mặc định"
+                            HorizontalAlignment="Left"
+                            Click="ResetLayout_Click"
+                            AutomationProperties.Name="Khôi phục bố cục mặc định"
+                            Style="{StaticResource SecondaryButton}" />
+                </StackPanel>
+            </Expander>
+
+            <ContentControl x:Name="WidgetGridHost" />
+
+            <Border x:Name="EmptyState"
+                    Margin="0,16,0,0"
+                    Padding="24"
+                    Style="{StaticResource SectionCard}">
+                <StackPanel>
+                    <TextBlock Text="Chưa có widget"
+                               FontSize="16"
+                               FontWeight="Bold" />
+                    <TextBlock Text="Mở thư viện widget để thêm đồng hồ, lối tắt tiện ích hoặc thẻ chào."
+                               Margin="0,6,0,0"
+                               FontSize="12"
+                               Foreground="{DynamicResource TextMutedBrush}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -39,6 +39,20 @@ public sealed class DashboardLayoutStore
                 $"The dashboard layout version {layout.Version} is newer than the supported version {CurrentVersion}: {LayoutPath}");
         }
 
+        foreach (var instance in layout.Instances)
+        {
+            if (string.IsNullOrWhiteSpace(instance.InstanceId) ||
+                string.IsNullOrWhiteSpace(instance.WidgetId) ||
+                !Enum.IsDefined(instance.Size) ||
+                instance.Row < 0 ||
+                instance.Column < 0 ||
+                instance.Column >= WidgetGridMetrics.Columns)
+            {
+                throw new InvalidDataException(
+                    $"The dashboard layout contains an invalid widget instance: {LayoutPath}");
+            }
+        }
+
         return layout;
     }
 

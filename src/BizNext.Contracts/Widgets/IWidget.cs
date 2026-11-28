@@ -1,3 +1,5 @@
+using System.Windows;
+
 namespace BizNext.Contracts.Widgets;
 
 /// <summary>
@@ -8,6 +10,8 @@ namespace BizNext.Contracts.Widgets;
 public interface IWidget : IDisposable
 {
     WidgetDescriptor Descriptor { get; }
+
+    FrameworkElement View { get; }
 
     Task ActivateAsync(CancellationToken cancellationToken = default);
 

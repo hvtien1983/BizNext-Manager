@@ -58,7 +58,8 @@ public sealed class WpfCompositionTests
                 var store = new ShellSettingsStore(Path.Combine(temp.Path, "shell.json"), new JsonFileStorage());
                 var savedSettings = new ShellSettings { LastSelectedModuleId = "biznext.module.quickscan" };
                 using var services = BizNext.Shell.ShellComposition.Create(
-                    new ApplicationSettings(), null, store, savedSettings, null);
+                    new ApplicationSettings(), null, store, savedSettings, null,
+                    Path.Combine(temp.Path, "dashboard-layout.json"));
                 var modules = services.GetServices<IBizNextModule>().ToArray();
                 var catalog = services.GetRequiredService<ModuleCatalog>();
                 var navigation = services.GetRequiredService<ModuleNavigationService>();
@@ -73,6 +74,8 @@ public sealed class WpfCompositionTests
                 Assert.Same(savedSettings, services.GetRequiredService<ShellSettings>());
                 var shell = services.GetRequiredService<BizNext.Shell.MainWindow>();
                 Assert.Same(shell, services.GetRequiredService<BizNext.Shell.MainWindow>());
+                Assert.NotNull(services.GetRequiredService<BizNext.Shell.Widgets.DashboardView>());
+                Assert.NotNull(services.GetRequiredService<BizNext.Infrastructure.Widgets.DashboardLayoutService>());
                 var settingsDialog = new BizNext.Shell.DashboardSettingsWindow(ThemePreference.Light);
                 Assert.NotNull(shell.Icon);
                 Assert.NotNull(settingsDialog.Icon);
@@ -119,7 +122,7 @@ public sealed class WpfCompositionTests
                 Assert.NotEqual(initialBackground, ((SolidColorBrush)notesView.Background).Color);
                 ThemeManager.SetTheme(AppTheme.Light);
                 var list = Assert.IsType<ListBox>(host.FindName("ComponentList"));
-                Assert.Equal(3, list.Items.Count);
+                Assert.Equal(4, list.Items.Count);
                 list.SelectedIndex = 1;
                 Assert.Equal("Lịch & Thời tiết", Assert.IsType<TextBlock>(host.FindName("ComponentTitle")).Text);
                 root.Measure(new Size(1000, 650));

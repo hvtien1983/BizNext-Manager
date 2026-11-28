@@ -37,8 +37,9 @@ hay di trú dữ liệu nếu chưa được yêu cầu hoặc phê duyệt.
 | Bước 0 | Build Debug/Release baseline không lỗi; test baseline 13/13, sau bổ sung test JSON 14/14. Người dùng báo 15/15 mục smoke đạt trên môi trường thử. Chi tiết và giới hạn xem [baseline](./docs/baseline.md). |
 | Bước 1A theo phương án B | Đã thêm `Microsoft.Extensions.DependencyInjection` và composition root `ShellComposition`; đăng ký module, catalog, navigation, settings và cửa sổ. Build Release và 14/14 test đạt; người dùng báo smoke đạt lại. Chưa có Generic Host hoặc `IAppPaths`. |
 | Bước 1B, 1C | **Đã thực hiện (2026-11-28, trên `main`)**: 1B navigation/catalog data-driven + metadata `Icon`/`Order`; 1C `ModuleViewHost` + lifecycle optional + lỗi inline/retry. Không nhầm 1B/1C ở đây với 1B trong bộ prompt gốc. |
-| Bước 2A, 2B | **Đã thực hiện (2026-11-28, trên `main`)**: 2A `WidgetCard`/`IThemeService`/`NavigationRequest`; 2B hợp đồng widget + `WidgetRegistry` + `DashboardLayoutStore` (JSON nguyên tử, schema version). Bước 2C+ chưa triển khai. |
-| Git baseline | Nhánh `main`, HEAD `e47af10` (1C + 2A); thay đổi 2B ở working tree, **chưa commit**. Tag `baseline-before-refactor` chưa có; quy tắc ignore riêng cho `QuickScanManager/` chưa bổ sung. |
+| Bước 2A, 2B | **Đã thực hiện (2026-11-28, trên `main`)**: 2A `WidgetCard`/`IThemeService`/`NavigationRequest`; 2B hợp đồng widget + `WidgetRegistry` + `DashboardLayoutStore` (JSON nguyên tử, schema version). |
+| Bước 2C | **Đã thực hiện (2026-11-28, trên `main`)**: `DashboardView` (thư viện inline, lưới 4 cột, toolbar), `WidgetHost`/`WidgetTile` (states/retry/cô lập lỗi), `DashboardLayoutService`, 3 widget chuẩn, lưu atomic. Bước 2D+ chưa triển khai. |
+| Git baseline | Nhánh `main`, HEAD `37b7d17` (2B); thay đổi 2C ở working tree, **chưa commit**. Tag `baseline-before-refactor` chưa có; quy tắc ignore riêng cho `QuickScanManager/` chưa bổ sung. |
 
 Build baseline là build tăng dần; số cảnh báo chỉ phản ánh lượt build đó.
 Smoke test là kết quả người dùng cung cấp, không phải toàn bộ đều được xác minh
@@ -251,7 +252,15 @@ Build 0/0, test 23/23.
 4. Test round-trip, schema không hỗ trợ, file hỏng, placement và va chạm;
    không overwrite bố cục không hiểu hoặc dữ liệu hỏng.
 
-#### 2C. Host, Home và widget chuẩn
+#### 2C. Host, Home và widget chuẩn — đã thực hiện (2026-11-28)
+
+Đã thêm `DashboardView` (thư viện widget inline, lưới `Grid` 4 cột, toolbar
+di chuyển/đổi cỡ/xóa, xác nhận xóa, khôi phục mặc định), `WidgetHost`/`WidgetTile`
+(Loading/Content/Error/Locked, retry, cô lập lỗi, cache theo `InstanceId`,
+activate/deactivate), `DashboardLayoutService` (chống va chạm, `FindFreeSlot`),
+3 widget chuẩn Clock (`TimeProvider`, timer dừng khi ẩn), Module shortcuts và
+Greeting; `DashboardLayoutStore` ghi atomic sau thay đổi, file hỏng không ghi đè.
+Build 0/0, test 35/35.
 
 1. `WidgetHost` hiển thị Loading/Content/Error, retry và cô lập lỗi từng thẻ;
    xử lý activate đang chạy khi Home bị ẩn, dừng timer và dispose đúng lúc.

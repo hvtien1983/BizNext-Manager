@@ -62,6 +62,20 @@ public sealed class Step2BTests
     }
 
     [Fact]
+    public async Task LayoutStoreRejectsInvalidInstance()
+    {
+        using var temp = new TemporaryDirectory();
+        var path = Path.Combine(temp.Path, "dashboard-layout.json");
+        await File.WriteAllTextAsync(
+            path,
+            "{\"Version\":1,\"Instances\":[{\"InstanceId\":\"i\",\"WidgetId\":\"w\",\"Row\":-1,\"Column\":0,\"Size\":0,\"Settings\":{}}]}");
+        var store = new DashboardLayoutStore(new JsonFileStorage(), path);
+
+        var error = await Assert.ThrowsAsync<InvalidDataException>(() => store.LoadAsync());
+        Assert.Contains("invalid", error.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public async Task LayoutStoreRejectsNewerSchemaVersion()
     {
         using var temp = new TemporaryDirectory();

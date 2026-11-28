@@ -117,11 +117,12 @@ liệt kê trong [`PROJECT_SUMMARY.md`](./PROJECT_SUMMARY.md).
 
 ## Test infrastructure and verification
 
-`tests/BizNext.Tests` là xUnit/VSTest với **23 test** hiện có: JSON storage (4),
+`tests/BizNext.Tests` là xUnit/VSTest với **35 test** hiện có: JSON storage (4),
 module catalog/navigation (4, gồm sort theo `Order`), `ModuleViewHost` (1, STA:
 cache/lỗi/lifecycle), QuickScan service/command (5), WPF composition (2), bước 2A
-(3: navigation request, theme service, `WidgetCard` STA) và bước 2B (4: registry,
-owner, layout round-trip/default, schema version). Test
+(3: navigation request, theme service, `WidgetCard` STA), bước 2B (5: registry,
+owner, layout round-trip/default, schema version, instance không hợp lệ) và bước
+2C (12: layout service 5, `WidgetHost` 5, `ClockWidget` 2). Test
 dùng temporary directories và fake scanner; WPF tests dùng STA. QuickScan
 view-construction test không kích hoạt `Loaded` hoặc quét thật.
 `tests/BizNext.TestHost` là preview app cho một số component/module placeholder,
@@ -129,7 +130,8 @@ không phải QuickScan GUI harness.
 
 Baseline lịch sử: 13/13 test trên commit gốc `42860dc`, 14/14 sau test overwrite;
 1B/1C (2026-11-28) chạy `dotnet build -c Release` 0 warning/0 error và
-`dotnet test` **16/16 pass**; 2A/2B (2026-11-28) **23/23 pass**. Người dùng xác nhận 15/15 mục checklist smoke đạt
+`dotnet test` **16/16 pass**; 2A/2B (2026-11-28) **23/23 pass**; 2C (2026-11-28)
+**35/35 pass**. Người dùng xác nhận 15/15 mục checklist smoke đạt
 ngày 2026-11-27 (kết quả người dùng báo, không phải tự động xác minh mới nhất).
 Chi tiết ở [`docs/baseline.md`](./docs/baseline.md) và
 [`docs/smoke-test.md`](./docs/smoke-test.md).
@@ -167,19 +169,26 @@ giai đoạn sau nếu chưa được duyệt.
   `IWidget` (Activate/Refresh/Deactivate/Dispose), `WidgetRegistry` (chặn ID
   trùng), `DashboardLayoutStore` (JSON nguyên tử, giữ provider thiếu, từ chối
   version mới). Build 0/0, test 23/23.
-- **Not yet authorized:** Bước 2C (WidgetHost/Home/lưới) và các bước sau vẫn là
+- **Step 2C — Home/widget (2026-11-28):** `DashboardView` (thư viện widget
+  inline, lưới `Grid` 4 cột Small/Wide/Tall/Large, toolbar di chuyển/đổi cỡ/xóa,
+  xác nhận xóa, khôi phục mặc định); `WidgetHost`/`WidgetTile` (Loading/Content/
+  Error/Locked, retry, cô lập lỗi, cache theo `InstanceId`, activate/deactivate);
+  `DashboardLayoutService` (chống va chạm, `FindFreeSlot`); 3 widget chuẩn
+  Clock (`TimeProvider` + timer dừng khi ẩn), Module shortcuts, Greeting; lưu
+  atomic sau thay đổi, file hỏng không ghi đè. Build 0/0, test 35/35.
+- **Not yet authorized:** Bước 2D (cài đặt/cache nâng cao) và các bước sau vẫn là
   roadmap, chưa được duyệt triển khai.
 
 ### Git handoff
 
-Lần kiểm tra ngày 2026-11-28: branch `main`, HEAD `e47af10` (1C + 2A). Các thay
-đổi 2B đang ở working tree, **chưa commit**: `src/BizNext.Contracts/Widgets/`
-(`WidgetSize`, `WidgetDescriptor`, `WidgetInstance`, `DashboardLayout`,
-`WidgetOwnerKind`, `IWidget`), `src/BizNext.Infrastructure/Widgets/`
-(`WidgetRegistry`, `DashboardLayoutStore`), `src/BizNext.Shell/ShellComposition.cs`,
-`tests/BizNext.Tests/Widgets/Step2BTests.cs` (mới), và ba tài liệu này.
-Giữ nguyên; không reset/checkout/ghi đè. Nhánh `feature/notes` (commit `32a1d59`)
-chứa Notes redesign + WPF-UI, **không** có trên `main`.
+Lần kiểm tra ngày 2026-11-28: branch `main`, HEAD `37b7d17` (2B). Các thay đổi
+2C đang ở working tree, **chưa commit**: `src/BizNext.Contracts/Widgets/IWidget.cs`,
+`IWidgetProvider.cs` (mới), `src/BizNext.Infrastructure/Widgets/`
+(`WidgetGridMetrics`, `DashboardLayoutService`, `WidgetProviderRegistry`),
+`src/BizNext.Shell/Widgets/` (mới), `MainWindow.xaml(.cs)`, `ShellComposition.cs`,
+`tests/BizNext.Tests/Widgets/` (mới), `WpfCompositionTests`, `TestHost` và ba tài
+liệu này. Giữ nguyên; không reset/checkout/ghi đè. Nhánh `feature/notes`
+(`32a1d59`) chứa Notes redesign + WPF-UI, **không** có trên `main`.
 
 ## Current documentation map
 

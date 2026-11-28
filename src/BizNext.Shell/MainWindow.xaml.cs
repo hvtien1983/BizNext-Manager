@@ -9,6 +9,7 @@ using BizNext.Contracts.Models;
 using BizNext.Contracts.Theming;
 using BizNext.Infrastructure.Modules;
 using BizNext.Infrastructure.Settings;
+using BizNext.Shell.Widgets;
 
 namespace BizNext.Shell;
 
@@ -17,6 +18,7 @@ public partial class MainWindow : Window
     private readonly ModuleCatalog _moduleCatalog;
     private readonly ModuleNavigationService _navigation;
     private readonly ModuleViewHost _viewHost;
+    private readonly DashboardView _dashboardView;
     private readonly IThemeService _themeService;
     private readonly ShellSettingsStore _settingsStore;
     private readonly ShellSettings _settings;
@@ -28,6 +30,7 @@ public partial class MainWindow : Window
         ModuleCatalog moduleCatalog,
         ModuleNavigationService navigation,
         ModuleViewHost viewHost,
+        DashboardView dashboardView,
         IThemeService themeService,
         ShellSettingsStore settingsStore,
         ShellSettings settings,
@@ -40,10 +43,12 @@ public partial class MainWindow : Window
         ArgumentNullException.ThrowIfNull(settingsStore);
         ArgumentNullException.ThrowIfNull(settings);
         InitializeComponent();
+        ContentHost.Content = dashboardView;
 
         _moduleCatalog = moduleCatalog;
         _navigation = navigation;
         _viewHost = viewHost;
+        _dashboardView = dashboardView;
         _themeService = themeService;
         _navigation.SelectedModuleChanged += ShowModule;
         _settingsStore = settingsStore;
@@ -52,10 +57,13 @@ public partial class MainWindow : Window
 
         // Data-driven navigation: sidebar và Dashboard sinh từ catalog.
         SidebarModuleList.ItemsSource = _moduleCatalog.Modules;
-        DashboardCards.ItemsSource = _moduleCatalog.Modules;
 
         Loaded += MainWindow_Loaded;
-        Closed += (_, _) => _viewHost.DeactivateCurrent();
+        Closed += (_, _) =>
+        {
+            _viewHost.DeactivateCurrent();
+            _dashboardView.Deactivate();
+        };
     }
 
     private void MainWindow_Loaded(object sender, RoutedEventArgs e)
@@ -135,15 +143,6 @@ public partial class MainWindow : Window
         }
     }
 
-    private void ModuleCard_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is FrameworkElement { DataContext: IBizNextModule module } &&
-            NavigateToModule(module.Metadata.Id))
-        {
-            PersistSelection(module.Metadata.Id);
-        }
-    }
-
     private void PersistSelection(string? moduleId)
     {
         _settings.LastSelectedModuleId = moduleId;
@@ -180,6 +179,8 @@ public partial class MainWindow : Window
             return;
         }
 
+        _dashboardView.Deactivate();
+
         if (!_viewHost.TryGetView(moduleId, out var view, out var error) || view is null)
         {
             _lastNavigationSucceeded = false;
@@ -207,7 +208,8 @@ public partial class MainWindow : Window
     private void ShowDashboardContent()
     {
         _viewHost.DeactivateCurrent();
-        ContentHost.Content = DashboardHome;
+        _dashboardView.Activate();
+        ContentHost.Content = _dashboardView;
         ShellPageTitle.Text = "Dashboard";
         ShellPageSubtitle.Text = "Tập trung các tiện ích bạn cần mỗi ngày.";
         _lastNavigationSucceeded = true;
