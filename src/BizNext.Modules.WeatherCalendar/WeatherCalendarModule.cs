@@ -6,7 +6,7 @@ using BizNext.Contracts.Widgets;
 
 namespace BizNext.Modules.WeatherCalendar;
 
-public sealed class WeatherCalendarModule : IBizNextModule
+public sealed class WeatherCalendarModule(TimeProvider timeProvider) : IBizNextModule
 {
     public BizNextModuleMetadata Metadata { get; } = new(
         "biznext.module.weathercalendar",
@@ -18,7 +18,7 @@ public sealed class WeatherCalendarModule : IBizNextModule
         Order = 3
     };
 
-    public FrameworkElement CreateView() => new WeatherCalendarModuleView();
+    public FrameworkElement CreateView() => new WeatherCalendarModuleView(timeProvider);
 
     public IReadOnlyList<WidgetDescriptor> WidgetDescriptors { get; } = [];
 
@@ -27,8 +27,12 @@ public sealed class WeatherCalendarModule : IBizNextModule
 
 internal sealed class WeatherCalendarModuleView : UserControl
 {
-    public WeatherCalendarModuleView()
+    private readonly TextBlock _clock;
+    private readonly TimeProvider _timeProvider;
+
+    public WeatherCalendarModuleView(TimeProvider timeProvider)
     {
+        _timeProvider = timeProvider;
         SetResourceReference(BackgroundProperty, "SurfaceCanvasBrush");
 
         var title = new TextBlock
@@ -39,14 +43,21 @@ internal sealed class WeatherCalendarModuleView : UserControl
         };
         title.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimaryBrush");
 
-        var description = new TextBlock
+        _clock = new TextBlock
         {
-            Text = "Tiện ích lịch và thời tiết sẽ được bổ sung trong giai đoạn tiếp theo.",
-            Margin = new Thickness(0, 8, 0, 0),
-            FontSize = 14,
-            TextWrapping = TextWrapping.Wrap
+            Margin = new Thickness(0, 12, 0, 0),
+            FontSize = 18
         };
-        description.SetResourceReference(TextBlock.ForegroundProperty, "TextMutedBrush");
+        _clock.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimaryBrush");
+
+        var refresh = new Button
+        {
+            Content = "Cập nhật",
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Margin = new Thickness(0, 16, 0, 0),
+            Padding = new Thickness(14, 7, 14, 7)
+        };
+        refresh.Click += (_, _) => Render();
 
         var card = new Border
         {
@@ -54,15 +65,17 @@ internal sealed class WeatherCalendarModuleView : UserControl
             Padding = new Thickness(28),
             Child = new StackPanel
             {
-                VerticalAlignment = VerticalAlignment.Center,
-                Children =
-                {
-                    title,
-                    description
-                }
+                Children = { title, _clock, refresh }
             }
         };
         card.SetResourceReference(StyleProperty, "SectionCard");
         Content = card;
+        Render();
+    }
+
+    private void Render()
+    {
+        var now = _timeProvider.GetUtcNow().ToLocalTime();
+        _clock.Text = now.ToString("dddd, dd/MM/yyyy HH:mm");
     }
 }

@@ -42,8 +42,8 @@ internal static class ShellComposition
         var modules = new List<IBizNextModule>
         {
             new QuickScanModule(quickScanSettings, quickScanSettingsLoadError, appPaths),
-            new NotesModule(),
-            new WeatherCalendarModule()
+            new NotesModule(appPaths),
+            new WeatherCalendarModule(TimeProvider.System)
         };
         modules.AddRange(PluginModuleLoader
             .Load(Path.Combine(AppContext.BaseDirectory, "Plugins"))

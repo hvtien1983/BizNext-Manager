@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using BizNext.Contracts;
@@ -6,7 +7,7 @@ using BizNext.Contracts.Widgets;
 
 namespace BizNext.Modules.Notes;
 
-public sealed class NotesModule : IBizNextModule
+public sealed class NotesModule(IAppPaths appPaths) : IBizNextModule
 {
     public BizNextModuleMetadata Metadata { get; } = new(
         "biznext.module.notes",
@@ -18,7 +19,7 @@ public sealed class NotesModule : IBizNextModule
         Order = 2
     };
 
-    public FrameworkElement CreateView() => new NotesModuleView();
+    public FrameworkElement CreateView() => new NotesModuleView(appPaths);
 
     public IReadOnlyList<WidgetDescriptor> WidgetDescriptors { get; } =
     [
@@ -104,9 +105,17 @@ internal sealed class NoteWidget : IWidget
 
 internal sealed class NotesModuleView : UserControl
 {
-    public NotesModuleView()
+    private readonly string _notesPath;
+    private readonly TextBox _text;
+
+    public NotesModuleView(IAppPaths appPaths)
     {
+        ArgumentNullException.ThrowIfNull(appPaths);
         SetResourceReference(BackgroundProperty, "SurfaceCanvasBrush");
+        _notesPath = Path.Combine(
+            appPaths.LocalAppDataDirectory,
+            "BizNext-Manager",
+            "notes.txt");
 
         var title = new TextBlock
         {
@@ -116,14 +125,32 @@ internal sealed class NotesModuleView : UserControl
         };
         title.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimaryBrush");
 
-        var description = new TextBlock
+        _text = new TextBox
         {
-            Text = "Tiện ích ghi chú sẽ được bổ sung trong giai đoạn tiếp theo.",
-            Margin = new Thickness(0, 8, 0, 0),
-            FontSize = 14,
-            TextWrapping = TextWrapping.Wrap
+            AcceptsReturn = true,
+            TextWrapping = TextWrapping.Wrap,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            Padding = new Thickness(12),
+            Margin = new Thickness(0, 16, 0, 12),
+            MinHeight = 260
         };
-        description.SetResourceReference(TextBlock.ForegroundProperty, "TextMutedBrush");
+        _text.Text = File.Exists(_notesPath) ? File.ReadAllText(_notesPath) : string.Empty;
+
+        var save = new Button
+        {
+            Content = "Lưu ghi chú",
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Padding = new Thickness(14, 7, 14, 7)
+        };
+        save.Click += (_, _) => Save();
+
+        var status = new TextBlock
+        {
+            Margin = new Thickness(0, 10, 0, 0),
+            FontSize = 12
+        };
+        status.SetResourceReference(TextBlock.ForegroundProperty, "TextMutedBrush");
+        save.Click += (_, _) => status.Text = "Đã lưu ghi chú.";
 
         var card = new Border
         {
@@ -131,15 +158,17 @@ internal sealed class NotesModuleView : UserControl
             Padding = new Thickness(28),
             Child = new StackPanel
             {
-                VerticalAlignment = VerticalAlignment.Center,
-                Children =
-                {
-                    title,
-                    description
-                }
+                Children = { title, _text, save, status }
             }
         };
         card.SetResourceReference(StyleProperty, "SectionCard");
         Content = card;
+    }
+
+    private void Save()
+    {
+        var directory = Path.GetDirectoryName(_notesPath)!;
+        Directory.CreateDirectory(directory);
+        File.WriteAllText(_notesPath, _text.Text);
     }
 }

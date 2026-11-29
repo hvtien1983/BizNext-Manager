@@ -750,6 +750,8 @@ xác minh đường dẫn settings/library/PDF.
   `Plugins/modules.json`, nạp plugin `IBizNextModule`; lỗi plugin cô lập; test 57/57.
 - **P5.2 (2026-11-29):** ShellComposition chuyển sang Generic Host
   (`Microsoft.Extensions.Hosting`); MainWindow gọi lifecycle module khi đóng; test 57/57.
+- **P6.1 (2026-11-29):** Notes có view ghi chú đọc/ghi `notes.txt`; Weather có view
+  lịch/đồng hồ dùng `TimeProvider`; `UpSidebar.md` vẫn chưa làm.
 - **Material.Icons.WPF (2026-11-29):** thay emoji/glyph ở sidebar, module, widget,
   toolbar Min/Max/Xoá, QuickScan, PDF viewer và trạng thái bằng `MaterialIcon`;
   module metadata dùng tên enum Material; fallback `ViewDashboardOutline`.

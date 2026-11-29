@@ -1,5 +1,6 @@
 using System.Threading;
 using BizNext.Contracts.Widgets;
+using BizNext.Infrastructure;
 using BizNext.Modules.Notes;
 
 namespace BizNext.Tests.Widgets;
@@ -9,7 +10,7 @@ public sealed class ModuleWidgetTests
     [Fact]
     public void NotesModuleRegistersModuleOwnedWidget()
     {
-        var module = new NotesModule();
+        var module = new NotesModule(new AppPaths());
         var descriptor = Assert.Single(module.WidgetDescriptors);
 
         Assert.Equal(WidgetOwnerKind.Module, descriptor.Owner);
@@ -25,7 +26,7 @@ public sealed class ModuleWidgetTests
         {
             try
             {
-                var module = new NotesModule();
+                var module = new NotesModule(new AppPaths());
                 var provider = module.CreateWidgetProvider("widget.notes.note");
                 Assert.NotNull(provider);
 
@@ -62,7 +63,7 @@ public sealed class ModuleWidgetTests
     [Fact]
     public void UnknownModuleWidgetProviderReturnsNull()
     {
-        var module = new NotesModule();
+        var module = new NotesModule(new AppPaths());
 
         Assert.Null(module.CreateWidgetProvider("widget.unknown"));
     }
