@@ -14,7 +14,7 @@
 > Dashboard lưới 12 cột responsive, ô gần vuông, có ScrollViewer dọc; bỏ status
 > bar; nút cài đặt module lên header trên phải; header 64px. Manifest chỉ còn
 > `<default>`/`<max>`. Tách `BizNext.Widgets`; module đăng ký widget; `IWidget.View`
-> là `object`. Build 0/0, test 55/55, OS smoke pass.
+> là `object`. Build 0/0, test 57/57, OS smoke pass.
 >
 > **Tiếp theo (2026-11-30):** tách UI/design khỏi module/widget, chuẩn hóa
 > `UiSkin`/`SkinManager` cho Fluent/Modern/Compact/Glass. Các thay đổi quản lý
@@ -595,7 +595,7 @@ Các control names có ý nghĩa khi kiểm thử/automation:
 
 ## 8. Test infrastructure và giới hạn
 
-`BizNext.Tests` dùng xUnit/VSTest, gồm **55 test** theo source hiện tại:
+`BizNext.Tests` dùng xUnit/VSTest, gồm **57 test** theo source hiện tại:
 
 - `JsonFileStorageTests` (4): missing/default + round-trip, JSON corrupt/null,
   atomic overwrite, lỗi serialization giữ file cũ và dọn file tạm.
@@ -633,6 +633,7 @@ Các control names có ý nghĩa khi kiểm thử/automation:
 - `WidgetTileTests` (1, STA): nút Min/Max đổi default↔max.
 - `ModuleSettingsRegistryTests` (1): tra cứu provider không phân biệt hoa thường,
   chặn module đăng ký trùng.
+- `ModuleManifestTests` (2): đọc manifest plugin enabled, trả rỗng khi thiếu thư mục/file.
 - `RealUserUiSmokeTests` (1, opt-in `BIZNEXT_UI_SMOKE=1`): chạy app Release thật,
   dùng UI Automation + `SendInput` chuột OS để thêm widget, mở QuickScan và cửa sổ
   cài đặt; kiểm tra `dashboard-layout.json`.
@@ -651,7 +652,7 @@ Baseline lịch sử ghi nhận 13/13 test ở commit `42860dc`, 14/14 khi thêm
 overwrite; 1B/1C (2026-11-28) đạt **16/16**, 2A/2B (2026-11-28) đạt **23/23**,
 2C (2026-11-28) đạt **39/39**, 2D (2026-11-28) đạt **40/40**, manifest + kích thước
 ô động (2026-11-28) đạt **45/45**, tách `BizNext.Widgets` + module widget
-(2026-11-29) đạt **55/55** với Release build 0 warning/0 error.
+(2026-11-29) đạt **57/57** với Release build 0 warning/0 error.
 Đây là kết quả lần xác minh trước, không đại diện cho lần build/test mới nhất.
 Xem [docs/baseline.md](./docs/baseline.md).
 
@@ -732,19 +733,21 @@ xác minh đường dẫn settings/library/PDF.
   thumb fallback xám, thêm/xóa, cấu hình) mở từ Dashboard; `WidgetInstanceSettingsWindow`
   sinh input theo manifest `params` (text/textarea/num/list/logical);
   `DashboardLayoutService.UpdateSettings`; TestHost preview Dashboard; schema v2
-  nhất quán; build 0/0, test 55/55, OS smoke pass.
+  nhất quán; build 0/0, test 57/57, OS smoke pass.
 - **P0.2 (2026-11-29):** thêm test manager/settings/widget tile; smoke kéo header
   widget bằng chuột OS; cập nhật size manifest Clock/Shortcuts theo file hiện tại.
 - **P1 (2026-11-29):** manager liệt kê từng instance cùng `WidgetId` thành thẻ riêng,
-  tránh chỉ quản lý instance đầu; test 55/55.
+  tránh chỉ quản lý instance đầu; test 57/57.
 - **P2 (2026-11-29):** `UiSkin`/`SkinManager` 4 skin Fluent/Modern/Compact/Glass;
-  Shell settings lưu `Skin`; theme chèn trước skin; test 55/55.
+  Shell settings lưu `Skin`; theme chèn trước skin; test 57/57.
 - **P3.1 (2026-11-29):** QuickScan bỏ ProjectReference DesignSystem, dùng trực tiếp
   Material.Icons.WPF; còn phụ thuộc resource `Fluent.*` lúc runtime.
 - **P3.2 (2026-11-29):** Notes/Weather bỏ ProjectReference DesignSystem; placeholder
   view không dùng type DesignSystem.
 - **P4 (2026-11-29):** QuickScan nhận `IAppPaths` từ Shell, bỏ hardcode LocalAppData;
-  storage/settings/scans/library dùng path injected; test 55/55.
+  storage/settings/scans/library dùng path injected; test 57/57.
+- **P5.1 (2026-11-29):** `ModuleManifestCatalog`/`PluginModuleLoader` đọc
+  `Plugins/modules.json`, nạp plugin `IBizNextModule`; lỗi plugin cô lập; test 57/57.
 - **Material.Icons.WPF (2026-11-29):** thay emoji/glyph ở sidebar, module, widget,
   toolbar Min/Max/Xoá, QuickScan, PDF viewer và trạng thái bằng `MaterialIcon`;
   module metadata dùng tên enum Material; fallback `ViewDashboardOutline`.

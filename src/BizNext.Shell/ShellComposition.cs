@@ -42,6 +42,9 @@ internal static class ShellComposition
             new NotesModule(),
             new WeatherCalendarModule()
         };
+        modules.AddRange(PluginModuleLoader
+            .Load(Path.Combine(AppContext.BaseDirectory, "Plugins"))
+            .Modules);
         var widgetDescriptors = BuiltInWidgets.Descriptors
             .Concat(modules.SelectMany(module => module.WidgetDescriptors))
             .Concat(WidgetManifestCatalog.LoadFromDirectory(
