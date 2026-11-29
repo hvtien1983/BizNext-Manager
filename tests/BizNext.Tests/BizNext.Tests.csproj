@@ -33,4 +33,8 @@
     <ProjectReference Include="..\BizNext.PluginSample\BizNext.PluginSample.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

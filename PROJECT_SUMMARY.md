@@ -33,7 +33,10 @@
 > `SkinManager.TrySetSkin` validate enum; test token từng skin. Build 0/0,
 > test 63/63, OS smoke pass.
 >
-> **Tiếp theo (2026-11-30):** rà soát lần cuối contract/plugin/skin.
+> **P8.0 (2026-11-29):** đồng bộ tài liệu 4 cột/plugin/Generic Host/`ModuleViewHost`;
+> WPF test chạy serial và sửa đo `Window` trong WidgetManager test. Build 0/0, test 63/63.
+>
+> **Tiếp theo (2026-11-30):** P8.1 TopBar/Hybrid, Overlay/backdrop, nested submenu/flyout.
 
 > **NGUYÊN TẮC QUAN TRỌNG — tách UI/design khỏi phần mềm.** Module/widget không
 > được phụ thuộc WPF/DesignSystem/Shell; third-party chỉ cần drop-in assembly +
@@ -786,6 +789,7 @@ xác minh đường dẫn settings/library/PDF.
   không phải `FrameworkElement`; architecture test + smoke chờ settings; test 63/63.
 - **P3.6 (2026-11-29):** 4 skin dùng cùng bộ token hình dạng/mật độ;
   `SkinManager.TrySetSkin` validate enum; test token từng skin; test 63/63.
+- **P8.0 (2026-11-29):** đồng bộ tài liệu; WPF test serial + sửa đo `Window`; test 63/63.
 - **Material.Icons.WPF (2026-11-29):** thay emoji/glyph ở sidebar, module, widget,
   toolbar Min/Max/Xoá, QuickScan, PDF viewer và trạng thái bằng `MaterialIcon`;
   module metadata dùng tên enum Material; fallback `ViewDashboardOutline`.

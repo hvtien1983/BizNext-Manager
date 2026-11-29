@@ -39,7 +39,7 @@
 - Module đăng ký widget qua `IBizNextModule.WidgetDescriptors`/`CreateWidgetProvider`;
   Notes có `widget.notes.note`; `WidgetHost` khóa widget module khi module không sẵn sàng.
 - Dashboard có nút **Quản lý widget** mở `WidgetManagerWindow` riêng: danh sách
-  dạng thẻ 3 cột (thumb, tên, nút Cài/Thêm-Xoá), tìm kiếm; `WidgetInstanceSettingsWindow`
+  dạng thẻ 4 cột (thumb, tên, nút Cài/Thêm-Xoá), tìm kiếm; `WidgetInstanceSettingsWindow`
   sinh input theo `params` manifest (text/textarea/num/list/logical), không còn JSON
   hay cấu hình Notes. `DashboardLayoutService.UpdateSettings` cập nhật instance và
   lưu atomic schema v2.
@@ -61,8 +61,9 @@
 
 ## Next — 2026-11-30
 
-1. Rà soát lần cuối contract/plugin/skin và cập nhật tài liệu.
-2. Kiểm tra kéo-thả bằng chuột thật cho widget sau khi đổi vùng kéo.
+1. P8.1: hoàn thiện `ShellNavigation` TopBar/Hybrid, Overlay/backdrop, nested submenu/flyout.
+2. P8.2: auto-responsive 1200/800 và smoke mới.
+3. Kiểm tra kéo-thả bằng chuột thật cho widget sau khi đổi vùng kéo.
 
 ## Project overview
 
@@ -71,15 +72,16 @@ module tiện ích. `BizNext.Shell` là executable; QuickScan đang có nghiệp
 quét/tạo PDF/thư viện. Notes và Weather/Calendar đã có view thật.
 `ScanCore` và `ScanDevice` là project hỗ trợ QuickScan, không phải module
 Dashboard. Đã có widget host/dashboard với manifest XML và kích thước ô động;
-chưa có dynamic plugin loader, account, cloud sync hay Generic Host.
+đã có plugin loader + Generic Host; chưa có account, cloud sync.
 
 ## Current architecture
 
 - `BizNext.Contracts`: `IBizNextModule`, `IBizNextModuleLifecycle` (tùy chọn),
   `BizNextModuleMetadata` (có `Icon`, `Order`), `ThemePreference`.
 - `BizNext.Infrastructure`: `ModuleCatalog` (sort theo `Order`), `ModuleNavigationService`,
-  `ModuleViewHost` (tạo/cache/lifecycle view, cô lập lỗi), `ShellSettingsStore`,
-  `JsonFileStorage`.
+  `ShellSettingsStore`, `JsonFileStorage`; không còn WPF.
+- `BizNext.Shell`: `ModuleViewHost` (tạo/cache/lifecycle view, cô lập lỗi),
+  composition, navigation, theme/skin.
 - `BizNext.DesignSystem`: WPF semantic tokens, Light/Dark themes, shared styles,
   SVG component và converters; `Material.Icons.WPF` 3.0.2 dùng cho icon module,
   widget, nút toolbar và trạng thái.

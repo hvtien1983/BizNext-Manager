@@ -128,6 +128,14 @@ public sealed class WidgetManagerAutomationTests
 
     private static void Layout(FrameworkElement element)
     {
+        if (element is Window window)
+        {
+            window.Width = 900;
+            window.Height = 600;
+            window.UpdateLayout();
+            return;
+        }
+
         element.Width = 900;
         element.Height = 600;
         element.Measure(new Size(900, 600));
