@@ -1,4 +1,3 @@
-using System.Windows;
 using BizNext.Contracts;
 using BizNext.Contracts.Models;
 using BizNext.Contracts.Widgets;
@@ -21,7 +20,7 @@ public sealed class QuickScanModule(
         Order = 1
     };
 
-    public FrameworkElement CreateView() => new QuickScanView(
+    public object CreateView() => new QuickScanView(
         applicationSettings,
         settingsLoadError,
         appPaths);

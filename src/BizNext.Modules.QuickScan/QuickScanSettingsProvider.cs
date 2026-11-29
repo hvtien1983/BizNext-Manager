@@ -1,5 +1,4 @@
 using System.IO;
-using System.Windows;
 using BizNext.Contracts.Settings;
 using BizNext.Modules.QuickScan.Models;
 using BizNext.Modules.QuickScan.Services;
@@ -33,7 +32,7 @@ public sealed class QuickScanSettingsProvider : IModuleSettingsProvider
 
     public string Title => "QuickScan";
 
-    public FrameworkElement CreateView()
+    public object CreateView()
     {
         var scanners = LoadConfiguredScanners();
         _view = new QuickScanSettingsView(_settings, scanners);

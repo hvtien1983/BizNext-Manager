@@ -1,7 +1,8 @@
 using System.Windows;
 using BizNext.Contracts;
+using BizNext.Infrastructure.Modules;
 
-namespace BizNext.Infrastructure.Modules;
+namespace BizNext.Shell;
 
 /// <summary>
 /// Tạo, cache và quản lý vòng đời view module. Một module lỗi khi tạo view
@@ -49,8 +50,14 @@ public sealed class ModuleViewHost : IDisposable
         {
             var created = module!.CreateView()
                 ?? throw new InvalidOperationException($"Module '{moduleId}' returned no view.");
-            _cache[moduleId] = created;
-            view = created;
+            if (created is not FrameworkElement element)
+            {
+                throw new InvalidOperationException(
+                    $"Module '{moduleId}' returned '{created.GetType().FullName}', not a WPF view.");
+            }
+
+            _cache[moduleId] = element;
+            view = element;
             Activate(moduleId, module!);
             return true;
         }

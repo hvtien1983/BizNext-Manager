@@ -18,7 +18,7 @@ public sealed class WeatherCalendarModule(TimeProvider timeProvider) : IBizNextM
         Order = 3
     };
 
-    public FrameworkElement CreateView() => new WeatherCalendarModuleView(timeProvider);
+    public object CreateView() => new WeatherCalendarModuleView(timeProvider);
 
     public IReadOnlyList<WidgetDescriptor> WidgetDescriptors { get; } = [];
 

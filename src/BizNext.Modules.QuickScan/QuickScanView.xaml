@@ -4,28 +4,30 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:materialIcons="clr-namespace:Material.Icons.WPF;assembly=Material.Icons.WPF"
+        xmlns:converters="clr-namespace:BizNext.Modules.QuickScan.Converters"
         mc:Ignorable="d"
         Background="{DynamicResource SurfaceCanvasBrush}"
         FontFamily="Segoe UI"
         Foreground="{DynamicResource TextPrimaryBrush}">
     <UserControl.Resources>
+        <converters:EnumToStringConverter x:Key="EnumToStringConverter" />
         <ContextMenu x:Key="PdfLibraryContextMenu"
                      DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}"
                      Background="{DynamicResource SurfaceDefaultBrush}"
                      BorderBrush="{DynamicResource BorderSubtleBrush}"
                      Foreground="{DynamicResource TextPrimaryBrush}">
             <MenuItem Header="Xem nhanh"
-                      Style="{StaticResource Fluent.MenuItem}"
+                      Style="{DynamicResource Fluent.MenuItem}"
                       Click="QuickViewPdf_Click" />
             <MenuItem Header="Mở vị trí"
-                      Style="{StaticResource Fluent.MenuItem}"
+                      Style="{DynamicResource Fluent.MenuItem}"
                       Click="OpenPdfLocation_Click" />
             <MenuItem Header="Đổi tên"
-                      Style="{StaticResource Fluent.MenuItem}"
+                      Style="{DynamicResource Fluent.MenuItem}"
                       Click="RenamePdf_Click" />
             <Separator />
             <MenuItem Header="Xóa"
-                      Style="{StaticResource Fluent.MenuItem}"
+                      Style="{DynamicResource Fluent.MenuItem}"
                       Foreground="{DynamicResource TextDangerBrush}"
                       Click="DeletePdf_Click" />
         </ContextMenu>
@@ -47,7 +49,7 @@
                         KeyboardNavigation.TabNavigation="Local">
                 <RadioButton GroupName="MainNavigation"
                              IsChecked="{Binding IsSelected, ElementName=ScanTab, Mode=TwoWay}"
-                             Style="{StaticResource Fluent.Navigation.Tab}"
+                             Style="{DynamicResource Fluent.Navigation.Tab}"
                              AutomationProperties.Name="Quét PDF">
                     <StackPanel Orientation="Horizontal">
                         <materialIcons:MaterialIcon Kind="ScanHelper"
@@ -60,7 +62,7 @@
                 </RadioButton>
                 <RadioButton GroupName="MainNavigation"
                              IsChecked="{Binding IsSelected, ElementName=LibraryTab, Mode=TwoWay}"
-                             Style="{StaticResource Fluent.Navigation.Tab}"
+                             Style="{DynamicResource Fluent.Navigation.Tab}"
                              AutomationProperties.Name="Thư viện PDF">
                     <StackPanel Orientation="Horizontal">
                         <materialIcons:MaterialIcon Kind="FolderMultiple"
@@ -77,7 +79,7 @@
 
         <TabControl x:Name="MainTabControl"
                     Grid.Row="1"
-                    Style="{StaticResource Fluent.TabControl.ContentHost}"
+                    Style="{DynamicResource Fluent.TabControl.ContentHost}"
                     Background="Transparent"
                     BorderThickness="0"
                     SelectionChanged="MainTabControl_SelectionChanged"
@@ -94,7 +96,7 @@
                                 <ColumnDefinition Width="280" />
                             </Grid.ColumnDefinitions>
 
-                            <Border Grid.Column="0" Style="{StaticResource SectionCard}">
+                            <Border Grid.Column="0" Style="{DynamicResource SectionCard}">
                                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                                               HorizontalScrollBarVisibility="Disabled">
                                 <Grid MinHeight="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType=ScrollViewer}}">
@@ -113,28 +115,28 @@
                                                    FontWeight="Bold" />
                                         <TextBlock Text="Cấu hình nguồn và chất lượng."
                                                    Margin="0,3,0,0"
-                                                   FontSize="{StaticResource CompactCaptionFontSize}"
+                                                   FontSize="{DynamicResource CompactCaptionFontSize}"
                                                    Foreground="{DynamicResource TextMutedBrush}" />
                                     </StackPanel>
                                     <StackPanel Grid.Row="1" Margin="0,14,0,0">
                                         <TextBlock Text="MÁY SCAN"
-                                                   Style="{StaticResource FieldLabel}" />
+                                                   Style="{DynamicResource FieldLabel}" />
                                         <Grid>
-                                            <ComboBox Style="{StaticResource Fluent.ComboBox}"
+                                            <ComboBox Style="{DynamicResource Fluent.ComboBox}"
                                                       IsEnabled="{Binding CanChangeScanConfiguration}"
                                                       ItemsSource="{Binding Scanners}"
-                                                      ItemContainerStyle="{StaticResource Fluent.ComboBoxItem.AddNew}"
+                                                      ItemContainerStyle="{DynamicResource Fluent.ComboBoxItem.AddNew}"
                                                       DisplayMemberPath="DisplayName"
                                                       SelectedValuePath="DeviceId"
                                                       SelectedValue="{Binding SelectedScannerId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                                             <TextBlock Text="Chưa chọn máy scan"
                                                        Margin="10,0"
                                                        VerticalAlignment="Center"
-                                                       FontSize="{StaticResource CompactControlFontSize}"
+                                                       FontSize="{DynamicResource CompactControlFontSize}"
                                                        Foreground="{DynamicResource TextMutedBrush}"
                                                        IsHitTestVisible="False"
                                                        Tag="{Binding SelectedScanner}"
-                                                       Style="{StaticResource Fluent.Visibility.VisibleWhenNull}" />
+                                                       Style="{DynamicResource Fluent.Visibility.VisibleWhenNull}" />
                                         </Grid>
                                         <Grid Margin="0,8,0,0">
                                             <Grid.ColumnDefinitions>
@@ -143,12 +145,12 @@
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
                                             <Button Content="{Binding ProfileButtonText}"
-                                                    Style="{StaticResource Fluent.Button.Secondary}"
+                                                    Style="{DynamicResource Fluent.Button.Secondary}"
                                                     Grid.Column="0"
                                                     Padding="5,0"
                                                     Command="{Binding AddOrEditProfileCommand}" />
                                             <Button Content="Xóa bí danh"
-                                                    Style="{StaticResource Fluent.Button.Secondary}"
+                                                    Style="{DynamicResource Fluent.Button.Secondary}"
                                                     Grid.Column="2"
                                                     Padding="5,0"
                                                     Foreground="{DynamicResource TextDangerBrush}"
@@ -157,8 +159,8 @@
                                     </StackPanel>
                                     <StackPanel Grid.Row="2" Margin="0,11,0,0">
                                         <TextBlock Text="CHẾ ĐỘ MÀU"
-                                                   Style="{StaticResource FieldLabel}" />
-                                        <ComboBox Style="{StaticResource Fluent.ComboBox}"
+                                                   Style="{DynamicResource FieldLabel}" />
+                                        <ComboBox Style="{DynamicResource Fluent.ComboBox}"
                                                   IsEnabled="{Binding CanChangeScanConfiguration}"
                                                   SelectedValuePath="Tag"
                                                   SelectedValue="{Binding SelectedColorMode, Mode=TwoWay}">
@@ -169,8 +171,8 @@
                                     </StackPanel>
                                     <StackPanel Grid.Row="3" Margin="0,11,0,0">
                                         <TextBlock Text="ĐỘ PHÂN GIẢI"
-                                                   Style="{StaticResource FieldLabel}" />
-                                        <ComboBox Style="{StaticResource Fluent.ComboBox}"
+                                                   Style="{DynamicResource FieldLabel}" />
+                                        <ComboBox Style="{DynamicResource Fluent.ComboBox}"
                                                   IsEnabled="{Binding CanChangeScanConfiguration}"
                                                   SelectedIndex="{Binding SelectedResolutionIndex, Mode=TwoWay}">
                                             <ComboBoxItem Content="150 DPI" Tag="150" />
@@ -180,8 +182,8 @@
                                     </StackPanel>
                                     <StackPanel Grid.Row="4" Margin="0,11,0,0">
                                         <TextBlock Text="NGUỒN NẠP"
-                                                   Style="{StaticResource FieldLabel}" />
-                                        <ComboBox Style="{StaticResource Fluent.ComboBox}"
+                                                   Style="{DynamicResource FieldLabel}" />
+                                        <ComboBox Style="{DynamicResource Fluent.ComboBox}"
                                                   IsEnabled="{Binding CanChangeScanConfiguration}"
                                                   SelectedValuePath="Tag"
                                                   SelectedValue="{Binding SelectedSource, Mode=TwoWay}">
@@ -190,7 +192,7 @@
                                         </ComboBox>
                                     </StackPanel>
                                     <StackPanel Grid.Row="6">
-                                        <Button Style="{StaticResource Fluent.Button.Primary}"
+                                        <Button Style="{DynamicResource Fluent.Button.Primary}"
                                                 Margin="0,0,0,6"
                                                 Command="{Binding ScanPageCommand}"
                                                 AutomationProperties.Name="Quét trang">
@@ -203,7 +205,7 @@
                                                 <TextBlock Text="Quét trang" />
                                             </StackPanel>
                                         </Button>
-                                        <Button Style="{StaticResource Fluent.Button.Secondary}"
+                                        <Button Style="{DynamicResource Fluent.Button.Secondary}"
                                                 IsEnabled="{Binding CanBatchScan}"
                                                 Command="{Binding BatchScanCommand}"
                                                 AutomationProperties.Name="{Binding BatchScanButtonText}">
@@ -218,10 +220,10 @@
                                         </Button>
                                         <TextBlock Text="{Binding BatchScanAvailabilityMessage}"
                                                    Margin="0,7,0,0"
-                                                   FontSize="{StaticResource CompactCaptionFontSize}"
+                                                   FontSize="{DynamicResource CompactCaptionFontSize}"
                                                    Foreground="{DynamicResource TextMutedBrush}"
                                                    TextWrapping="Wrap" />
-                                        <Button Style="{StaticResource Fluent.Button.Secondary}"
+                                        <Button Style="{DynamicResource Fluent.Button.Secondary}"
                                                 Margin="0,20,0,0"
                                                 Click="AddFiles_Click"
                                                 IsEnabled="{Binding CanChangeScanConfiguration}"
@@ -241,7 +243,7 @@
                             </Border>
 
                             <Border Grid.Column="2"
-                                    Style="{StaticResource SectionCard}"
+                                    Style="{DynamicResource SectionCard}"
                                     Padding="14">
                                 <Grid>
                                     <Grid.RowDefinitions>
@@ -260,23 +262,23 @@
                                                        FontWeight="Bold" />
                                             <TextBlock Text="Kiểm tra và sắp xếp trang trước khi lưu."
                                                        Margin="0,3,0,0"
-                                                       FontSize="{StaticResource CompactCaptionFontSize}"
+                                                       FontSize="{DynamicResource CompactCaptionFontSize}"
                                                        Foreground="{DynamicResource TextMutedBrush}" />
                                         </StackPanel>
                                         <Border Grid.Column="1"
                                                 Padding="8,4"
-                                                CornerRadius="{StaticResource PillCornerRadius}"
+                                                CornerRadius="{DynamicResource PillCornerRadius}"
                                                 Background="{DynamicResource SurfaceEmptyBrush}"
                                                 VerticalAlignment="Center">
                                             <TextBlock Text="{Binding ScanPageCount, StringFormat={}{0} trang}"
-                                                       FontSize="{StaticResource CompactCaptionFontSize}"
+                                                       FontSize="{DynamicResource CompactCaptionFontSize}"
                                                        FontWeight="SemiBold"
                                                        Foreground="{DynamicResource TextSecondaryBrush}" />
                                         </Border>
                                     </Grid>
                                     <Border Grid.Row="1"
                                             Margin="0,12,0,10"
-                                            CornerRadius="{StaticResource ControlCornerRadius}"
+                                            CornerRadius="{DynamicResource ControlCornerRadius}"
                                             BorderBrush="{DynamicResource BorderDefaultBrush}"
                                             BorderThickness="1"
                                             Background="{DynamicResource SurfacePreviewBrush}">
@@ -287,14 +289,14 @@
                                                    RenderOptions.BitmapScalingMode="HighQuality"
                                                    AutomationProperties.Name="Bản xem trước trang đã quét"
                                                    Tag="{Binding SelectedPage}"
-                                                   Style="{StaticResource Fluent.Visibility.VisibleWhenNotNull}" />
+                                                   Style="{DynamicResource Fluent.Visibility.VisibleWhenNotNull}" />
                                             <StackPanel HorizontalAlignment="Center"
                                                         VerticalAlignment="Center"
                                                         Tag="{Binding SelectedPage}"
-                                                        Style="{StaticResource Fluent.Visibility.VisibleWhenNull}">
+                                                        Style="{DynamicResource Fluent.Visibility.VisibleWhenNull}">
                                             <Border Width="60"
                                                     Height="60"
-                                                    CornerRadius="{StaticResource CardCornerRadius}"
+                                                    CornerRadius="{DynamicResource CardCornerRadius}"
                                                     Background="{DynamicResource ActionPrimarySubtleBrush}"
                                                     HorizontalAlignment="Center">
                                                 <materialIcons:MaterialIcon Kind="FileOutline"
@@ -311,12 +313,12 @@
                                                        HorizontalAlignment="Center" />
                                             <TextBlock Text="Quét trang hoặc thêm ảnh/PDF để bắt đầu."
                                                        Margin="0,5,0,0"
-                                                       FontSize="{StaticResource CompactCaptionFontSize}"
+                                                       FontSize="{DynamicResource CompactCaptionFontSize}"
                                                        Foreground="{DynamicResource TextMutedBrush}"
                                                        HorizontalAlignment="Center" />
                                             <TextBlock Text="Hỗ trợ PDF, JPG, PNG"
                                                        Margin="0,6,0,0"
-                                                       FontSize="{StaticResource CompactCaptionFontSize}"
+                                                       FontSize="{DynamicResource CompactCaptionFontSize}"
                                                        Foreground="{DynamicResource TextMutedBrush}"
                                                        HorizontalAlignment="Center" />
                                             </StackPanel>
@@ -324,7 +326,7 @@
                                     </Border>
                                     <WrapPanel Grid.Row="2"
                                                HorizontalAlignment="Center">
-                                        <Button Style="{StaticResource Fluent.Button.Secondary}"
+                                        <Button Style="{DynamicResource Fluent.Button.Secondary}"
                                                 Margin="2"
                                                 Command="{Binding RotateSelectedPageLeftCommand}"
                                                 ToolTip="Xoay trang sang trái 90 độ"
@@ -334,7 +336,7 @@
                                                 <TextBlock Text="Xoay trái" />
                                             </StackPanel>
                                         </Button>
-                                        <Button Style="{StaticResource Fluent.Button.Secondary}"
+                                        <Button Style="{DynamicResource Fluent.Button.Secondary}"
                                                 Margin="2"
                                                 Command="{Binding RotateSelectedPageRightCommand}"
                                                 ToolTip="Xoay trang sang phải 90 độ"
@@ -344,7 +346,7 @@
                                                 <TextBlock Text="Xoay phải" />
                                             </StackPanel>
                                         </Button>
-                                        <Button Style="{StaticResource Fluent.Button.Secondary}"
+                                        <Button Style="{DynamicResource Fluent.Button.Secondary}"
                                                 Margin="2"
                                                 Command="{Binding FlipSelectedPageVerticalCommand}"
                                                 ToolTip="Lật trang theo trục ngang"
@@ -354,7 +356,7 @@
                                                 <TextBlock Text="Lật lên/xuống" />
                                             </StackPanel>
                                         </Button>
-                                        <Button Style="{StaticResource Fluent.Button.Secondary}"
+                                        <Button Style="{DynamicResource Fluent.Button.Secondary}"
                                                 Margin="2"
                                                 Command="{Binding FlipSelectedPageHorizontalCommand}"
                                                 ToolTip="Lật trang theo trục dọc"
@@ -368,7 +370,7 @@
                                 </Grid>
                             </Border>
 
-                            <Border Grid.Column="4" Style="{StaticResource SectionCard}">
+                            <Border Grid.Column="4" Style="{DynamicResource SectionCard}">
                                 <Grid ClipToBounds="True">
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto" />
@@ -386,7 +388,7 @@
                                                        FontWeight="Bold" />
                                             <TextBlock Text="Kéo để sắp xếp thứ tự."
                                                        Margin="0,3,0,0"
-                                                       FontSize="{StaticResource CompactCaptionFontSize}"
+                                                       FontSize="{DynamicResource CompactCaptionFontSize}"
                                                        Foreground="{DynamicResource TextMutedBrush}" />
                                         </StackPanel>
                                         <TextBlock Grid.Column="1"
@@ -399,7 +401,7 @@
 
                                     <Border Grid.Row="1"
                                             Margin="0,10,0,10"
-                                            CornerRadius="{StaticResource ControlCornerRadius}"
+                                            CornerRadius="{DynamicResource ControlCornerRadius}"
                                             BorderBrush="{DynamicResource BorderPreviewBrush}"
                                             BorderThickness="1"
                                             Background="{DynamicResource SurfacePreviewBrush}">
@@ -407,8 +409,8 @@
                                             <ListBox ItemsSource="{Binding ScanPages}"
                                                      x:Name="ScanPageList"
                                                      SelectedItem="{Binding SelectedPage, Mode=TwoWay}"
-                                                     Style="{StaticResource Fluent.ListBox}"
-                                                     ItemContainerStyle="{StaticResource Fluent.ListBox.Item}"
+                                                     Style="{DynamicResource Fluent.ListBox}"
+                                                     ItemContainerStyle="{DynamicResource Fluent.ListBox.Item}"
                                                      AllowDrop="True"
                                                      PreviewMouseLeftButtonDown="ScanPageList_PreviewMouseLeftButtonDown"
                                                      PreviewMouseMove="ScanPageList_PreviewMouseMove"
@@ -439,7 +441,7 @@
                                                                     Background="{DynamicResource SurfaceDefaultBrush}"
                                                                     BorderBrush="{DynamicResource BorderDefaultBrush}"
                                                                     BorderThickness="1"
-                                                                    CornerRadius="{StaticResource ControlCornerRadius}">
+                                                                    CornerRadius="{DynamicResource ControlCornerRadius}">
                                                                 <Image Source="{Binding Preview}"
                                                                        Stretch="Uniform"
                                                                        RenderOptions.BitmapScalingMode="HighQuality" />
@@ -448,16 +450,16 @@
                                                                         Margin="10,0,0,0"
                                                                         VerticalAlignment="Center">
                                                                 <TextBlock Text="{Binding Name}"
-                                                                           FontSize="{StaticResource CompactLabelFontSize}"
+                                                                           FontSize="{DynamicResource CompactLabelFontSize}"
                                                                            FontWeight="SemiBold"
                                                                            Foreground="{DynamicResource TextPrimaryBrush}" />
                                                                 <TextBlock Text="Ảnh đã quét"
                                                                            Margin="0,4,0,0"
-                                                                           FontSize="{StaticResource CompactCaptionFontSize}"
+                                                                           FontSize="{DynamicResource CompactCaptionFontSize}"
                                                                            Foreground="{DynamicResource TextMutedBrush}" />
                                                             </StackPanel>
                                                             <Button Grid.Column="3"
-                                                                    Style="{StaticResource Fluent.Button.ListItemReveal}"
+                                                                    Style="{DynamicResource Fluent.Button.ListItemReveal}"
                                                                     ToolTip="Xóa trang"
                                                                     AutomationProperties.Name="Xóa trang khỏi danh sách"
                                                                     Command="{Binding DataContext.DeleteScanPageCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
@@ -471,15 +473,15 @@
                                         <StackPanel HorizontalAlignment="Center"
                                                     VerticalAlignment="Center"
                                                     Tag="{Binding ScanPageCount}"
-                                                    Style="{StaticResource Fluent.Visibility.VisibleWhenZero}">
+                                                    Style="{DynamicResource Fluent.Visibility.VisibleWhenZero}">
                                             <TextBlock Text="Chưa có trang"
-                                                       FontSize="{StaticResource CompactLabelFontSize}"
+                                                       FontSize="{DynamicResource CompactLabelFontSize}"
                                                        FontWeight="SemiBold"
                                                        Foreground="{DynamicResource TextSecondaryBrush}"
                                                        HorizontalAlignment="Center" />
                                             <TextBlock Text="Các trang đã quét sẽ hiện tại đây."
                                                        Margin="0,4,0,0"
-                                                       FontSize="{StaticResource CompactCaptionFontSize}"
+                                                       FontSize="{DynamicResource CompactCaptionFontSize}"
                                                        Foreground="{DynamicResource TextMutedBrush}"
                                                        TextWrapping="Wrap"
                                                        TextAlignment="Center"
@@ -496,9 +498,9 @@
                                                    Foreground="{DynamicResource TextSecondaryBrush}"
                                                    Margin="0,0,0,8" />
                                         <TextBlock Text="TÊN FILE PDF"
-                                                   Style="{StaticResource FieldLabel}" />
+                                                   Style="{DynamicResource FieldLabel}" />
                                         <Grid>
-                                            <TextBox Style="{StaticResource InputTextBox}"
+                                            <TextBox Style="{DynamicResource InputTextBox}"
                                                      Padding="9,0,42,0"
                                                      Text="{Binding PdfFileName, UpdateSourceTrigger=PropertyChanged}"
                                                      ToolTip="Nhập tên file, không cần phần mở rộng .pdf"
@@ -510,12 +512,12 @@
                                                     IsHitTestVisible="False">
                                                 <TextBlock Text=".pdf"
                                                            Foreground="{DynamicResource TextMutedBrush}"
-                                                           FontSize="{StaticResource CompactControlFontSize}"
+                                                           FontSize="{DynamicResource CompactControlFontSize}"
                                                            VerticalAlignment="Center" />
                                             </Border>
                                         </Grid>
                                         <TextBlock Text="NƠI LƯU"
-                                                   Style="{StaticResource FieldLabel}"
+                                                   Style="{DynamicResource FieldLabel}"
                                                    Margin="0,10,0,5" />
                                         <Grid>
                                             <Grid.ColumnDefinitions>
@@ -523,12 +525,12 @@
                                                 <ColumnDefinition Width="6" />
                                                 <ColumnDefinition Width="34" />
                                             </Grid.ColumnDefinitions>
-                                            <ComboBox Style="{StaticResource Fluent.ComboBox}"
+                                            <ComboBox Style="{DynamicResource Fluent.ComboBox}"
                                                       ItemsSource="{Binding PdfLocations}"
                                                       SelectedItem="{Binding PdfLocation, Mode=TwoWay}"
                                                       AutomationProperties.Name="Nơi lưu PDF" />
                                             <Button Grid.Column="2"
-                                                    Style="{StaticResource Fluent.Button.Secondary}"
+                                                    Style="{DynamicResource Fluent.Button.Secondary}"
                                                     Padding="0"
                                                     Click="CreatePdfFolder_Click"
                                                     ToolTip="Tạo thư mục mới"
@@ -541,15 +543,15 @@
                                             </Button>
                                         </Grid>
                                         <TextBlock Text="CHỌN KHỔ GIẤY"
-                                                   Style="{StaticResource FieldLabel}"
+                                                   Style="{DynamicResource FieldLabel}"
                                                    Margin="0,10,0,5" />
-                                        <ComboBox Style="{StaticResource Fluent.ComboBox}"
+                                        <ComboBox Style="{DynamicResource Fluent.ComboBox}"
                                                   ItemsSource="{Binding PaperSizes}"
                                                   DisplayMemberPath="Name"
                                                   SelectedItem="{Binding SelectedPdfPageSize, Mode=TwoWay}"
                                                   AutomationProperties.Name="Khổ giấy PDF" />
                                         <Button Content="Lưu thành PDF"
-                                                Style="{StaticResource Fluent.Button.Primary}"
+                                                Style="{DynamicResource Fluent.Button.Primary}"
                                                 Margin="0,12,0,0"
                                                 Command="{Binding SavePdfCommand}" />
                                     </StackPanel>
@@ -568,7 +570,7 @@
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
 
-                            <Border Style="{StaticResource SectionCard}" Padding="12">
+                            <Border Style="{DynamicResource SectionCard}" Padding="12">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="2.1*" />
@@ -581,29 +583,29 @@
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0">
                                         <TextBlock Text="TÌM KIẾM"
-                                                   Style="{StaticResource FieldLabel}" />
+                                                   Style="{DynamicResource FieldLabel}" />
                                         <TextBox x:Name="SearchBox"
-                                                 Style="{StaticResource InputTextBox}"
+                                                 Style="{DynamicResource InputTextBox}"
                                                  TextChanged="SearchBox_TextChanged"
                                                  AutomationProperties.Name="Tìm theo tên tập tin"
                                                  ToolTip="Tìm theo tên tập tin" />
                                         <TextBlock Text="Tìm theo tên tập tin"
                                                    Margin="1,4,0,0"
-                                                   FontSize="{StaticResource CompactCaptionFontSize}"
+                                                   FontSize="{DynamicResource CompactCaptionFontSize}"
                                                    Foreground="{DynamicResource TextMutedBrush}" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="2">
                                         <TextBlock Text="THƯ MỤC"
-                                                   Style="{StaticResource FieldLabel}" />
+                                                   Style="{DynamicResource FieldLabel}" />
                                         <ComboBox x:Name="LibraryFolderComboBox"
-                                                  Style="{StaticResource Fluent.ComboBox}"
+                                                  Style="{DynamicResource Fluent.ComboBox}"
                                                   DisplayMemberPath="Name"
                                                   SelectionChanged="LibraryFolderComboBox_SelectionChanged"
                                                   AutomationProperties.Name="Thư mục PDF" />
                                     </StackPanel>
                                     <Button x:Name="LibraryRefreshButton"
                                             Grid.Column="4"
-                                            Style="{StaticResource Fluent.Button.Secondary}"
+                                            Style="{DynamicResource Fluent.Button.Secondary}"
                                             VerticalAlignment="Top"
                                             Margin="0,18,0,0"
                                             Click="RefreshLibrary_Click">
@@ -615,7 +617,7 @@
                                     <Button x:Name="OpenLibraryFolderButton"
                                             Grid.Column="6"
                                             Content="Mở trong cửa sổ ngoài"
-                                            Style="{StaticResource Fluent.Button.Secondary}"
+                                            Style="{DynamicResource Fluent.Button.Secondary}"
                                             VerticalAlignment="Top"
                                             Margin="0,18,0,0"
                                             Click="OpenLibraryFolder_Click"
@@ -624,7 +626,7 @@
                             </Border>
 
                             <Border Grid.Row="2"
-                                    Style="{StaticResource SectionCard}"
+                                    Style="{DynamicResource SectionCard}"
                                     Padding="0">
                                 <Grid>
                                     <Grid.RowDefinitions>
@@ -633,7 +635,7 @@
                                     </Grid.RowDefinitions>
                                     <Grid>
                                         <DataGrid x:Name="LibraryGrid"
-                                                  Style="{StaticResource LibraryDataGrid}"
+                                                  Style="{DynamicResource LibraryDataGrid}"
                                                   Margin="8,6"
                                                   AutomationProperties.Name="Danh sách file PDF và thư mục"
                                                   MouseDoubleClick="LibraryGrid_MouseDoubleClick"
@@ -705,7 +707,7 @@
                                                     Visibility="Visible">
                                             <Border Width="48"
                                                     Height="48"
-                                                    CornerRadius="{StaticResource CardCornerRadius}"
+                                                    CornerRadius="{DynamicResource CardCornerRadius}"
                                                     Background="{DynamicResource SurfaceEmptyBrush}"
                                                     HorizontalAlignment="Center">
                                                 <materialIcons:MaterialIcon Kind="FolderMultiple"
@@ -724,7 +726,7 @@
                                             <TextBlock x:Name="LibraryEmptyDescription"
                                                        Text="Các file PDF đã lưu sẽ xuất hiện tại đây."
                                                        Margin="0,4,0,0"
-                                                       FontSize="{StaticResource CompactCaptionFontSize}"
+                                                       FontSize="{DynamicResource CompactCaptionFontSize}"
                                                        Foreground="{DynamicResource TextMutedBrush}"
                                                        HorizontalAlignment="Center" />
                                         </StackPanel>
@@ -735,12 +737,12 @@
                                             BorderThickness="0,1,0,0">
                                         <Grid>
                                             <TextBlock Text="Nhấp phải vào file PDF để xem các thao tác."
-                                                       FontSize="{StaticResource CompactCaptionFontSize}"
+                                                       FontSize="{DynamicResource CompactCaptionFontSize}"
                                                        Foreground="{DynamicResource TextMutedBrush}"
                                                        VerticalAlignment="Center" />
                                             <TextBlock x:Name="LibraryStatusText"
                                                        Text="Đang tải thư viện..."
-                                                       FontSize="{StaticResource CompactCaptionFontSize}"
+                                                       FontSize="{DynamicResource CompactCaptionFontSize}"
                                                        Foreground="{DynamicResource TextMutedBrush}"
                                                        HorizontalAlignment="Right"
                                                        VerticalAlignment="Center" />
@@ -767,12 +769,12 @@
                                             Height="10"
                                             Margin="0,0,8,0"
                                             Tag="{Binding StatusSeverity, Converter={StaticResource EnumToStringConverter}}"
-                                            Style="{StaticResource Fluent.StatusIcon.Dynamic}"
+                                            Style="{DynamicResource Fluent.StatusIcon.Dynamic}"
                                             VerticalAlignment="Center" />
                 <TextBlock Grid.Column="1"
                            Text="{Binding StatusMessage}"
-                           FontSize="{StaticResource CompactCaptionFontSize}"
-                           Tag="{Binding StatusSeverity, Converter={StaticResource EnumToStringConverter}}" Style="{StaticResource Fluent.StatusText.Dynamic}"
+                           FontSize="{DynamicResource CompactCaptionFontSize}"
+                           Tag="{Binding StatusSeverity, Converter={StaticResource EnumToStringConverter}}" Style="{DynamicResource Fluent.StatusText.Dynamic}"
                            TextTrimming="CharacterEllipsis"
                            VerticalAlignment="Center" />
             </Grid>

@@ -1,4 +1,3 @@
-using System.Windows;
 using BizNext.Contracts.Models;
 using BizNext.Contracts.Widgets;
 
@@ -8,7 +7,7 @@ public interface IBizNextModule
 {
     BizNextModuleMetadata Metadata { get; }
 
-    FrameworkElement CreateView();
+    object CreateView();
 
     IReadOnlyList<WidgetDescriptor> WidgetDescriptors { get; }
 

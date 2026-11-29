@@ -24,7 +24,7 @@
                 Background="{DynamicResource SurfaceDefaultBrush}"
                 BorderBrush="{DynamicResource BorderDefaultBrush}"
                 BorderThickness="1"
-                CornerRadius="{StaticResource CardCornerRadius}">
+                CornerRadius="{DynamicResource CardCornerRadius}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -37,7 +37,7 @@
                                TextTrimming="CharacterEllipsis" />
                     <TextBlock x:Name="PageStatusText"
                                Margin="0,3,0,0"
-                               FontSize="{StaticResource CompactCaptionFontSize}"
+                               FontSize="{DynamicResource CompactCaptionFontSize}"
                                Foreground="{DynamicResource TextMutedBrush}"
                                Text="Đang mở PDF..." />
                 </StackPanel>
@@ -45,7 +45,7 @@
                             Orientation="Horizontal"
                             VerticalAlignment="Center">
                     <Button x:Name="PreviousPageButton"
-                            Style="{StaticResource Fluent.Button.Secondary}"
+                            Style="{DynamicResource Fluent.Button.Secondary}"
                             Margin="0,0,8,0"
                             IsEnabled="False"
                             Click="PreviousPage_Click">
@@ -55,7 +55,7 @@
                         </StackPanel>
                     </Button>
                     <Button x:Name="NextPageButton"
-                            Style="{StaticResource Fluent.Button.Secondary}"
+                            Style="{DynamicResource Fluent.Button.Secondary}"
                             IsEnabled="False"
                             Click="NextPage_Click">
                         <StackPanel Orientation="Horizontal">
@@ -71,7 +71,7 @@
                 Background="{DynamicResource SurfacePreviewBrush}"
                 BorderBrush="{DynamicResource BorderDefaultBrush}"
                 BorderThickness="1"
-                CornerRadius="{StaticResource CardCornerRadius}">
+                CornerRadius="{DynamicResource CardCornerRadius}">
             <ScrollViewer x:Name="PageScrollViewer"
                           HorizontalScrollBarVisibility="Disabled"
                           VerticalScrollBarVisibility="Auto">

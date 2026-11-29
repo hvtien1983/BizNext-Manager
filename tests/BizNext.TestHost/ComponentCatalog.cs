@@ -30,10 +30,10 @@ internal static class ComponentCatalog
     [
         new("Module", "Ghi chú",
             "View module Ghi chú hiện tại; chưa có dữ liệu hoặc nghiệp vụ.",
-            _ => new NotesModule(new AppPaths()).CreateView()),
+            _ => (FrameworkElement)new NotesModule(new AppPaths()).CreateView()),
         new("Module", "Lịch & Thời tiết",
             "View module Lịch & Thời tiết hiện tại; chưa có dữ liệu hoặc nghiệp vụ.",
-            _ => new WeatherCalendarModule(TimeProvider.System).CreateView()),
+            _ => (FrameworkElement)new WeatherCalendarModule(TimeProvider.System).CreateView()),
         new("Shell", "Cài đặt Dashboard",
             "Mở hộp thoại cài đặt thật, không đọc hoặc lưu cấu hình ứng dụng.",
             owner => CreateSettingsPreview(owner)),

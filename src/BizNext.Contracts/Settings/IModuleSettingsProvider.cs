@@ -1,5 +1,3 @@
-using System.Windows;
-
 namespace BizNext.Contracts.Settings;
 
 /// <summary>
@@ -12,7 +10,7 @@ public interface IModuleSettingsProvider
 
     string Title { get; }
 
-    FrameworkElement CreateView();
+    object CreateView();
 
     Task SaveAsync(CancellationToken cancellationToken = default);
 }

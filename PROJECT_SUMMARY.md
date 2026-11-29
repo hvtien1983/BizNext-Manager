@@ -10,15 +10,19 @@
 > trên `main`; 45/45 test.
 >
 > **Đã hoàn tất (2026-11-29):** widget bỏ kéo góc resize, chỉ còn Min/Max bằng
-> nút `⤢` kế `✕`, bấm qua lại default↔max; kéo di chuyển chỉ bằng dòng tiêu đề;
+> nút Material Icon kế nút xoá; kéo di chuyển chỉ bằng dòng tiêu đề;
 > Dashboard lưới 12 cột responsive, ô gần vuông, có ScrollViewer dọc; bỏ status
 > bar; nút cài đặt module lên header trên phải; header 64px. Manifest chỉ còn
 > `<default>`/`<max>`. Tách `BizNext.Widgets`; module đăng ký widget; `IWidget.View`
 > là `object`. Build 0/0, test 57/57, OS smoke pass.
 >
-> **Tiếp theo (2026-11-30):** tách UI/design khỏi module/widget, chuẩn hóa
-> `UiSkin`/`SkinManager` cho Fluent/Modern/Compact/Glass. Các thay đổi quản lý
-> widget, settings instance và preview Dashboard đã được đưa vào commit này.
+> **P3.3 (2026-11-29):** tách triệt để contract/host: `CreateView()` trả `object`;
+> Contracts/Infrastructure bỏ WPF; `ModuleViewHost` sang Shell; QuickScan dùng
+> `DynamicResource` + converter cục bộ; thêm `ArchitectureTests`. Build 0/0,
+> test 61/61, OS smoke pass.
+>
+> **Tiếp theo (2026-11-30):** kiểm tra plugin drop-in thật (assembly ngoài +
+> manifest) và widget contract không WPF; chuẩn hóa `UiSkin`/`SkinManager` còn lại.
 
 > **NGUYÊN TẮC QUAN TRỌNG — tách UI/design khỏi phần mềm.** Module/widget không
 > được phụ thuộc WPF/DesignSystem/Shell; third-party chỉ cần drop-in assembly +
@@ -107,7 +111,6 @@ src/
 ├── BizNext.Infrastructure/
 │   ├── Modules/ModuleCatalog.cs
 │   ├── Modules/ModuleNavigationService.cs
-│   ├── Modules/ModuleViewHost.cs
 │   ├── Settings/ShellSettings.cs
 │   ├── Settings/ShellSettingsStore.cs
 │   └── Storage/JsonFileStorage.cs
@@ -157,11 +160,10 @@ src/
 │   ├── MainWindow.xaml(.cs)
 │   ├── DashboardSettingsWindow.xaml(.cs)
 │   ├── ModuleSettingsWindow.xaml(.cs)
+│   ├── ModuleViewHost.cs
 │   ├── ShellComposition.cs
 │   └── Themes/
 │       ├── ControlStyles.xaml
-│       ├── DarkTheme.xaml
-│       ├── DesignTokens.xaml
 │       └── ShellSpecific.xaml
 ├── BizNext.Widgets/
 │   ├── BuiltInWidgets.cs
@@ -256,11 +258,11 @@ assembly scanning hoặc plugin discovery.
 ### Contracts
 
 - [`IBizNextModule`](./src/BizNext.Contracts/IBizNextModule.cs): `Metadata` và
-  `FrameworkElement CreateView()`.
+  `object CreateView()`; contract không phụ thuộc WPF.
 - [`BizNextModuleMetadata`](./src/BizNext.Contracts/Models/BizNextModuleMetadata.cs):
   record gồm `Id`, `Name`, `Description`, `Category`.
 - [`ThemePreference`](./src/BizNext.Contracts/Models/ThemePreference.cs):
-  `Light`, `Dark`, `System`.
+  `Light`, `Dark`, `HighContrast`, `System`.
 
 ### Infrastructure
 
@@ -274,8 +276,9 @@ assembly scanning hoặc plugin discovery.
   có `SelectedModuleId`, event `SelectedModuleChanged` và
   `SelectModule(string?)`. ID không hợp lệ bị từ chối; event chỉ phát khi
   lựa chọn thay đổi.
-- [`ModuleViewHost`](./src/BizNext.Infrastructure/Modules/ModuleViewHost.cs)
-  (IDisposable): `TryGetView(id, out view, out error)` tạo + cache view theo ID;
+- [`ModuleViewHost`](./src/BizNext.Shell/ModuleViewHost.cs)
+  (IDisposable, WPF ở Shell): `TryGetView(id, out view, out error)` tạo + cache
+  view theo ID; `CreateView()` trả `object` và host cast sang `FrameworkElement`;
   lỗi khi tạo view trả `false` + `error` (không cache, không ném); gọi
   `IBizNextModuleLifecycle.Activate/Deactivate/Dispose` khi module hỗ trợ;
   `DeactivateCurrent`; `Dispose` dọn view + lifecycle.
@@ -505,16 +508,15 @@ assets tương ứng.
 merge token, theme mặc định và các shared style dictionaries.
 [`BizNext.Shell/App.xaml`](./src/BizNext.Shell/App.xaml) nạp DesignSystem
 `DesignTokens.xaml`, `Themes/App.xaml`, rồi Shell-specific styles.
-Shell chọn Light/Dark; `ThemePreference.System` được Shell ánh xạ sang
-Light/Dark bằng Windows preference. `ThemeManager` của DesignSystem hiện có
-`AppTheme.Light/Dark` và `SetTheme`/`ToggleTheme`.
+Shell chọn Light/Dark/HighContrast; `ThemePreference.System` được Shell ánh xạ
+sang Light/Dark bằng Windows preference. `ThemeManager` của DesignSystem có
+`AppTheme.Light/Dark/HighContrast` và `SetTheme`/`ToggleTheme`; HighContrast
+được chèn sau skin để skin không ghi đè.
 
-Shell cũng còn `src/BizNext.Shell/Themes/DesignTokens.xaml` và `DarkTheme.xaml`
-với các key trùng DesignSystem, nhưng hai dictionary này **không được merge
-bởi App.xaml hiện tại**. Nguồn tokens/styles dùng chung đang hoạt động là
+Hai file Shell `src/BizNext.Shell/Themes/DesignTokens.xaml` và `DarkTheme.xaml`
+trùng đã bị xoá. Nguồn tokens/styles dùng chung đang hoạt động là
 `BizNext.DesignSystem`; Shell giữ một số style bố cục/điều hướng riêng.
-Không có resource dictionary High Contrast độc lập được liệt kê trong
-application merge hiện tại.
+`HighContrastTheme.xaml` là dictionary độc lập trong DesignSystem.
 
 ### Shared style keys đã có
 
@@ -652,7 +654,8 @@ Baseline lịch sử ghi nhận 13/13 test ở commit `42860dc`, 14/14 khi thêm
 overwrite; 1B/1C (2026-11-28) đạt **16/16**, 2A/2B (2026-11-28) đạt **23/23**,
 2C (2026-11-28) đạt **39/39**, 2D (2026-11-28) đạt **40/40**, manifest + kích thước
 ô động (2026-11-28) đạt **45/45**, tách `BizNext.Widgets` + module widget
-(2026-11-29) đạt **57/57** với Release build 0 warning/0 error.
+(2026-11-29) đạt **57/57**, P3.3 tách contract/host đạt **61/61** với Release
+build 0 warning/0 error.
 Đây là kết quả lần xác minh trước, không đại diện cho lần build/test mới nhất.
 Xem [docs/baseline.md](./docs/baseline.md).
 
@@ -756,6 +759,10 @@ xác minh đường dẫn settings/library/PDF.
   + hamburger; TopBar/Overlay/nested chưa hoàn thiện; test 57/57.
 - **P7 (2026-11-29):** `ThemePreference.HighContrast` + `HighContrastTheme.xaml`;
   skin không ghi đè HighContrast; xoá 2 theme trùng trong Shell; test 57/57.
+- **P3.3 (2026-11-29):** `IBizNextModule`/`IModuleSettingsProvider.CreateView()`
+  trả `object`; Contracts/Infrastructure bỏ `UseWPF`; `ModuleViewHost` chuyển sang
+  Shell; QuickScan dùng `DynamicResource` + converter cục bộ; thêm
+  `ArchitectureTests`; test 61/61.
 - **Material.Icons.WPF (2026-11-29):** thay emoji/glyph ở sidebar, module, widget,
   toolbar Min/Max/Xoá, QuickScan, PDF viewer và trạng thái bằng `MaterialIcon`;
   module metadata dùng tên enum Material; fallback `ViewDashboardOutline`.

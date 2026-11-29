@@ -19,7 +19,7 @@ public sealed class NotesModule(IAppPaths appPaths) : IBizNextModule
         Order = 2
     };
 
-    public FrameworkElement CreateView() => new NotesModuleView(appPaths);
+    public object CreateView() => new NotesModuleView(appPaths);
 
     public IReadOnlyList<WidgetDescriptor> WidgetDescriptors { get; } =
     [

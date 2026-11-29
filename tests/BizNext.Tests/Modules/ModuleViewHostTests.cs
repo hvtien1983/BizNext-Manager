@@ -4,6 +4,7 @@ using BizNext.Contracts;
 using BizNext.Contracts.Models;
 using BizNext.Contracts.Widgets;
 using BizNext.Infrastructure.Modules;
+using BizNext.Shell;
 
 namespace BizNext.Tests.Modules;
 
@@ -72,7 +73,7 @@ public sealed class ModuleViewHostTests
         {
         }
 
-        public override FrameworkElement CreateView() => new TextBlock { Text = "good" };
+        public override object CreateView() => new TextBlock { Text = "good" };
 
         public void Activate() => ActivateCount++;
 
@@ -88,7 +89,7 @@ public sealed class ModuleViewHostTests
         {
         }
 
-        public override FrameworkElement CreateView() =>
+        public override object CreateView() =>
             throw new InvalidOperationException("boom");
     }
 
@@ -96,7 +97,7 @@ public sealed class ModuleViewHostTests
     {
         public BizNextModuleMetadata Metadata { get; } = metadata;
 
-        public abstract FrameworkElement CreateView();
+        public abstract object CreateView();
 
         public IReadOnlyList<WidgetDescriptor> WidgetDescriptors { get; } = [];
 

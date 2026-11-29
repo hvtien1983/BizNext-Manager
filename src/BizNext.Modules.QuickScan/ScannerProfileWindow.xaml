@@ -24,45 +24,45 @@
                        FontWeight="Bold" />
             <TextBlock x:Name="DeviceNameText"
                        Margin="0,4,0,0"
-                       FontSize="{StaticResource CompactLabelFontSize}"
+                       FontSize="{DynamicResource CompactLabelFontSize}"
                        Foreground="{DynamicResource TextMutedBrush}"
                        TextWrapping="Wrap" />
         </StackPanel>
 
         <StackPanel Grid.Row="1" Margin="0,16,0,0">
-            <TextBlock Text="TÊN GỢI NHỚ" Style="{StaticResource FieldLabel}" />
+            <TextBlock Text="TÊN GỢI NHỚ" Style="{DynamicResource FieldLabel}" />
             <TextBox x:Name="AliasTextBox"
-                     Style="{StaticResource InputTextBox}"
+                     Style="{DynamicResource InputTextBox}"
                      ToolTip="Ví dụ: Máy scan phòng kế toán" />
 
             <TextBlock Text="CHẾ ĐỘ MÀU"
-                       Style="{StaticResource FieldLabel}"
+                       Style="{DynamicResource FieldLabel}"
                        Margin="0,12,0,5" />
-            <ComboBox x:Name="ColorModeComboBox" Style="{StaticResource Fluent.ComboBox}">
+            <ComboBox x:Name="ColorModeComboBox" Style="{DynamicResource Fluent.ComboBox}">
                 <ComboBoxItem Content="Color" Tag="Color" />
                 <ComboBoxItem Content="Grayscale" Tag="Grayscale" />
                 <ComboBoxItem Content="BlackWhite" Tag="BlackWhite" />
             </ComboBox>
 
             <TextBlock Text="ĐỘ PHÂN GIẢI"
-                       Style="{StaticResource FieldLabel}"
+                       Style="{DynamicResource FieldLabel}"
                        Margin="0,12,0,5" />
-            <ComboBox x:Name="ResolutionComboBox" Style="{StaticResource Fluent.ComboBox}">
+            <ComboBox x:Name="ResolutionComboBox" Style="{DynamicResource Fluent.ComboBox}">
                 <ComboBoxItem Content="150 DPI" Tag="150" />
                 <ComboBoxItem Content="200 DPI" Tag="200" />
                 <ComboBoxItem Content="300 DPI" Tag="300" />
             </ComboBox>
 
             <TextBlock Text="NGUỒN NẠP"
-                       Style="{StaticResource FieldLabel}"
+                       Style="{DynamicResource FieldLabel}"
                        Margin="0,12,0,5" />
-            <ComboBox x:Name="SourceComboBox" Style="{StaticResource Fluent.ComboBox}">
+            <ComboBox x:Name="SourceComboBox" Style="{DynamicResource Fluent.ComboBox}">
                 <ComboBoxItem Content="Mặt kính" Tag="Flatbed" />
                 <ComboBoxItem Content="Khay nạp ADF" Tag="Feeder" />
             </ComboBox>
             <TextBlock Text="Bí danh chỉ lưu trong ứng dụng, không thay đổi tên thiết bị trong Windows."
                        Margin="0,10,0,0"
-                       FontSize="{StaticResource CompactCaptionFontSize}"
+                       FontSize="{DynamicResource CompactCaptionFontSize}"
                        Foreground="{DynamicResource TextMutedBrush}"
                        TextWrapping="Wrap" />
         </StackPanel>
@@ -73,13 +73,13 @@
                     HorizontalAlignment="Right">
             <Button Content="Hủy"
                     IsCancel="True"
-                    Style="{StaticResource Fluent.Button.Secondary}"
+                    Style="{DynamicResource Fluent.Button.Secondary}"
                     Margin="0,0,8,0"
                     MinWidth="90" />
             <Button Content="Lưu bí danh"
                     IsDefault="True"
                     Click="Save_Click"
-                    Style="{StaticResource Fluent.Button.Primary}"
+                    Style="{DynamicResource Fluent.Button.Primary}"
                     MinWidth="110" />
         </StackPanel>
     </Grid>

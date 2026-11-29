@@ -25,17 +25,17 @@
                        FontWeight="Bold" />
             <TextBlock Text="Thiết lập nơi lưu PDF và máy scan mặc định."
                        Margin="0,5,0,0"
-                       FontSize="{StaticResource CompactControlFontSize}"
+                       FontSize="{DynamicResource CompactControlFontSize}"
                        Foreground="{DynamicResource TextMutedBrush}" />
         </StackPanel>
 
         <Border Grid.Row="1"
                 Margin="0,20,0,20"
                 Padding="18"
-                Style="{StaticResource SectionCard}">
+                Style="{DynamicResource SectionCard}">
             <StackPanel>
                 <TextBlock Text="THƯ MỤC LƯU PDF MẶC ĐỊNH"
-                           Style="{StaticResource FieldLabel}" />
+                           Style="{DynamicResource FieldLabel}" />
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -43,43 +43,43 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBox x:Name="PdfDirectoryTextBox"
-                             Style="{StaticResource InputTextBox}"
+                             Style="{DynamicResource InputTextBox}"
                              IsReadOnly="True"
                              AutomationProperties.Name="Thư mục lưu PDF mặc định" />
                     <Button Grid.Column="2"
                             Content="Chọn thư mục..."
-                            Style="{StaticResource Fluent.Button.Secondary}"
+                            Style="{DynamicResource Fluent.Button.Secondary}"
                             Click="BrowsePdfDirectory_Click" />
                 </Grid>
                 <TextBlock Text="File PDF mới sẽ được lưu vào thư mục này."
                            Margin="1,5,0,0"
-                           FontSize="{StaticResource CompactCaptionFontSize}"
+                           FontSize="{DynamicResource CompactCaptionFontSize}"
                            Foreground="{DynamicResource TextMutedBrush}" />
 
                 <TextBlock Text="MÁY SCAN MẶC ĐỊNH"
-                           Style="{StaticResource FieldLabel}"
+                           Style="{DynamicResource FieldLabel}"
                            Margin="0,20,0,5" />
                 <ComboBox x:Name="DefaultScannerComboBox"
-                          Style="{StaticResource Fluent.ComboBox}"
+                          Style="{DynamicResource Fluent.ComboBox}"
                           DisplayMemberPath="DisplayName"
                           SelectedValuePath="DeviceId"
                           AutomationProperties.Name="Máy scan mặc định" />
                 <TextBlock x:Name="ScannerHelpText"
                            Text="Chỉ hiển thị máy scan đã có bí danh/cấu hình trong ứng dụng."
                            Margin="1,5,0,0"
-                           FontSize="{StaticResource CompactCaptionFontSize}"
+                           FontSize="{DynamicResource CompactCaptionFontSize}"
                            Foreground="{DynamicResource TextMutedBrush}"
                            TextWrapping="Wrap" />
 
                 <CheckBox x:Name="AppendTimestampCheckBox"
                           Margin="0,22,0,0"
-                          FontSize="{StaticResource CompactControlFontSize}"
+                          FontSize="{DynamicResource CompactControlFontSize}"
                           Foreground="{DynamicResource TextPrimaryBrush}"
                           Content="Tự thêm thời gian vào tên file để tránh trùng"
                           AutomationProperties.Name="Tự thêm thời gian vào tên file PDF" />
                 <TextBlock Text="Định dạng: yyyy-MM-dd_hh-mm-ss.pdf"
                            Margin="22,4,0,0"
-                           FontSize="{StaticResource CompactCaptionFontSize}"
+                           FontSize="{DynamicResource CompactCaptionFontSize}"
                            Foreground="{DynamicResource TextMutedBrush}" />
             </StackPanel>
         </Border>
@@ -88,12 +88,12 @@
                     Orientation="Horizontal"
                     HorizontalAlignment="Right">
             <Button Content="Hủy"
-                    Style="{StaticResource Fluent.Button.Secondary}"
+                    Style="{DynamicResource Fluent.Button.Secondary}"
                     MinWidth="90"
                     Margin="0,0,8,0"
                     IsCancel="True" />
             <Button Content="Lưu cài đặt"
-                    Style="{StaticResource Fluent.Button.Primary}"
+                    Style="{DynamicResource Fluent.Button.Primary}"
                     MinWidth="110"
                     IsDefault="True"
                     Click="SaveSettings_Click" />

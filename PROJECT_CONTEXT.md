@@ -57,21 +57,20 @@
   chưa hoàn thiện.
 - Theme có `HighContrast`; `SkinManager` chèn skin trước HighContrast để không ghi đè;
   đã xoá `Shell/Themes/DesignTokens.xaml` và `DarkTheme.xaml` trùng.
-- Build Release 0/0; test 57/57; OS smoke pass.
+- Build Release 0/0; test 61/61; OS smoke pass.
 
 ## Next — 2026-11-30
 
-1. Tách UI/design khỏi module/widget theo nguyên tắc ở trên; bắt đầu bằng việc
-   bỏ phụ thuộc `BizNext.DesignSystem`/`Fluent.*` khỏi module.
-2. Chuẩn hóa `UiSkin`/`SkinManager` cho Fluent/Modern/Compact/Glass.
-3. Kiểm tra kéo-thả bằng chuột thật cho widget sau khi đổi vùng kéo.
-4. Cân nhắc thêm test `WidgetTile` cho vùng header và nút Min/Max.
+1. Kiểm tra plugin drop-in thật: assembly ngoài + manifest, không phụ thuộc Shell/DesignSystem.
+2. Xác nhận `IWidget.View`/contract không WPF và adapter host.
+3. Chuẩn hóa `UiSkin`/`SkinManager` còn lại cho Fluent/Modern/Compact/Glass.
+4. Kiểm tra kéo-thả bằng chuột thật cho widget sau khi đổi vùng kéo.
 
 ## Project overview
 
 BizNext Manager là ứng dụng Windows WPF trên .NET 10, với Dashboard host các
 module tiện ích. `BizNext.Shell` là executable; QuickScan đang có nghiệp vụ
-quét/tạo PDF/thư viện. Notes và Weather/Calendar hiện là module placeholder.
+quét/tạo PDF/thư viện. Notes và Weather/Calendar đã có view thật.
 `ScanCore` và `ScanDevice` là project hỗ trợ QuickScan, không phải module
 Dashboard. Đã có widget host/dashboard với manifest XML và kích thước ô động;
 chưa có dynamic plugin loader, account, cloud sync hay Generic Host.
@@ -129,11 +128,14 @@ Generic Host; widget đã có manifest XML riêng trong thư mục widget. Xem
   [`DesignSystem`](./src/BizNext.DesignSystem/) trước khi thêm shared style.
 - Shell hiện merge `BizNext.DesignSystem/Themes/DesignTokens.xaml`,
   `BizNext.DesignSystem/Themes/App.xaml`, `ShellSpecific.xaml` và
-  `ControlStyles.xaml`. Hai file Shell
-  `Themes/DesignTokens.xaml`, `Themes/DarkTheme.xaml` còn tồn tại nhưng không
-  được merge bởi `App.xaml`; DesignSystem là nguồn token/theme dùng chung.
-- Có Light/Dark theme; System được Shell ánh xạ sang Light/Dark theo Windows
-  preference. Không có dictionary High Contrast độc lập được merge hiện tại.
+  `ControlStyles.xaml`. DesignSystem là nguồn token/theme dùng chung; các file
+  Shell `Themes/DesignTokens.xaml`, `Themes/DarkTheme.xaml` trùng đã bị xoá.
+- Có Light/Dark/HighContrast theme; System được Shell ánh xạ sang Light/Dark theo
+  Windows preference. `HighContrastTheme.xaml` được chèn sau skin để không bị ghi đè.
+- `IBizNextModule.CreateView()` và `IModuleSettingsProvider.CreateView()` trả
+  `object`; Contracts/Infrastructure không còn `UseWPF`; `ModuleViewHost` nằm ở Shell.
+- Module không reference DesignSystem/Shell; QuickScan dùng `DynamicResource` cho
+  style/token host và converter cục bộ, không còn `StaticResource` dùng chung.
 
 ## QuickScan behavior and data safety
 
@@ -188,7 +190,7 @@ liệt kê trong [`PROJECT_SUMMARY.md`](./PROJECT_SUMMARY.md).
 
 ## Test infrastructure and verification
 
-`tests/BizNext.Tests` là xUnit/VSTest với **57 test** hiện có: JSON storage (4),
+`tests/BizNext.Tests` là xUnit/VSTest với **61 test** hiện có: JSON storage (4),
 module catalog/navigation (4, gồm sort theo `Order`), `ModuleViewHost` (1, STA:
 cache/lỗi/lifecycle), QuickScan service/command (5), WPF composition (2), bước 2A
 (3: navigation request, theme service, `WidgetCard` STA), bước 2B (5: registry,
@@ -205,7 +207,8 @@ Baseline lịch sử: 13/13 test trên commit gốc `42860dc`, 14/14 sau test ov
 `dotnet test` **16/16 pass**; 2A/2B (2026-11-28) **23/23 pass**; 2C (2026-11-28)
 **39/39 pass**; 2D (2026-11-28) **40/40 pass**; manifest + kích thước ô động
 (2026-11-28) **45/45 pass**; tách `BizNext.Widgets` + module widget (2026-11-29)
-**57/57 pass**. Người dùng xác nhận 15/15 mục checklist smoke đạt
+**57/57 pass**; P3.3 tách contract/host + architecture guards **61/61 pass**.
+Người dùng xác nhận 15/15 mục checklist smoke đạt
 ngày 2026-11-27 (kết quả người dùng báo, không phải tự động xác minh mới nhất).
 Chi tiết ở [`docs/baseline.md`](./docs/baseline.md) và
 [`docs/smoke-test.md`](./docs/smoke-test.md).

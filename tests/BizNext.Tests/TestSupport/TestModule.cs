@@ -12,7 +12,7 @@ internal sealed class TestModule(string id, int order = 0) : IBizNextModule
         Order = order
     };
 
-    public FrameworkElement CreateView() => new System.Windows.Controls.TextBlock { Text = Metadata.Name };
+    public object CreateView() => new System.Windows.Controls.TextBlock { Text = Metadata.Name };
 
     public IReadOnlyList<WidgetDescriptor> WidgetDescriptors { get; } = [];
 

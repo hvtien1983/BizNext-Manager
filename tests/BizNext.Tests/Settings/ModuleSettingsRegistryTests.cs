@@ -27,7 +27,7 @@ public sealed class ModuleSettingsRegistryTests
 
         public string Title => ModuleId;
 
-        public FrameworkElement CreateView() => new Border();
+        public object CreateView() => new Border();
 
         public Task SaveAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
     }

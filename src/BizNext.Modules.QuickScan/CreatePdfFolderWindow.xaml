@@ -16,21 +16,21 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
         <TextBlock Text="TÊN THƯ MỤC MỚI"
-                   Style="{StaticResource FieldLabel}" />
+                   Style="{DynamicResource FieldLabel}" />
         <TextBox x:Name="FolderNameTextBox"
                  Grid.Row="1"
-                 Style="{StaticResource InputTextBox}"
+                 Style="{DynamicResource InputTextBox}"
                  AutomationProperties.Name="Tên thư mục mới" />
         <StackPanel Grid.Row="2"
                     Orientation="Horizontal"
                     HorizontalAlignment="Right"
                     VerticalAlignment="Bottom">
             <Button Content="Hủy"
-                    Style="{StaticResource Fluent.Button.Secondary}"
+                    Style="{DynamicResource Fluent.Button.Secondary}"
                     Width="82"
                     IsCancel="True" />
             <Button Content="Tạo"
-                    Style="{StaticResource Fluent.Button.Primary}"
+                    Style="{DynamicResource Fluent.Button.Primary}"
                     Width="82"
                     Margin="8,0,0,0"
                     IsDefault="True"

@@ -55,7 +55,8 @@ hay di trú dữ liệu nếu chưa được yêu cầu hoặc phê duyệt.
 | P6.1 (2026-11-29) | Notes view đọc/ghi `notes.txt`; Weather view lịch/đồng hồ dùng `TimeProvider`; `UpSidebar.md` chưa làm. Build 0/0, test 57/57, smoke pass. |
 | P6.2 (2026-11-29) | `ShellNavigation` Expanded/Collapsed/Hidden + auto-responsive + hamburger; TopBar/Overlay/nested chưa hoàn thiện. Build 0/0, test 57/57, smoke pass. |
 | P7 (2026-11-29) | `ThemePreference.HighContrast` + `HighContrastTheme.xaml`; skin không ghi đè HighContrast; xoá 2 theme trùng trong Shell. Build 0/0, test 57/57, smoke pass. |
-| Tiếp theo (2026-11-30) | Tách UI/design khỏi module/widget; chuẩn hóa `UiSkin`/`SkinManager` cho Fluent/Modern/Compact/Glass. |
+| P3.3 (2026-11-29) | Tách triệt để: `IBizNextModule`/`IModuleSettingsProvider.CreateView()` trả `object`; Contracts/Infrastructure bỏ `UseWPF`; `ModuleViewHost` chuyển sang Shell; QuickScan dùng `DynamicResource` + converter cục bộ; thêm `ArchitectureTests`. Build 0/0, test 61/61, smoke pass. |
+| Tiếp theo (2026-11-30) | Kiểm tra plugin drop-in thật (assembly ngoài + manifest) và widget contract không WPF; chuẩn hóa `UiSkin`/`SkinManager` còn lại. |
 
 Build baseline là build tăng dần; số cảnh báo chỉ phản ánh lượt build đó.
 Smoke test là kết quả người dùng cung cấp, không phải toàn bộ đều được xác minh
