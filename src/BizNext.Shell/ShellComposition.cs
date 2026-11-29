@@ -16,21 +16,24 @@ using BizNext.Modules.QuickScan.Services;
 using BizNext.Modules.WeatherCalendar;
 using BizNext.Shell.Theming;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using ScanDevice.Services;
 
 namespace BizNext.Shell;
 
 internal static class ShellComposition
 {
-    internal static ServiceProvider Create(
+    internal static IHost Create(
         ApplicationSettings quickScanSettings,
         string? quickScanSettingsLoadError,
         ShellSettingsStore shellSettingsStore,
         ShellSettings shellSettings,
         string? shellSettingsLoadError,
-        string? dashboardLayoutPath = null)
+        string? dashboardLayoutPath = null,
+        string[]? args = null)
     {
-        var services = new ServiceCollection();
+        var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings { Args = args });
+        var services = builder.Services;
         services.AddSingleton(shellSettingsStore);
         services.AddSingleton(shellSettings);
         services.AddSingleton(TimeProvider.System);
@@ -126,10 +129,6 @@ internal static class ShellComposition
             provider.GetRequiredService<ShellSettings>(),
             shellSettingsLoadError));
 
-        return services.BuildServiceProvider(new ServiceProviderOptions
-        {
-            ValidateOnBuild = true,
-            ValidateScopes = true
-        });
+        return builder.Build();
     }
 }

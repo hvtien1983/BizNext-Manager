@@ -50,6 +50,8 @@
   trong `ShellSettings.Skin`; theme được chèn trước skin để token skin không bị ghi đè.
 - `ModuleManifestCatalog`/`PluginModuleLoader` đọc `Plugins/modules.json` và nạp
   assembly plugin qua `IBizNextModule`; lỗi plugin bị cô lập, không chặn Shell.
+- ShellComposition dùng `Microsoft.Extensions.Hosting` Generic Host; MainWindow gọi
+  `IBizNextModuleLifecycle.Deactivate/Dispose` khi đóng.
 - Build Release 0/0; test 57/57; OS smoke pass.
 
 ## Next — 2026-11-30

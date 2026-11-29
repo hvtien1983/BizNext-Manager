@@ -67,6 +67,14 @@ public partial class MainWindow : Window
         {
             _viewHost.DeactivateCurrent();
             _dashboardView.Deactivate();
+            foreach (var module in _moduleCatalog.Modules)
+            {
+                if (module is IBizNextModuleLifecycle lifecycle)
+                {
+                    lifecycle.Deactivate();
+                    lifecycle.Dispose();
+                }
+            }
         };
     }
 

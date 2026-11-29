@@ -3,6 +3,7 @@ using System.IO;
 using System.Security;
 using System.Text.Json;
 using System.Windows;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Win32;
 using BizNext.Contracts.Models;
 using BizNext.Contracts.Theming;
@@ -19,7 +20,7 @@ public partial class App : Application
 {
     private const string PersonalizationRegistryPath =
         @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
-    private ServiceProvider? _services;
+    private IHost? _services;
 
     protected override async void OnStartup(StartupEventArgs e)
     {
@@ -94,10 +95,11 @@ public partial class App : Application
         _services = ShellComposition.Create(
             settings, settingsLoadError, shellSettingsStore,             shellSettings,
             shellSettingsLoadError,
-            dashboardLayoutPath);
-        _services.GetRequiredService<IThemeService>().Apply(shellSettings.Theme.Value);
+            dashboardLayoutPath,
+            e.Args);
+        _services.Services.GetRequiredService<IThemeService>().Apply(shellSettings.Theme.Value);
         SkinManager.SetSkin(shellSettings.Skin ?? UiSkin.Fluent);
-        var mainWindow = _services.GetRequiredService<MainWindow>();
+        var mainWindow = _services.Services.GetRequiredService<MainWindow>();
         MainWindow = mainWindow;
         mainWindow.Show();
     }

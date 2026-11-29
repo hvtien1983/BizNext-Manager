@@ -64,9 +64,10 @@ public sealed class WpfCompositionTests
                 using var temp = new TemporaryDirectory();
                 var store = new ShellSettingsStore(Path.Combine(temp.Path, "shell.json"), new JsonFileStorage());
                 var savedSettings = new ShellSettings { LastSelectedModuleId = "biznext.module.quickscan" };
-                using var services = BizNext.Shell.ShellComposition.Create(
+                using var appHost = BizNext.Shell.ShellComposition.Create(
                     new ApplicationSettings(), null, store, savedSettings, null,
                     Path.Combine(temp.Path, "dashboard-layout.json"));
+                var services = appHost.Services;
                 var modules = services.GetServices<IBizNextModule>().ToArray();
                 var catalog = services.GetRequiredService<ModuleCatalog>();
                 var navigation = services.GetRequiredService<ModuleNavigationService>();

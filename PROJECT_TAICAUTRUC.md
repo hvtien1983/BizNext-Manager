@@ -51,6 +51,7 @@ hay di trú dữ liệu nếu chưa được yêu cầu hoặc phê duyệt.
 | P3.2 (2026-11-29) | Notes/Weather bỏ ProjectReference DesignSystem; placeholder view không dùng type DesignSystem. Build 0/0, test 57/57, smoke pass. |
 | P4 (2026-11-29) | QuickScan nhận `IAppPaths` từ Shell, bỏ hardcode LocalAppData; storage/settings/scans/library dùng path injected. Build 0/0, test 57/57, smoke pass. |
 | P5.1 (2026-11-29) | `ModuleManifestCatalog`/`PluginModuleLoader` đọc `Plugins/modules.json`, nạp plugin `IBizNextModule`; lỗi plugin cô lập. Build 0/0, test 57/57, smoke pass. |
+| P5.2 (2026-11-29) | ShellComposition dùng Generic Host; MainWindow gọi `IBizNextModuleLifecycle` khi đóng. Build 0/0, test 57/57, smoke pass. |
 | Tiếp theo (2026-11-30) | Tách UI/design khỏi module/widget; chuẩn hóa `UiSkin`/`SkinManager` cho Fluent/Modern/Compact/Glass. |
 
 Build baseline là build tăng dần; số cảnh báo chỉ phản ánh lượt build đó.
