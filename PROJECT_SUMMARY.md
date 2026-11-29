@@ -239,7 +239,7 @@ trúc, không bao gồm output build và không phải API cố định.
 | `BizNext.Contracts` | `net10.0-windows` | Module contract và metadata |
 | `BizNext.DesignSystem` | `net10.0-windows` | Resource dictionaries, style, component WPF; `Material.Icons.WPF` 3.0.2 cho icon dùng chung |
 | `BizNext.Infrastructure` | `net10.0-windows` | Tham chiếu Contracts; catalog, settings, JSON storage |
-| `BizNext.Modules.QuickScan` | `net10.0-windows` | Tham chiếu Contracts, DesignSystem, Infrastructure, ScanCore, ScanDevice; `PDFtoImage` 5.4.0 |
+| `BizNext.Modules.QuickScan` | `net10.0-windows` | Tham chiếu Contracts, Infrastructure, ScanCore, ScanDevice; `PDFtoImage` 5.4.0, `Material.Icons.WPF` 3.0.2; không còn DesignSystem |
 | `BizNext.Modules.Notes` | `net10.0-windows` | Tham chiếu Contracts và DesignSystem |
 | `BizNext.Modules.WeatherCalendar` | `net10.0-windows` | Tham chiếu Contracts và DesignSystem |
 | `BizNext.Shell` | `net10.0-windows`, WinExe | Tham chiếu UI/modules và Infrastructure; `Microsoft.Extensions.DependencyInjection` 10.0.0 |
@@ -739,6 +739,8 @@ xác minh đường dẫn settings/library/PDF.
   tránh chỉ quản lý instance đầu; test 55/55.
 - **P2 (2026-11-29):** `UiSkin`/`SkinManager` 4 skin Fluent/Modern/Compact/Glass;
   Shell settings lưu `Skin`; theme chèn trước skin; test 55/55.
+- **P3.1 (2026-11-29):** QuickScan bỏ ProjectReference DesignSystem, dùng trực tiếp
+  Material.Icons.WPF; còn phụ thuộc resource `Fluent.*` lúc runtime.
 - **Material.Icons.WPF (2026-11-29):** thay emoji/glyph ở sidebar, module, widget,
   toolbar Min/Max/Xoá, QuickScan, PDF viewer và trạng thái bằng `MaterialIcon`;
   module metadata dùng tên enum Material; fallback `ViewDashboardOutline`.

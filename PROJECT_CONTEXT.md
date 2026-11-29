@@ -77,7 +77,9 @@ chưa có dynamic plugin loader, account, cloud sync hay Generic Host.
 - `BizNext.DesignSystem`: WPF semantic tokens, Light/Dark themes, shared styles,
   SVG component và converters; `Material.Icons.WPF` 3.0.2 dùng cho icon module,
   widget, nút toolbar và trạng thái.
-- `BizNext.Modules.QuickScan`: view, viewmodel, scanner/PDF/library behavior.
+- `BizNext.Modules.QuickScan`: view, viewmodel, scanner/PDF/library behavior; không
+  còn ProjectReference tới DesignSystem, dùng trực tiếp `Material.Icons.WPF`; vẫn
+  dùng resource `Fluent.*` từ Shell host.
 - `BizNext.Modules.Notes`, `BizNext.Modules.WeatherCalendar`: placeholder views.
 - `ScanCore`: `DocumentItem`, JSON library, PDF storage helper.
 - `ScanDevice`: scanner contract, WIA/fake implementation, scanner profile store.

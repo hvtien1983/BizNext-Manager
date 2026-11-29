@@ -2,7 +2,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\BizNext.Contracts\BizNext.Contracts.csproj" />
-    <ProjectReference Include="..\BizNext.DesignSystem\BizNext.DesignSystem.csproj" />
     <ProjectReference Include="..\BizNext.Infrastructure\BizNext.Infrastructure.csproj" />
     <ProjectReference Include="..\ScanCore\ScanCore.csproj" />
     <ProjectReference Include="..\ScanDevice\ScanDevice.csproj" />
@@ -13,6 +12,7 @@
 
   <ItemGroup>
     <PackageReference Include="PDFtoImage" Version="5.4.0" />
+    <PackageReference Include="Material.Icons.WPF" Version="3.0.2" />
   </ItemGroup>
 
   <PropertyGroup>
