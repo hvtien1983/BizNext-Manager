@@ -35,16 +35,19 @@ public static class ThemeManager
             if (existingTheme != null)
                 mergedDictionaries.Remove(existingTheme);
 
-            // Apply new theme
-            if (theme == AppTheme.Dark)
+            // Apply new theme before the active skin so skin tokens can override it.
+            var themeDictionary = theme == AppTheme.Dark
+                ? new ResourceDictionary { Source = new Uri(DarkThemeUri) }
+                : new ResourceDictionary { Source = new Uri(LightThemeUri) };
+            var skin = mergedDictionaries
+                .FirstOrDefault(d => d.Source?.OriginalString?.Contains("/Skins/") == true);
+            if (skin is not null)
             {
-                var darkTheme = new ResourceDictionary { Source = new Uri(DarkThemeUri) };
-                mergedDictionaries.Add(darkTheme);
+                mergedDictionaries.Insert(mergedDictionaries.IndexOf(skin), themeDictionary);
             }
-            else if (theme == AppTheme.Light)
+            else
             {
-                var lightTheme = new ResourceDictionary { Source = new Uri(LightThemeUri) };
-                mergedDictionaries.Add(lightTheme);
+                mergedDictionaries.Add(themeDictionary);
             }
 
             CurrentTheme = theme;

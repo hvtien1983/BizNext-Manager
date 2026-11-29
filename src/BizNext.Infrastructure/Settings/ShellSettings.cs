@@ -8,4 +8,6 @@ public sealed class ShellSettings
 
     // Null until the user (or a one-time migration) chooses a theme.
     public ThemePreference? Theme { get; set; }
+
+    public UiSkin? Skin { get; set; }
 }

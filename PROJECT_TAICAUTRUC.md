@@ -46,6 +46,7 @@ hay di trú dữ liệu nếu chưa được yêu cầu hoặc phê duyệt.
 | Material.Icons.WPF (2026-11-29) | Thay emoji/glyph ở sidebar, module, widget, toolbar, QuickScan, PDF viewer và trạng thái bằng `MaterialIcon`; module metadata dùng tên enum Material; fallback `ViewDashboardOutline`. Build 0/0, test 55/55, smoke pass. |
 | P0.2 (2026-11-29) | Thêm test `WidgetManagerWindow`/`WidgetInstanceSettingsWindow`/`WidgetTile`; smoke kéo header widget bằng chuột OS; đồng bộ size Clock/Shortcuts. Build 0/0, test 55/55, smoke pass. |
 | P1 (2026-11-29) | `WidgetManagerWindow` liệt kê từng instance cùng `WidgetId` thành thẻ riêng; thêm test multi-instance. Build 0/0, test 55/55, smoke pass. |
+| P2 (2026-11-29) | `UiSkin`/`SkinManager` 4 skin Fluent/Modern/Compact/Glass; Shell settings lưu `Skin`; theme chèn trước skin. Build 0/0, test 55/55, smoke pass. |
 | Tiếp theo (2026-11-30) | Tách UI/design khỏi module/widget; chuẩn hóa `UiSkin`/`SkinManager` cho Fluent/Modern/Compact/Glass. |
 
 Build baseline là build tăng dần; số cảnh báo chỉ phản ánh lượt build đó.

@@ -737,6 +737,8 @@ xác minh đường dẫn settings/library/PDF.
   widget bằng chuột OS; cập nhật size manifest Clock/Shortcuts theo file hiện tại.
 - **P1 (2026-11-29):** manager liệt kê từng instance cùng `WidgetId` thành thẻ riêng,
   tránh chỉ quản lý instance đầu; test 55/55.
+- **P2 (2026-11-29):** `UiSkin`/`SkinManager` 4 skin Fluent/Modern/Compact/Glass;
+  Shell settings lưu `Skin`; theme chèn trước skin; test 55/55.
 - **Material.Icons.WPF (2026-11-29):** thay emoji/glyph ở sidebar, module, widget,
   toolbar Min/Max/Xoá, QuickScan, PDF viewer và trạng thái bằng `MaterialIcon`;
   module metadata dùng tên enum Material; fallback `ViewDashboardOutline`.

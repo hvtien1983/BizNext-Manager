@@ -46,7 +46,9 @@
 - Thumb widget đọc từ thuộc tính `thumb` trong manifest; đường dẫn tương đối được
   chuẩn hóa theo thư mục widget. Chưa có thumb hoặc lỗi ảnh → ô xám.
 - `tests/BizNext.TestHost` có preview Dashboard dùng layout tạm trong `%Temp%`.
-- Build Release 0/0; test 51/51; OS smoke pass.
+- `SkinManager` chuẩn hóa 4 skin `Fluent/Modern/Compact/Glass`; Shell lưu lựa chọn
+  trong `ShellSettings.Skin`; theme được chèn trước skin để token skin không bị ghi đè.
+- Build Release 0/0; test 55/55; OS smoke pass.
 
 ## Next — 2026-11-30
 

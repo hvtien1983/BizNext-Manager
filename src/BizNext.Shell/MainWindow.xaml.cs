@@ -7,6 +7,7 @@ using System.Windows.Media;
 using BizNext.Contracts;
 using BizNext.Contracts.Models;
 using BizNext.Contracts.Theming;
+using BizNext.DesignSystem.Utils;
 using BizNext.Infrastructure.Modules;
 using BizNext.Infrastructure.Settings;
 using BizNext.Widgets;
@@ -95,14 +96,19 @@ public partial class MainWindow : Window
 
     private void OpenDashboardSettings_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new DashboardSettingsWindow(_settings.Theme ?? ThemePreference.Light)
+        var dialog = new DashboardSettingsWindow(
+            _settings.Theme ?? ThemePreference.Light,
+            _settings.Skin ?? UiSkin.Fluent)
         {
             Owner = this
         };
-        if (dialog.ShowDialog() == true && dialog.SelectedTheme is { } theme)
+        if (dialog.ShowDialog() == true && dialog.SelectedTheme is { } theme &&
+            dialog.SelectedSkin is { } skin)
         {
             _themeService.Apply(theme);
+            SkinManager.SetSkin(skin);
             _settings.Theme = theme;
+            _settings.Skin = skin;
             _ = SaveSettingsAsync();
         }
     }

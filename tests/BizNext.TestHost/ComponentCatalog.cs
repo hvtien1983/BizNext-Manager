@@ -115,7 +115,7 @@ internal static class ComponentCatalog
                 : ThemePreference.Light;
             try
             {
-                var dialog = new DashboardSettingsWindow(theme) { Owner = owner };
+                var dialog = new DashboardSettingsWindow(theme, SkinManager.CurrentSkin) { Owner = owner };
                 dialog.ShowDialog();
             }
             catch (XamlParseException exception)

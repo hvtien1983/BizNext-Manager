@@ -6,6 +6,7 @@ using System.Windows;
 using Microsoft.Win32;
 using BizNext.Contracts.Models;
 using BizNext.Contracts.Theming;
+using BizNext.DesignSystem.Utils;
 using BizNext.Infrastructure.Settings;
 using BizNext.Infrastructure.Storage;
 using BizNext.Modules.QuickScan.Models;
@@ -95,6 +96,7 @@ public partial class App : Application
             shellSettingsLoadError,
             dashboardLayoutPath);
         _services.GetRequiredService<IThemeService>().Apply(shellSettings.Theme.Value);
+        SkinManager.SetSkin(shellSettings.Skin ?? UiSkin.Fluent);
         var mainWindow = _services.GetRequiredService<MainWindow>();
         MainWindow = mainWindow;
         mainWindow.Show();

@@ -54,6 +54,13 @@ public sealed class WpfCompositionTests
                 ThemeManager.SetTheme(AppTheme.Light);
                 Assert.Equal(light, ((SolidColorBrush)app.FindResource("SurfaceCanvasBrush")).Color);
 
+                SkinManager.SetSkin(UiSkin.Modern);
+                Assert.Equal(UiSkin.Modern, SkinManager.CurrentSkin);
+                Assert.Contains(
+                    app.Resources.MergedDictionaries,
+                    dictionary => dictionary.Source?.OriginalString?.Contains("Modern.xaml") == true);
+                SkinManager.SetSkin(UiSkin.Fluent);
+
                 using var temp = new TemporaryDirectory();
                 var store = new ShellSettingsStore(Path.Combine(temp.Path, "shell.json"), new JsonFileStorage());
                 var savedSettings = new ShellSettings { LastSelectedModuleId = "biznext.module.quickscan" };
@@ -76,7 +83,7 @@ public sealed class WpfCompositionTests
                 Assert.Same(shell, services.GetRequiredService<BizNext.Shell.MainWindow>());
                 Assert.NotNull(services.GetRequiredService<BizNext.Widgets.DashboardView>());
                 Assert.NotNull(services.GetRequiredService<BizNext.Widgets.DashboardLayoutService>());
-                var settingsDialog = new BizNext.Shell.DashboardSettingsWindow(ThemePreference.Light);
+                var settingsDialog = new BizNext.Shell.DashboardSettingsWindow(ThemePreference.Light, UiSkin.Fluent);
                 Assert.NotNull(shell.Icon);
                 Assert.NotNull(settingsDialog.Icon);
                 shell.Measure(new Size(1360, 820));

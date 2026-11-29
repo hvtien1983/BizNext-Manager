@@ -89,6 +89,23 @@
                                    Foreground="{DynamicResource TextMutedBrush}" />
                     </StackPanel>
                 </RadioButton>
+
+                <TextBlock Text="KIỂU GIAO DIỆN"
+                           Margin="0,18,0,6"
+                           Style="{StaticResource FieldLabel}" />
+                <TextBlock Text="Kiểu giao diện thay đổi độ bo góc, khoảng cách và mật độ hiển thị."
+                           Margin="0,0,0,8"
+                           FontSize="{StaticResource CompactCaptionFontSize}"
+                           Foreground="{DynamicResource TextMutedBrush}"
+                           TextWrapping="Wrap" />
+                <ComboBox x:Name="SkinOptions"
+                          HorizontalAlignment="Stretch"
+                          AutomationProperties.Name="Kiểu giao diện">
+                    <ComboBoxItem Content="Fluent" />
+                    <ComboBoxItem Content="Modern" />
+                    <ComboBoxItem Content="Compact" />
+                    <ComboBoxItem Content="Glass" />
+                </ComboBox>
             </StackPanel>
         </Border>
 

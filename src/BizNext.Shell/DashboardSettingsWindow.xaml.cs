@@ -6,16 +6,19 @@ namespace BizNext.Shell;
 
 public partial class DashboardSettingsWindow : Window
 {
-    public DashboardSettingsWindow(ThemePreference theme)
+    public DashboardSettingsWindow(ThemePreference theme, UiSkin skin)
     {
         InitializeComponent();
 
         LightThemeOption.IsChecked = theme == ThemePreference.Light;
         DarkThemeOption.IsChecked = theme == ThemePreference.Dark;
         SystemThemeOption.IsChecked = theme == ThemePreference.System;
+        SkinOptions.SelectedIndex = (int)skin;
     }
 
     public ThemePreference? SelectedTheme { get; private set; }
+
+    public UiSkin? SelectedSkin { get; private set; }
 
     private void SaveSettings_Click(object sender, RoutedEventArgs e)
     {
@@ -33,6 +36,18 @@ public partial class DashboardSettingsWindow : Window
         }
 
         SelectedTheme = theme;
+        if (SkinOptions.SelectedIndex < 0)
+        {
+            MessageBox.Show(
+                this,
+                "Chọn kiểu giao diện trước khi lưu.",
+                "Chưa chọn kiểu giao diện",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            return;
+        }
+
+        SelectedSkin = (UiSkin)SkinOptions.SelectedIndex;
         DialogResult = true;
     }
 }
