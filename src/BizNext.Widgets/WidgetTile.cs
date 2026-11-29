@@ -15,6 +15,7 @@ internal sealed class WidgetTile : Grid
 {
     private readonly WidgetCard _card;
     private FrameworkElement? _headerElement;
+    private MaterialIcon? _resizeIcon;
     private Point _dragStart;
     private bool _dragging;
 
@@ -36,7 +37,7 @@ internal sealed class WidgetTile : Grid
         _headerElement = _card.Template?.FindName("HeaderPanel", _card) as FrameworkElement;
 
         Children.Add(_card);
-        Children.Add(BuildToolbar());
+        AddToolbarButtons();
 
         PreviewMouseLeftButtonDown += OnPreviewMouseLeftButtonDown;
         MouseMove += OnMouseMove;
@@ -49,7 +50,11 @@ internal sealed class WidgetTile : Grid
 
     internal WidgetCardState State => _card.State;
 
-    internal void UpdateInstance(WidgetInstance instance) => Instance = instance;
+    internal void UpdateInstance(WidgetInstance instance)
+    {
+        Instance = instance;
+        UpdateResizeIcon();
+    }
 
     public event Action<WidgetInstance, Point>? DragStarted;
 
@@ -148,34 +153,42 @@ internal sealed class WidgetTile : Grid
         return false;
     }
 
-    private FrameworkElement BuildToolbar()
+    private void AddToolbarButtons()
     {
-        var panel = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            HorizontalAlignment = HorizontalAlignment.Right,
-            VerticalAlignment = VerticalAlignment.Bottom,
-            Margin = new Thickness(8)
-        };
+        var remove = BuildToolButton(
+            MaterialIconKind.Close,
+            "Xóa widget",
+            () => RemoveRequested?.Invoke(Instance));
+        remove.HorizontalAlignment = HorizontalAlignment.Right;
+        remove.VerticalAlignment = VerticalAlignment.Top;
+        remove.Margin = new Thickness(0, 4, 4, 0);
+        Children.Add(remove);
 
         if (Descriptor.Resizable && Descriptor.MinSize != Descriptor.MaxSize)
         {
-            AddToolButton(panel, MaterialIconKind.ArrowExpandAll, "Min/Max", ToggleMinMax);
+            var resize = BuildToolButton(
+                MaterialIconKind.ArrowExpandAll,
+                "Min/Max",
+                ToggleMinMax);
+            resize.HorizontalAlignment = HorizontalAlignment.Right;
+            resize.VerticalAlignment = VerticalAlignment.Bottom;
+            resize.Margin = new Thickness(0, 0, 4, 4);
+            _resizeIcon = (MaterialIcon)resize.Content;
+            UpdateResizeIcon();
+            Children.Add(resize);
+        }
+    }
+
+    private void UpdateResizeIcon()
+    {
+        if (_resizeIcon is null)
+        {
+            return;
         }
 
-        AddToolButton(panel, MaterialIconKind.Close, "Xóa widget", () => RemoveRequested?.Invoke(Instance));
-
-        return new Border
-        {
-            Background = (Brush?)Application.Current?.TryFindResource("SurfaceHeaderBrush") ??
-                         Brushes.Transparent,
-            CornerRadius = new CornerRadius(4),
-            Padding = new Thickness(4, 2, 4, 2),
-            HorizontalAlignment = HorizontalAlignment.Right,
-            VerticalAlignment = VerticalAlignment.Bottom,
-            Margin = new Thickness(8),
-            Child = panel
-        };
+        _resizeIcon.Kind = Instance.Size == Descriptor.MinSize
+            ? MaterialIconKind.ArrowExpandAll
+            : MaterialIconKind.ArrowCollapseAll;
     }
 
     private void ToggleMinMax()
@@ -186,7 +199,7 @@ internal sealed class WidgetTile : Grid
         ResizeRequested?.Invoke(Instance, target);
     }
 
-    private static void AddToolButton(Panel panel, MaterialIconKind kind, string name, Action click)
+    private static Button BuildToolButton(MaterialIconKind kind, string name, Action click)
     {
         var button = new Button
         {
@@ -196,14 +209,14 @@ internal sealed class WidgetTile : Grid
                 Width = 14,
                 Height = 14
             },
-            Padding = new Thickness(5, 2, 5, 2),
-            Margin = new Thickness(0, 0, 2, 0),
+            Padding = new Thickness(2),
+            Margin = new Thickness(0),
             Cursor = Cursors.Hand,
             Background = Brushes.Transparent,
             BorderThickness = new Thickness(0)
         };
         AutomationProperties.SetName(button, name);
         button.Click += (_, _) => click();
-        panel.Children.Add(button);
+        return button;
     }
 }

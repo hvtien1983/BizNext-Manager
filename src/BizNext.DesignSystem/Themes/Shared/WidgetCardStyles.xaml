@@ -28,15 +28,15 @@
                             <!-- Header -->
                             <DockPanel x:Name="HeaderPanel"
                                        Grid.Row="0"
-                                       Margin="0,0,0,12"
+                                       Margin="0,0,0,8"
                                        LastChildFill="False">
                                 <ContentControl DockPanel.Dock="Left"
                                                 Content="{TemplateBinding Icon}"
-                                                FontSize="16"
+                                                FontSize="15"
                                                 VerticalAlignment="Center"
-                                                Margin="0,0,8,0" />
+                                                Margin="0,0,6,0" />
                                 <ContentControl Content="{TemplateBinding Header}"
-                                                FontSize="14"
+                                                FontSize="13"
                                                 FontWeight="SemiBold"
                                                 VerticalAlignment="Center"
                                                 Foreground="{DynamicResource TextPrimaryBrush}" />

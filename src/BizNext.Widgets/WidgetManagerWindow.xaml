@@ -48,23 +48,32 @@
                   Grid.Row="2"
                   BorderThickness="0"
                   Background="Transparent"
+                  HorizontalContentAlignment="Stretch"
+                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                   ScrollViewer.VerticalScrollBarVisibility="Auto">
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                </Style>
+            </ListView.ItemContainerStyle>
             <ListView.ItemsPanel>
                 <ItemsPanelTemplate>
-                    <primitives:UniformGrid Columns="4" />
+                    <primitives:UniformGrid Columns="4" VerticalAlignment="Top" />
                 </ItemsPanelTemplate>
             </ListView.ItemsPanel>
             <ListView.ItemTemplate>
                 <DataTemplate>
-                    <Border Margin="8"
-                            Padding="10"
+                    <Border Margin="6"
+                            Padding="8"
+                            HorizontalAlignment="Stretch"
+                            MaxHeight="190"
                             Background="{DynamicResource SurfaceHeaderBrush}"
                             BorderBrush="{DynamicResource BorderDefaultBrush}"
                             BorderThickness="1"
                             CornerRadius="8">
                         <Grid>
                             <Grid.RowDefinitions>
-                                <RowDefinition Height="120" />
+                                <RowDefinition Height="90" />
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
@@ -92,7 +101,7 @@
 
                             <TextBlock Grid.Row="1"
                                        Text="{Binding Title}"
-                                       Margin="0,10,0,8"
+                                       Margin="0,8,0,6"
                                        FontWeight="SemiBold"
                                        FontSize="12"
                                        TextTrimming="CharacterEllipsis" />

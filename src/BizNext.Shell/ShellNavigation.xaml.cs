@@ -68,10 +68,15 @@ public partial class ShellNavigation : UserControl
         typeof(ShellNavigation),
         new PropertyMetadata(240d));
 
+    public static readonly DependencyProperty ItemPaddingProperty = DependencyProperty.Register(
+        nameof(ItemPadding),
+        typeof(Thickness),
+        typeof(ShellNavigation),
+        new PropertyMetadata(new Thickness(14, 11, 14, 11)));
+
     public ShellNavigation()
     {
         InitializeComponent();
-        DashboardButton.Click += (_, _) => DashboardText.Text = DashboardText.Text;
         UpdateLayoutForMode();
     }
 
@@ -123,6 +128,12 @@ public partial class ShellNavigation : UserControl
         private set => SetValue(SidebarWidthProperty, value);
     }
 
+    public Thickness ItemPadding
+    {
+        get => (Thickness)GetValue(ItemPaddingProperty);
+        private set => SetValue(ItemPaddingProperty, value);
+    }
+
     public RadioButton DashboardButton => (RadioButton)FindName("DashboardNavigation")!;
 
     public ListBox ModuleList => (ListBox)FindName("SidebarModuleList")!;
@@ -146,6 +157,23 @@ public partial class ShellNavigation : UserControl
         Visibility = expanded || DisplayMode == NavigationDisplayMode.Collapsed
             ? Visibility.Visible
             : Visibility.Collapsed;
+
+        if (FindName("SidebarGrid") is Grid sidebarGrid)
+        {
+            sidebarGrid.Margin = expanded
+                ? new Thickness(16, 20, 16, 20)
+                : new Thickness(8, 12, 8, 12);
+            if (sidebarGrid.RowDefinitions.Count > 1)
+            {
+                sidebarGrid.RowDefinitions[1].Height = expanded
+                    ? new GridLength(24)
+                    : new GridLength(8);
+            }
+        }
+
+        ItemPadding = expanded
+            ? new Thickness(14, 11, 14, 11)
+            : new Thickness(8, 6, 8, 6);
 
         if (FindName("LogoText") is FrameworkElement logoText)
         {
