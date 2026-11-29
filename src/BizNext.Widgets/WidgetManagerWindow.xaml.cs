@@ -110,22 +110,36 @@ public partial class WidgetManagerWindow : Window
 
     private void RefreshRows()
     {
-        var installed = _service.Instances
-            .GroupBy(instance => instance.WidgetId, StringComparer.OrdinalIgnoreCase)
-            .ToDictionary(group => group.Key, group => group.First(), StringComparer.OrdinalIgnoreCase);
         var rows = new List<WidgetManagerRow>();
         foreach (var descriptor in _registry.Descriptors)
         {
-            installed.TryGetValue(descriptor.Id, out var instance);
-            rows.Add(new WidgetManagerRow(
-                descriptor,
-                instance,
-                _providers.TryGet(descriptor.Id, out _)));
+            var instances = _service.Instances
+                .Where(instance => string.Equals(instance.WidgetId, descriptor.Id, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+            if (instances.Count == 0)
+            {
+                rows.Add(new WidgetManagerRow(
+                    descriptor,
+                    instance: null,
+                    instanceNumber: 0,
+                    _providers.TryGet(descriptor.Id, out _)));
+                continue;
+            }
+
+            for (var index = 0; index < instances.Count; index++)
+            {
+                rows.Add(new WidgetManagerRow(
+                    descriptor,
+                    instances[index],
+                    index + 1,
+                    _providers.TryGet(descriptor.Id, out _)));
+            }
         }
 
         _allRows = rows
             .OrderByDescending(row => row.Installed)
             .ThenBy(row => row.Title, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(row => row.InstanceNumber)
             .ToList()
             .AsReadOnly();
         ApplyFilter();
@@ -150,13 +164,18 @@ public partial class WidgetManagerWindow : Window
 
 internal sealed class WidgetManagerRow
 {
-    public WidgetManagerRow(WidgetDescriptor descriptor, WidgetInstance? instance, bool providerReady)
+    public WidgetManagerRow(
+        WidgetDescriptor descriptor,
+        WidgetInstance? instance,
+        int instanceNumber,
+        bool providerReady)
     {
         Descriptor = descriptor;
         Instance = instance;
+        InstanceNumber = instanceNumber;
         ProviderReady = providerReady;
         Installed = instance is not null;
-        Title = descriptor.Title;
+        Title = instance is null ? descriptor.Title : $"{descriptor.Title} ({instanceNumber})";
         ThumbSource = LoadThumb(descriptor.Thumb);
         Display = $"{DescribeOwner(descriptor)} · {descriptor.DefaultSize.Columns}x{descriptor.DefaultSize.Rows}" +
                   (instance is null ? " · Chưa thêm" : $" · Đã thêm {instance.Size.Columns}x{instance.Size.Rows}") +
@@ -170,6 +189,8 @@ internal sealed class WidgetManagerRow
     public bool ProviderReady { get; }
 
     public bool Installed { get; }
+
+    public int InstanceNumber { get; }
 
     public string WidgetId => Descriptor.Id;
 

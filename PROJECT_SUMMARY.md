@@ -14,7 +14,7 @@
 > Dashboard lưới 12 cột responsive, ô gần vuông, có ScrollViewer dọc; bỏ status
 > bar; nút cài đặt module lên header trên phải; header 64px. Manifest chỉ còn
 > `<default>`/`<max>`. Tách `BizNext.Widgets`; module đăng ký widget; `IWidget.View`
-> là `object`. Build 0/0, test 54/54, OS smoke pass.
+> là `object`. Build 0/0, test 55/55, OS smoke pass.
 >
 > **Tiếp theo (2026-11-30):** tách UI/design khỏi module/widget, chuẩn hóa
 > `UiSkin`/`SkinManager` cho Fluent/Modern/Compact/Glass. Các thay đổi quản lý
@@ -595,7 +595,7 @@ Các control names có ý nghĩa khi kiểm thử/automation:
 
 ## 8. Test infrastructure và giới hạn
 
-`BizNext.Tests` dùng xUnit/VSTest, gồm **54 test** theo source hiện tại:
+`BizNext.Tests` dùng xUnit/VSTest, gồm **55 test** theo source hiện tại:
 
 - `JsonFileStorageTests` (4): missing/default + round-trip, JSON corrupt/null,
   atomic overwrite, lỗi serialization giữ file cũ và dọn file tạm.
@@ -628,8 +628,8 @@ Các control names có ý nghĩa khi kiểm thử/automation:
   theo `TimeProvider` giả.
 - `DashboardViewAutomationTests` (1, STA): thêm widget qua service rồi render,
   kiểm tra tile/instance và không lỗi reparent; bấm Min/Max.
-- `WidgetManagerAutomationTests` (2, STA): manager thêm widget vào service; settings
-  sinh text/textarea và lưu giá trị.
+- `WidgetManagerAutomationTests` (3, STA): manager thêm widget vào service; settings
+  sinh text/textarea và lưu giá trị; mỗi instance cùng `WidgetId` là một thẻ riêng.
 - `WidgetTileTests` (1, STA): nút Min/Max đổi default↔max.
 - `ModuleSettingsRegistryTests` (1): tra cứu provider không phân biệt hoa thường,
   chặn module đăng ký trùng.
@@ -651,7 +651,7 @@ Baseline lịch sử ghi nhận 13/13 test ở commit `42860dc`, 14/14 khi thêm
 overwrite; 1B/1C (2026-11-28) đạt **16/16**, 2A/2B (2026-11-28) đạt **23/23**,
 2C (2026-11-28) đạt **39/39**, 2D (2026-11-28) đạt **40/40**, manifest + kích thước
 ô động (2026-11-28) đạt **45/45**, tách `BizNext.Widgets` + module widget
-(2026-11-29) đạt **54/54** với Release build 0 warning/0 error.
+(2026-11-29) đạt **55/55** với Release build 0 warning/0 error.
 Đây là kết quả lần xác minh trước, không đại diện cho lần build/test mới nhất.
 Xem [docs/baseline.md](./docs/baseline.md).
 
@@ -732,9 +732,11 @@ xác minh đường dẫn settings/library/PDF.
   thumb fallback xám, thêm/xóa, cấu hình) mở từ Dashboard; `WidgetInstanceSettingsWindow`
   sinh input theo manifest `params` (text/textarea/num/list/logical);
   `DashboardLayoutService.UpdateSettings`; TestHost preview Dashboard; schema v2
-  nhất quán; build 0/0, test 54/54, OS smoke pass.
+  nhất quán; build 0/0, test 55/55, OS smoke pass.
 - **P0.2 (2026-11-29):** thêm test manager/settings/widget tile; smoke kéo header
   widget bằng chuột OS; cập nhật size manifest Clock/Shortcuts theo file hiện tại.
+- **P1 (2026-11-29):** manager liệt kê từng instance cùng `WidgetId` thành thẻ riêng,
+  tránh chỉ quản lý instance đầu; test 55/55.
 - **Material.Icons.WPF (2026-11-29):** thay emoji/glyph ở sidebar, module, widget,
   toolbar Min/Max/Xoá, QuickScan, PDF viewer và trạng thái bằng `MaterialIcon`;
   module metadata dùng tên enum Material; fallback `ViewDashboardOutline`.

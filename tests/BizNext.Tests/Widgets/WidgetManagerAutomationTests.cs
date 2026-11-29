@@ -54,6 +54,33 @@ public sealed class WidgetManagerAutomationTests
     }
 
     [Fact]
+    public void ManagerListsEachInstanceSeparately()
+    {
+        RunSta(() =>
+        {
+            using var temp = new TemporaryDirectory();
+            var registry = new WidgetRegistry([BuiltInWidgets.Clock]);
+            var providers = new WidgetProviderRegistry([new ClockWidgetProvider(TimeProvider.System)]);
+            var service = new DashboardLayoutService(registry);
+            Assert.True(service.Add(BuiltInWidgets.Clock.Id, BuiltInWidgets.Clock.DefaultSize).Success);
+            Assert.True(service.Add(BuiltInWidgets.Clock.Id, BuiltInWidgets.Clock.DefaultSize).Success);
+            var store = new DashboardLayoutStore(
+                new JsonFileStorage(),
+                Path.Combine(temp.Path, "dashboard-layout.json"));
+            var window = new WidgetManagerWindow(registry, providers, service, store);
+
+            window.Show();
+            Layout(window);
+            SynchronizationContext.SetSynchronizationContext(
+                new DispatcherSynchronizationContext(window.Dispatcher));
+
+            var list = (ListView)window.FindName("WidgetList")!;
+            Assert.Equal(2, list.Items.Count);
+            window.Close();
+        });
+    }
+
+    [Fact]
     public void SettingsWindowGeneratesTypedInputsAndSavesValues()
     {
         RunSta(() =>

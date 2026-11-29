@@ -172,7 +172,7 @@ liệt kê trong [`PROJECT_SUMMARY.md`](./PROJECT_SUMMARY.md).
 
 ## Test infrastructure and verification
 
-`tests/BizNext.Tests` là xUnit/VSTest với **54 test** hiện có: JSON storage (4),
+`tests/BizNext.Tests` là xUnit/VSTest với **55 test** hiện có: JSON storage (4),
 module catalog/navigation (4, gồm sort theo `Order`), `ModuleViewHost` (1, STA:
 cache/lỗi/lifecycle), QuickScan service/command (5), WPF composition (2), bước 2A
 (3: navigation request, theme service, `WidgetCard` STA), bước 2B (5: registry,
@@ -189,7 +189,7 @@ Baseline lịch sử: 13/13 test trên commit gốc `42860dc`, 14/14 sau test ov
 `dotnet test` **16/16 pass**; 2A/2B (2026-11-28) **23/23 pass**; 2C (2026-11-28)
 **39/39 pass**; 2D (2026-11-28) **40/40 pass**; manifest + kích thước ô động
 (2026-11-28) **45/45 pass**; tách `BizNext.Widgets` + module widget (2026-11-29)
-**54/54 pass**. Người dùng xác nhận 15/15 mục checklist smoke đạt
+**55/55 pass**. Người dùng xác nhận 15/15 mục checklist smoke đạt
 ngày 2026-11-27 (kết quả người dùng báo, không phải tự động xác minh mới nhất).
 Chi tiết ở [`docs/baseline.md`](./docs/baseline.md) và
 [`docs/smoke-test.md`](./docs/smoke-test.md).
