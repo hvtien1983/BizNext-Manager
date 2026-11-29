@@ -57,7 +57,8 @@ hay di trú dữ liệu nếu chưa được yêu cầu hoặc phê duyệt.
 | P7 (2026-11-29) | `ThemePreference.HighContrast` + `HighContrastTheme.xaml`; skin không ghi đè HighContrast; xoá 2 theme trùng trong Shell. Build 0/0, test 57/57, smoke pass. |
 | P3.3 (2026-11-29) | Tách triệt để: `IBizNextModule`/`IModuleSettingsProvider.CreateView()` trả `object`; Contracts/Infrastructure bỏ `UseWPF`; `ModuleViewHost` chuyển sang Shell; QuickScan dùng `DynamicResource` + converter cục bộ; thêm `ArchitectureTests`. Build 0/0, test 61/61, smoke pass. |
 | P3.4 (2026-11-29) | Plugin drop-in: `BizNext.PluginSample` chỉ reference Contracts; test copy assembly + `modules.json` vào temp và nạp bằng `PluginModuleLoader`; view WPF tạo được. Build 0/0, test 62/62. |
-| Tiếp theo (2026-11-30) | Kiểm tra widget contract không WPF/adapter host; chuẩn hóa `UiSkin`/`SkinManager` còn lại. |
+| P3.5 (2026-11-29) | Widget contract: `IWidget.View` là `object`; `WidgetHost` từ chối view không phải `FrameworkElement` bằng trạng thái Error; architecture test + smoke chờ settings button. Build 0/0, test 63/63, smoke pass. |
+| Tiếp theo (2026-11-30) | Chuẩn hóa `UiSkin`/`SkinManager` còn lại cho Fluent/Modern/Compact/Glass. |
 
 Build baseline là build tăng dần; số cảnh báo chỉ phản ánh lượt build đó.
 Smoke test là kết quả người dùng cung cấp, không phải toàn bộ đều được xác minh

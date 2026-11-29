@@ -2,6 +2,7 @@ using System.IO;
 using System.Reflection;
 using BizNext.Contracts;
 using BizNext.Contracts.Settings;
+using BizNext.Contracts.Widgets;
 
 namespace BizNext.Tests;
 
@@ -17,6 +18,10 @@ public sealed class ArchitectureTests
         Assert.NotNull(settingsView);
         Assert.Equal(typeof(object), moduleView!.ReturnType);
         Assert.Equal(typeof(object), settingsView!.ReturnType);
+
+        var widgetView = typeof(IWidget).GetProperty(nameof(IWidget.View));
+        Assert.NotNull(widgetView);
+        Assert.Equal(typeof(object), widgetView!.PropertyType);
     }
 
     [Fact]

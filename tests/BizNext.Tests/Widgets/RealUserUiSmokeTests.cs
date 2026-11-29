@@ -70,7 +70,7 @@ public sealed class RealUserUiSmokeTests
 
             ClickByName(window, "QuickScan");
             Thread.Sleep(800);
-            var settingsButton = FindByName(window, "Cài đặt tiện ích")
+            var settingsButton = WaitForByName(window, "Cài đặt tiện ích")
                                  ?? throw new InvalidOperationException("Không thấy nút cài đặt tiện ích.");
             ((InvokePattern)settingsButton.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
             Thread.Sleep(800);
@@ -136,6 +136,23 @@ public sealed class RealUserUiSmokeTests
         root.FindFirst(
             TreeScope.Descendants,
             new PropertyCondition(AutomationElement.NameProperty, name));
+
+    private static AutomationElement? WaitForByName(AutomationElement root, string name, int timeoutMilliseconds = 5000)
+    {
+        var deadline = DateTime.UtcNow.AddMilliseconds(timeoutMilliseconds);
+        while (DateTime.UtcNow < deadline)
+        {
+            var element = FindByName(root, name);
+            if (element is not null)
+            {
+                return element;
+            }
+
+            Thread.Sleep(100);
+        }
+
+        return null;
+    }
 
     private static void ClickByName(AutomationElement root, string name)
     {

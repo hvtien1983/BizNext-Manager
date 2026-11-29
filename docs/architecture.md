@@ -64,6 +64,10 @@ at runtime through `DynamicResource`; a module must not require a shared
 assembly used by `PluginDropInTests` to verify the manifest + `Assembly.LoadFrom`
 path without Shell or DesignSystem references.
 
+`IWidget.View` is also `object`. The WPF `WidgetHost` casts it to
+`FrameworkElement`; a non-WPF view is rejected with an Error card instead of
+being silently hosted as blank content.
+
 ## Data ownership and compatibility
 
 - Shell settings (last module and theme): `%LocalAppData%\BizNext-Manager\shell-settings.json`.

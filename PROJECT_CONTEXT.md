@@ -57,13 +57,12 @@
   chưa hoàn thiện.
 - Theme có `HighContrast`; `SkinManager` chèn skin trước HighContrast để không ghi đè;
   đã xoá `Shell/Themes/DesignTokens.xaml` và `DarkTheme.xaml` trùng.
-- Build Release 0/0; test 62/62; OS smoke pass.
+- Build Release 0/0; test 63/63; OS smoke pass.
 
 ## Next — 2026-11-30
 
-1. Xác nhận `IWidget.View`/contract không WPF và adapter host.
-2. Chuẩn hóa `UiSkin`/`SkinManager` còn lại cho Fluent/Modern/Compact/Glass.
-3. Kiểm tra kéo-thả bằng chuột thật cho widget sau khi đổi vùng kéo.
+1. Chuẩn hóa `UiSkin`/`SkinManager` còn lại cho Fluent/Modern/Compact/Glass.
+2. Kiểm tra kéo-thả bằng chuột thật cho widget sau khi đổi vùng kéo.
 
 ## Project overview
 
@@ -189,7 +188,7 @@ liệt kê trong [`PROJECT_SUMMARY.md`](./PROJECT_SUMMARY.md).
 
 ## Test infrastructure and verification
 
-`tests/BizNext.Tests` là xUnit/VSTest với **62 test** hiện có: JSON storage (4),
+`tests/BizNext.Tests` là xUnit/VSTest với **63 test** hiện có: JSON storage (4),
 module catalog/navigation (4, gồm sort theo `Order`), `ModuleViewHost` (1, STA:
 cache/lỗi/lifecycle), QuickScan service/command (5), WPF composition (2), bước 2A
 (3: navigation request, theme service, `WidgetCard` STA), bước 2B (5: registry,
@@ -207,7 +206,7 @@ Baseline lịch sử: 13/13 test trên commit gốc `42860dc`, 14/14 sau test ov
 **39/39 pass**; 2D (2026-11-28) **40/40 pass**; manifest + kích thước ô động
 (2026-11-28) **45/45 pass**; tách `BizNext.Widgets` + module widget (2026-11-29)
 **57/57 pass**; P3.3 tách contract/host + architecture guards **61/61 pass**;
-P3.4 plugin drop-in **62/62 pass**.
+P3.4 plugin drop-in **62/62 pass**; P3.5 widget contract **63/63 pass**.
 Người dùng xác nhận 15/15 mục checklist smoke đạt
 ngày 2026-11-27 (kết quả người dùng báo, không phải tự động xác minh mới nhất).
 Chi tiết ở [`docs/baseline.md`](./docs/baseline.md) và

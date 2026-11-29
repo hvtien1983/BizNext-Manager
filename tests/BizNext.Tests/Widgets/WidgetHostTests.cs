@@ -123,6 +123,19 @@ public sealed class WidgetHostTests
     }
 
     [Fact]
+    public void NonWpfViewIsRejectedWithError()
+    {
+        RunSta(() =>
+        {
+            var widget = new FakeWidget(Descriptor("a")) { View = new object() };
+            var host = CreateHost([new FakeProvider("a", () => widget)], Descriptor("a"));
+            host.Render([Instance("i-1", "a")]);
+
+            Assert.Equal(WidgetCardState.Error, host.GetState("i-1"));
+        });
+    }
+
+    [Fact]
     public void MissingProviderShowsLocked()
     {
         RunSta(() =>
@@ -173,7 +186,7 @@ public sealed class WidgetHostTests
     {
         public WidgetDescriptor Descriptor { get; } = descriptor;
 
-        public object View { get; } = new TextBlock();
+        public object View { get; set; } = new TextBlock();
 
         public bool ThrowOnActivate { get; set; }
 

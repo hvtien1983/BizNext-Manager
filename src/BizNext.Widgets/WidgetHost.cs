@@ -176,7 +176,15 @@ public sealed class WidgetHost : IDisposable
         try
         {
             entry.Widget = provider.Create(instance);
-            tile.SetContent(entry.Widget.View as FrameworkElement);
+            if (entry.Widget.View is not FrameworkElement view)
+            {
+                tile.SetState(
+                    WidgetCardState.Error,
+                    $"Widget '{instance.WidgetId}' không trả view WPF hợp lệ.");
+                return entry;
+            }
+
+            tile.SetContent(view);
             tile.SetRetry(new RelayCommand(() => StartActivation(entry)));
             tile.SetState(WidgetCardState.Loading);
         }
