@@ -61,6 +61,13 @@ public sealed class RealUserUiSmokeTests
             var instances = document.RootElement.GetProperty("Instances");
             Assert.Equal(1, instances.GetArrayLength());
 
+            DragByName(window, "Đồng hồ", 120, 80);
+            Thread.Sleep(700);
+            using var movedDocument = JsonDocument.Parse(File.ReadAllText(layoutPath));
+            var moved = movedDocument.RootElement.GetProperty("Instances")[0];
+            Assert.True(moved.GetProperty("Column").GetInt32() > 0 ||
+                        moved.GetProperty("Row").GetInt32() > 0);
+
             ClickByName(window, "QuickScan");
             Thread.Sleep(800);
             var settingsButton = FindByName(window, "Cài đặt tiện ích")
@@ -137,6 +144,23 @@ public sealed class RealUserUiSmokeTests
         var point = element.GetClickablePoint();
         SetCursorPos((int)point.X, (int)point.Y);
         mouse_event(0x0002);
+        mouse_event(0x0004);
+    }
+
+    private static void DragByName(AutomationElement root, string name, int dx, int dy)
+    {
+        var element = FindByName(root, name)
+                      ?? throw new InvalidOperationException($"Không tìm thấy '{name}' để kéo.");
+        var point = element.GetClickablePoint();
+        SetCursorPos((int)point.X, (int)point.Y);
+        mouse_event(0x0002);
+        for (var step = 1; step <= 4; step++)
+        {
+            SetCursorPos((int)point.X + dx * step / 4, (int)point.Y + dy * step / 4);
+            mouse_event(0x0001);
+            Thread.Sleep(40);
+        }
+
         mouse_event(0x0004);
     }
 

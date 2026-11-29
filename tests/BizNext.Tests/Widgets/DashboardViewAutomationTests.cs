@@ -59,9 +59,9 @@ public sealed class DashboardViewAutomationTests
 
                 var tiles = FindVisualChildren<WidgetTile>(view).ToList();
                 ClickToolButton(tiles[^1], "Min/Max");
-                Assert.Equal(new WidgetSize(4, 4), service.Instances[^1].Size);
+                Assert.Equal(new WidgetSize(3, 4), service.Instances[^1].Size);
                 ClickToolButton(tiles[^1], "Min/Max");
-                Assert.Equal(new WidgetSize(2, 2), service.Instances[^1].Size);
+                Assert.Equal(new WidgetSize(2, 3), service.Instances[^1].Size);
             }
             catch (Exception exception)
             {

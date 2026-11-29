@@ -9,7 +9,7 @@ public sealed class WidgetManifestTests
     [Fact]
     public void BuiltInManifestsDefineRequestedCellSizes()
     {
-        Assert.Equal(new WidgetSize(3, 3), BuiltInWidgets.Clock.DefaultSize);
+        Assert.Equal(new WidgetSize(3, 2), BuiltInWidgets.Clock.DefaultSize);
         Assert.Equal(new WidgetSize(3, 2), BuiltInWidgets.Greeting.DefaultSize);
         Assert.Equal(12, WidgetGridMetrics.GetColumnCount(BuiltInWidgets.Descriptors));
     }
