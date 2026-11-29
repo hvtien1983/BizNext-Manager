@@ -25,7 +25,10 @@
                             </Grid.RowDefinitions>
 
                             <!-- Header -->
-                            <DockPanel Grid.Row="0" Margin="0,0,0,12" LastChildFill="False">
+                            <DockPanel x:Name="HeaderPanel"
+                                       Grid.Row="0"
+                                       Margin="0,0,0,12"
+                                       LastChildFill="False">
                                 <ContentControl DockPanel.Dock="Left"
                                                 Content="{TemplateBinding Icon}"
                                                 FontSize="16"

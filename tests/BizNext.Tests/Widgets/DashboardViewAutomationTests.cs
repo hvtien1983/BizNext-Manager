@@ -8,8 +8,7 @@ using System.Windows.Media;
 using BizNext.Contracts.Widgets;
 using BizNext.Infrastructure.Modules;
 using BizNext.Infrastructure.Storage;
-using BizNext.Infrastructure.Widgets;
-using BizNext.Shell.Widgets;
+using BizNext.Widgets;
 using BizNext.Tests.TestSupport;
 
 namespace BizNext.Tests.Widgets;
@@ -60,8 +59,10 @@ public sealed class DashboardViewAutomationTests
                 Assert.Equal(2, host.TileCount);
 
                 var tiles = FindVisualChildren<WidgetTile>(view).ToList();
-                ClickToolButton(tiles[^1], "Đổi kích thước");
-                Assert.Equal(WidgetSize.Wide, service.Instances[^1].Size);
+                ClickToolButton(tiles[^1], "Min/Max");
+                Assert.Equal(new WidgetSize(4, 4), service.Instances[^1].Size);
+                ClickToolButton(tiles[^1], "Min/Max");
+                Assert.Equal(new WidgetSize(2, 2), service.Instances[^1].Size);
             }
             catch (Exception exception)
             {

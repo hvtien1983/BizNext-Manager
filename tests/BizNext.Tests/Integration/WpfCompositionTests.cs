@@ -74,8 +74,8 @@ public sealed class WpfCompositionTests
                 Assert.Same(savedSettings, services.GetRequiredService<ShellSettings>());
                 var shell = services.GetRequiredService<BizNext.Shell.MainWindow>();
                 Assert.Same(shell, services.GetRequiredService<BizNext.Shell.MainWindow>());
-                Assert.NotNull(services.GetRequiredService<BizNext.Shell.Widgets.DashboardView>());
-                Assert.NotNull(services.GetRequiredService<BizNext.Infrastructure.Widgets.DashboardLayoutService>());
+                Assert.NotNull(services.GetRequiredService<BizNext.Widgets.DashboardView>());
+                Assert.NotNull(services.GetRequiredService<BizNext.Widgets.DashboardLayoutService>());
                 var settingsDialog = new BizNext.Shell.DashboardSettingsWindow(ThemePreference.Light);
                 Assert.NotNull(shell.Icon);
                 Assert.NotNull(settingsDialog.Icon);

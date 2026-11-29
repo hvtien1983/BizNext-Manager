@@ -6,7 +6,7 @@ using BizNext.Contracts.Navigation;
 using BizNext.Contracts.Widgets;
 using BizNext.Infrastructure.Modules;
 
-namespace BizNext.Shell.Widgets;
+namespace BizNext.Widgets;
 
 /// <summary>Lối tắt tới các module, dùng chung <see cref="ModuleNavigationService"/>.</summary>
 internal sealed class ModuleShortcutsWidget : IWidget
@@ -33,7 +33,7 @@ internal sealed class ModuleShortcutsWidget : IWidget
 
     public WidgetDescriptor Descriptor { get; }
 
-    public FrameworkElement View { get; }
+    public object View { get; }
 
     public Task ActivateAsync(CancellationToken cancellationToken = default)
     {
@@ -58,7 +58,7 @@ internal sealed class ModuleShortcutsWidget : IWidget
     private void Rebuild()
     {
         _view.Children.Clear();
-        var modules = Instance.Size is WidgetSize.Small
+        var modules = Instance.Size.Columns <= 1
             ? _catalog.Modules.Take(2)
             : _catalog.Modules;
         foreach (var module in modules)

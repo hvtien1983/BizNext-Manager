@@ -33,14 +33,16 @@ hay di trú dữ liệu nếu chưa được yêu cầu hoặc phê duyệt.
 
 | Hạng mục | Trạng thái |
 | --- | --- |
-| Mã nền | Nhánh `main`, bắt đầu từ commit `42860dc`; bước 0–2D đã commit trên `main`. |
+| Mã nền | Nhánh `main`, bắt đầu từ commit `42860dc`; bước 0–2D đã commit, các thay đổi manifest/ô động/resize/settings tách riêng đang ở working tree. |
 | Bước 0 | Build Debug/Release baseline không lỗi; test baseline 13/13, sau bổ sung test JSON 14/14. Người dùng báo 15/15 mục smoke đạt trên môi trường thử. Chi tiết và giới hạn xem [baseline](./docs/baseline.md). |
 | Bước 1A theo phương án B | Đã thêm `Microsoft.Extensions.DependencyInjection` và composition root `ShellComposition`; đăng ký module, catalog, navigation, settings và cửa sổ. Build Release và 14/14 test đạt; người dùng báo smoke đạt lại. Chưa có Generic Host hoặc `IAppPaths`. |
 | Bước 1B, 1C | **Đã thực hiện (2026-11-28, trên `main`)**: 1B navigation/catalog data-driven + metadata `Icon`/`Order`; 1C `ModuleViewHost` + lifecycle optional + lỗi inline/retry. Không nhầm 1B/1C ở đây với 1B trong bộ prompt gốc. |
 | Bước 2A, 2B | **Đã thực hiện (2026-11-28, trên `main`)**: 2A `WidgetCard`/`IThemeService`/`NavigationRequest`; 2B hợp đồng widget + `WidgetRegistry` + `DashboardLayoutStore` (JSON nguyên tử, schema version). |
-| Bước 2C | **Đã thực hiện (2026-11-28, trên `main`)**: `DashboardView` (thư viện inline, lưới 4 cột, kéo-thả, đổi cỡ/xóa), `WidgetHost`/`WidgetTile`, `DashboardLayoutService`, 3 widget chuẩn, lưu atomic. |
-| Bước 2D | **Đã thực hiện (2026-11-28, trên `main`)**: `IModuleSettingsProvider`/`ModuleSettingsRegistry`, `ModuleSettingsWindow` (Chung + module), nút cài đặt góc dưới phải, QuickScan settings provider/view; widget kéo-thả bằng tiêu đề. |
-| Git baseline | Nhánh `main`, HEAD `fbdbcf0` (2D + sửa treo settings). Tag `baseline-before-refactor` chưa có; quy tắc ignore riêng cho `QuickScanManager/` chưa bổ sung. |
+| Bước 2C | **Đã thực hiện (2026-11-28, trên `main`)**: `DashboardView` (thư viện inline, lưới ô động, kéo-thả di chuyển, kéo góc đổi cỡ, đổi cỡ/xóa), `WidgetHost`/`WidgetTile`, `DashboardLayoutService`, 3 widget chuẩn Clock 4×5/Shortcuts 2×2/Greeting 5×6, lưu atomic. |
+| Bước 2D | **Đã thực hiện (2026-11-28, working tree)**: `IModuleSettingsProvider`/`ModuleSettingsRegistry`, `DashboardSettingsWindow` (Shell) và `ModuleSettingsWindow` riêng (module), nút cài đặt module nhỏ trong status bar, QuickScan settings provider/view; widget kéo-thả bằng tiêu đề; manifest XML trong thư mục widget và kéo góc đổi cỡ trong min/max. |
+| Git baseline | Nhánh `main`, HEAD `e1c9013` (2D + sửa treo settings); working tree chưa commit gồm manifest/ô động/resize/settings tách riêng. Tag `baseline-before-refactor` chưa có; quy tắc ignore riêng cho `QuickScanManager/` chưa bổ sung. |
+| Đã hoàn tất (2026-11-29) | Tách `BizNext.Widgets`; module đăng ký widget; `IWidget.View` object; Notes module widget; widget Min/Max; kéo bằng header; Dashboard 12 cột responsive + scroll; bỏ status bar; nút cài đặt module ở header; header 64px. Build 0/0, test 49/49, smoke pass. |
+| Tiếp theo (2026-11-30) | Tách UI/design khỏi module/widget; chuẩn hóa `UiSkin`/`SkinManager` cho Fluent/Modern/Compact/Glass. |
 
 Build baseline là build tăng dần; số cảnh báo chỉ phản ánh lượt build đó.
 Smoke test là kết quả người dùng cung cấp, không phải toàn bộ đều được xác minh

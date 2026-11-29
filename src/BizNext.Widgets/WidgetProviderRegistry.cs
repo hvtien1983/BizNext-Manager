@@ -1,6 +1,6 @@
 using BizNext.Contracts.Widgets;
 
-namespace BizNext.Infrastructure.Widgets;
+namespace BizNext.Widgets;
 
 /// <summary>Tra cứu provider theo ID widget; chặn đăng ký trùng.</summary>
 public sealed class WidgetProviderRegistry

@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using BizNext.Contracts.Widgets;
-using BizNext.Shell.Widgets;
+using BizNext.Widgets;
 
 namespace BizNext.Tests.Widgets;
 
@@ -9,7 +9,9 @@ public sealed class ClockWidgetTests
 {
     private static WidgetDescriptor Descriptor() =>
         new("widget.clock", "Đồng hồ", "clock", string.Empty,
-            [WidgetSize.Small, WidgetSize.Wide, WidgetSize.Large], WidgetOwnerKind.Standalone);
+            WidgetSize.Wide,
+            [WidgetSize.Small, WidgetSize.Wide, WidgetSize.Large],
+            WidgetOwnerKind.Standalone);
 
     private static WidgetInstance Instance() =>
         new("i-1", "widget.clock", 0, 0, WidgetSize.Wide, new Dictionary<string, string>());

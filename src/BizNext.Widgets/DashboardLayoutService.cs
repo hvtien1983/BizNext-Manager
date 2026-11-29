@@ -1,6 +1,6 @@
 using BizNext.Contracts.Widgets;
 
-namespace BizNext.Infrastructure.Widgets;
+namespace BizNext.Widgets;
 
 /// <summary>Kết quả một thay đổi bố cục; lỗi dự kiến không ném ngoại lệ.</summary>
 public sealed record DashboardLayoutChangeResult(bool Success, string? Error, WidgetInstance? Instance = null)
@@ -25,7 +25,10 @@ public sealed class DashboardLayoutService
     {
         ArgumentNullException.ThrowIfNull(registry);
         _registry = registry;
+        ColumnCount = WidgetGridMetrics.GetColumnCount(registry.Descriptors);
     }
+
+    public int ColumnCount { get; }
 
     public IReadOnlyList<WidgetInstance> Instances => _layout.Instances;
 
@@ -154,8 +157,8 @@ public sealed class DashboardLayoutService
     public void Reset() => _layout = DashboardLayout.Empty;
 
     private static bool IsSupported(WidgetDescriptor descriptor, WidgetSize size) =>
-        descriptor.SupportedSizes.Contains(size) &&
-        WidgetGridMetrics.IsWithin(size, descriptor.MinSize, descriptor.MaxSize);
+        size.IsWithin(descriptor.MinSize, descriptor.MaxSize) &&
+        (descriptor.Resizable || descriptor.SupportedSizes.Contains(size));
 
     public bool CanPlace(int row, int column, int width, int height, string? ignoreInstanceId = null)
     {
@@ -164,7 +167,7 @@ public sealed class DashboardLayoutService
             return false;
         }
 
-        if (column + width > WidgetGridMetrics.Columns || row + height > MaxRows)
+        if (column + width > ColumnCount || row + height > MaxRows)
         {
             return false;
         }
@@ -197,7 +200,7 @@ public sealed class DashboardLayoutService
         var (width, height) = WidgetGridMetrics.GetCellSize(size);
         for (row = 0; row + height <= MaxRows; row++)
         {
-            for (column = 0; column + width <= WidgetGridMetrics.Columns; column++)
+            for (column = 0; column + width <= ColumnCount; column++)
             {
                 if (CanPlace(row, column, width, height))
                 {

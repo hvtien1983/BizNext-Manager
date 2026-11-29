@@ -2,7 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using BizNext.Contracts.Widgets;
 
-namespace BizNext.Shell.Widgets;
+namespace BizNext.Widgets;
 
 /// <summary>Thẻ chào theo giờ và ngày hiện tại; không dùng timer.</summary>
 internal sealed class GreetingWidget : IWidget
@@ -27,7 +27,7 @@ internal sealed class GreetingWidget : IWidget
 
     public WidgetDescriptor Descriptor { get; }
 
-    public FrameworkElement View { get; }
+    public object View { get; }
 
     public Task ActivateAsync(CancellationToken cancellationToken = default)
     {

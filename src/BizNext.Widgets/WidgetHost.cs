@@ -2,9 +2,9 @@ using System.Windows;
 using System.Windows.Controls;
 using BizNext.Contracts.Widgets;
 using BizNext.DesignSystem.Components;
-using BizNext.Infrastructure.Widgets;
+using BizNext.Widgets;
 
-namespace BizNext.Shell.Widgets;
+namespace BizNext.Widgets;
 
 /// <summary>
 /// Tạo lại lưới Dashboard và quản lý vòng đời từng widget. Mỗi thẻ được cô lập
@@ -12,20 +12,23 @@ namespace BizNext.Shell.Widgets;
 /// </summary>
 public sealed class WidgetHost : IDisposable
 {
-    private const double CellHeight = 104;
-
     private readonly WidgetProviderRegistry _providers;
     private readonly WidgetRegistry _registry;
+    private readonly Func<string, bool>? _isModuleAvailable;
     private readonly Dictionary<string, Entry> _entries =
         new(StringComparer.OrdinalIgnoreCase);
     private bool _disposed;
 
-    public WidgetHost(WidgetProviderRegistry providers, WidgetRegistry registry)
+    public WidgetHost(
+        WidgetProviderRegistry providers,
+        WidgetRegistry registry,
+        Func<string, bool>? isModuleAvailable = null)
     {
         ArgumentNullException.ThrowIfNull(providers);
         ArgumentNullException.ThrowIfNull(registry);
         _providers = providers;
         _registry = registry;
+        _isModuleAvailable = isModuleAvailable;
     }
 
     internal int TileCount => _entries.Count;
@@ -52,7 +55,8 @@ public sealed class WidgetHost : IDisposable
         }
 
         var grid = new Grid();
-        for (var column = 0; column < WidgetGridMetrics.Columns; column++)
+        var columnCount = WidgetGridMetrics.GetColumnCount(_registry.Descriptors);
+        for (var column = 0; column < columnCount; column++)
         {
             grid.ColumnDefinitions.Add(new ColumnDefinition
             {
@@ -65,17 +69,18 @@ public sealed class WidgetHost : IDisposable
         {
             grid.RowDefinitions.Add(new RowDefinition
             {
-                Height = new GridLength(CellHeight)
+                Height = new GridLength(WidgetGridMetrics.CellHeight)
             });
         }
 
         foreach (var instance in instances)
         {
             var entry = GetOrCreateEntry(instance);
+            entry.Tile.UpdateInstance(instance);
             Grid.SetRow(entry.Tile, instance.Row);
             Grid.SetColumn(entry.Tile, instance.Column);
-            Grid.SetRowSpan(entry.Tile, WidgetGridMetrics.GetCellSize(instance.Size).Height);
-            Grid.SetColumnSpan(entry.Tile, WidgetGridMetrics.GetCellSize(instance.Size).Width);
+            Grid.SetRowSpan(entry.Tile, instance.Size.Rows);
+            Grid.SetColumnSpan(entry.Tile, instance.Size.Columns);
             entry.Tile.Margin = new Thickness(0, 0, 12, 12);
 
             // Tile được tái sử dụng; gỡ khỏi lưới cũ trước khi thêm vào lưới mới.
@@ -150,6 +155,16 @@ public sealed class WidgetHost : IDisposable
         _entries[instance.InstanceId] = entry;
         TileCreated?.Invoke(tile);
 
+        var descriptor = DescriptorFor(instance);
+        if (descriptor.Owner == WidgetOwnerKind.Module &&
+            !string.IsNullOrWhiteSpace(descriptor.OwnerModuleId) &&
+            _isModuleAvailable is not null &&
+            !_isModuleAvailable(descriptor.OwnerModuleId))
+        {
+            tile.SetState(WidgetCardState.Locked, "Module chưa sẵn sàng.");
+            return entry;
+        }
+
         if (!_providers.TryGet(instance.WidgetId, out var provider))
         {
             tile.SetState(WidgetCardState.Locked, "Widget không khả dụng.");
@@ -159,7 +174,7 @@ public sealed class WidgetHost : IDisposable
         try
         {
             entry.Widget = provider.Create(instance);
-            tile.SetContent(entry.Widget.View);
+            tile.SetContent(entry.Widget.View as FrameworkElement);
             tile.SetRetry(new RelayCommand(() => StartActivation(entry)));
             tile.SetState(WidgetCardState.Loading);
         }
@@ -183,7 +198,11 @@ public sealed class WidgetHost : IDisposable
             instance.WidgetId,
             instance.WidgetId,
             string.Empty,
-            [instance.Size]);
+            instance.Size,
+            [instance.Size],
+            minSize: instance.Size,
+            maxSize: instance.Size,
+            resizable: false);
     }
 
     private void StartActivation(Entry entry)

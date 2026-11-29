@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<widget id="widget.clock"
+        title="Đồng hồ"
+        kind="clock"
+        ownerModuleId=""
+        owner="Standalone">
+  <default columns="3" rows="3" />
+  <max columns="4" rows="5" />
+  <resizable>true</resizable>
+</widget>

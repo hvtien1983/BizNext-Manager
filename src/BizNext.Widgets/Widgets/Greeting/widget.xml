@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<widget id="widget.greeting"
+        title="Chào &amp; ngày"
+        kind="greeting"
+        ownerModuleId=""
+        owner="Standalone">
+  <default columns="4" rows="6" />
+  <max columns="5" rows="7" />
+  <resizable>true</resizable>
+</widget>

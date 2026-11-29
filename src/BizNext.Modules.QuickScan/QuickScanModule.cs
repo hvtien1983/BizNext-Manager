@@ -1,6 +1,7 @@
 using System.Windows;
 using BizNext.Contracts;
 using BizNext.Contracts.Models;
+using BizNext.Contracts.Widgets;
 using BizNext.Modules.QuickScan.Models;
 
 namespace BizNext.Modules.QuickScan;
@@ -22,4 +23,8 @@ public sealed class QuickScanModule(
     public FrameworkElement CreateView() => new QuickScanView(
         applicationSettings,
         settingsLoadError);
+
+    public IReadOnlyList<WidgetDescriptor> WidgetDescriptors { get; } = [];
+
+    public IWidgetProvider? CreateWidgetProvider(string widgetId) => null;
 }

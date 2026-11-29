@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using BizNext.Contracts;
 using BizNext.Contracts.Models;
+using BizNext.Contracts.Widgets;
 using BizNext.Infrastructure.Modules;
 
 namespace BizNext.Tests.Modules;
@@ -96,5 +97,9 @@ public sealed class ModuleViewHostTests
         public BizNextModuleMetadata Metadata { get; } = metadata;
 
         public abstract FrameworkElement CreateView();
+
+        public IReadOnlyList<WidgetDescriptor> WidgetDescriptors { get; } = [];
+
+        public IWidgetProvider? CreateWidgetProvider(string widgetId) => null;
     }
 }

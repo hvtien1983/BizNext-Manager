@@ -3,14 +3,59 @@
 > Living handoff: cập nhật tài liệu này khi kiến trúc, hành vi hoặc trạng thái
 > dự án thay đổi. Lần đối chiếu mã nguồn gần nhất: **2026-11-28**.
 
+## Important architectural direction — tách UI/design khỏi phần mềm
+
+Đây là nguyên tắc quan trọng, áp dụng cho các bước phát triển sau:
+
+- **Tách hoàn toàn visual design/UI khỏi functional logic.** Module và widget
+  không được phụ thuộc trực tiếp vào WPF, DesignSystem, Shell hay skin cụ thể.
+- **Module** chỉ implement contract (`IBizNextModule`, lifecycle optional) và
+  cung cấp behavior/service; Shell lo composition, navigation, theme/skin.
+- **Widget** chỉ implement `IWidget` + manifest XML; `BizNext.Widgets`/DesignSystem
+  lo `WidgetCard`, lưới, resize, theme và visual state.
+- **Third-party developer** phải có thể thêm module/widget bằng cách drop-in
+  assembly + manifest, không sửa `MainWindow`, `ShellComposition` hay style.
+- **Không hardcode token/style trong module/widget.** Dùng contract/resource do
+  host cấp; mọi skin (Fluent/Modern/Compact/Glass) là resource pack riêng.
+- Code hiện tại là trạng thái chuyển tiếp: QuickScan và một số view còn tham
+  chiếu `BizNext.DesignSystem`/`Fluent.*`. Hướng refactor là loại phụ thuộc này
+  dần, không phá vỡ hành vi hiện tại.
+
+## Đã hoàn tất — 2026-11-29
+
+- **Widget:** bỏ hoàn toàn kéo góc resize; chỉ còn 2 chế độ **Min/Max** bằng nút
+  `⤢` kế nút `✕`. Kéo di chuyển chỉ khi nắm `HeaderPanel`; thân/lưới không kéo.
+- **WidgetHost/Dashboard:** lưới 12 cột responsive, ô gần vuông (rộng = bề ngang/12,
+  cao 104 DIP); bọc `ScrollViewer` dọc để nội dung dài vẫn cuộn.
+- **Bỏ status bar:** xóa `Border` status ở đáy Shell.
+- **Module settings button:** chuyển lên header module, góc trên phải, icon 26×24.
+- **Header thu gọn:** chiều cao 64, margin 20, title 16, subtitle 12.
+- Manifest đơn giản: chỉ `<default>` (mặc định = min) và `<max>`; không còn
+  `<min>`/`<presets>`. Clock 3×4→5×7, Greeting 4×6→5×7, Shortcuts 2×2→4×4.
+- Nút Min/Max đổi qua lại default↔max; `WidgetTile` được cập nhật instance sau
+  mỗi lần render để lần bấm thứ hai thu nhỏ đúng.
+- Tách project `BizNext.Widgets`: registry/manifest/layout/host/built-in widgets;
+  Shell chỉ composition. `IWidget.View` đổi sang `object` để contract không dính WPF.
+- Module đăng ký widget qua `IBizNextModule.WidgetDescriptors`/`CreateWidgetProvider`;
+  Notes có `widget.notes.note`; `WidgetHost` khóa widget module khi module không sẵn sàng.
+- Build Release 0/0; test 49/49; OS smoke pass.
+
+## Next — 2026-11-30
+
+1. Tách UI/design khỏi module/widget theo nguyên tắc ở trên; bắt đầu bằng việc
+   bỏ phụ thuộc `BizNext.DesignSystem`/`Fluent.*` khỏi module.
+2. Chuẩn hóa `UiSkin`/`SkinManager` cho Fluent/Modern/Compact/Glass.
+3. Kiểm tra kéo-thả bằng chuột thật cho widget sau khi đổi vùng kéo.
+4. Cân nhắc thêm test `WidgetTile` cho vùng header và nút Min/Max.
+
 ## Project overview
 
 BizNext Manager là ứng dụng Windows WPF trên .NET 10, với Dashboard host các
 module tiện ích. `BizNext.Shell` là executable; QuickScan đang có nghiệp vụ
 quét/tạo PDF/thư viện. Notes và Weather/Calendar hiện là module placeholder.
 `ScanCore` và `ScanDevice` là project hỗ trợ QuickScan, không phải module
-Dashboard. Chưa có widget, account, cloud sync, dynamic plugin loader hay
-Generic Host.
+Dashboard. Đã có widget host/dashboard với manifest XML và kích thước ô động;
+chưa có dynamic plugin loader, account, cloud sync hay Generic Host.
 
 ## Current architecture
 
@@ -38,7 +83,8 @@ chọn thất bại); lifecycle `Activate/Deactivate/Dispose` gọi khi module h
 
 Đây chưa phải kiến trúc ba tầng đích: QuickScan vẫn có một số phụ thuộc trực
 tiếp tới WPF và các đường dẫn local. Chưa có `IAppPaths`, module manifest hay
-Generic Host. Xem [`docs/architecture.md`](./docs/architecture.md) và
+Generic Host; widget đã có manifest XML riêng trong thư mục widget. Xem
+[`docs/architecture.md`](./docs/architecture.md) và
 [`PROJECT_TAICAUTRUC.md`](./PROJECT_TAICAUTRUC.md).
 
 ## Module and UI ownership
@@ -117,13 +163,13 @@ liệt kê trong [`PROJECT_SUMMARY.md`](./PROJECT_SUMMARY.md).
 
 ## Test infrastructure and verification
 
-`tests/BizNext.Tests` là xUnit/VSTest với **40 test** hiện có: JSON storage (4),
+`tests/BizNext.Tests` là xUnit/VSTest với **49 test** hiện có: JSON storage (4),
 module catalog/navigation (4, gồm sort theo `Order`), `ModuleViewHost` (1, STA:
 cache/lỗi/lifecycle), QuickScan service/command (5), WPF composition (2), bước 2A
 (3: navigation request, theme service, `WidgetCard` STA), bước 2B (5: registry,
 owner, layout round-trip/default, schema version, instance không hợp lệ), bước
-2C (layout service, `WidgetHost`, `ClockWidget`, automation, OS smoke) và
-2D (module settings registry). Test
+2C (layout service, `WidgetHost`, `ClockWidget`, automation, OS smoke),
+2D (module settings registry) và widget manifest/kích thước ô động. Test
 dùng temporary directories và fake scanner; WPF tests dùng STA. QuickScan
 view-construction test không kích hoạt `Loaded` hoặc quét thật.
 `tests/BizNext.TestHost` là preview app cho một số component/module placeholder,
@@ -132,7 +178,9 @@ không phải QuickScan GUI harness.
 Baseline lịch sử: 13/13 test trên commit gốc `42860dc`, 14/14 sau test overwrite;
 1B/1C (2026-11-28) chạy `dotnet build -c Release` 0 warning/0 error và
 `dotnet test` **16/16 pass**; 2A/2B (2026-11-28) **23/23 pass**; 2C (2026-11-28)
-**39/39 pass**; 2D (2026-11-28) **40/40 pass**. Người dùng xác nhận 15/15 mục checklist smoke đạt
+**39/39 pass**; 2D (2026-11-28) **40/40 pass**; manifest + kích thước ô động
+(2026-11-28) **45/45 pass**; tách `BizNext.Widgets` + module widget (2026-11-29)
+**49/49 pass**. Người dùng xác nhận 15/15 mục checklist smoke đạt
 ngày 2026-11-27 (kết quả người dùng báo, không phải tự động xác minh mới nhất).
 Chi tiết ở [`docs/baseline.md`](./docs/baseline.md) và
 [`docs/smoke-test.md`](./docs/smoke-test.md).
@@ -171,26 +219,29 @@ giai đoạn sau nếu chưa được duyệt.
   trùng), `DashboardLayoutStore` (JSON nguyên tử, giữ provider thiếu, từ chối
   version mới). Build 0/0, test 23/23.
 - **Step 2C — Home/widget (2026-11-28):** `DashboardView` (thư viện widget
-  inline, lưới `Grid` 4 cột Small/Wide/Tall/Large, toolbar di chuyển/đổi cỡ/xóa,
-  xác nhận xóa, khôi phục mặc định); `WidgetHost`/`WidgetTile` (Loading/Content/
-  Error/Locked, retry, cô lập lỗi, cache theo `InstanceId`, activate/deactivate);
-  `DashboardLayoutService` (chống va chạm, `FindFreeSlot`); 3 widget chuẩn
-  Clock (`TimeProvider` + timer dừng khi ẩn), Module shortcuts, Greeting; lưu
-  atomic sau thay đổi, file hỏng không ghi đè. Build 0/0, test 40/40.
+  inline, lưới ô động theo manifest, kéo-thả di chuyển và kéo góc đổi cỡ, toolbar
+  đổi cỡ/xóa, xác nhận xóa, khôi phục mặc định); `WidgetHost`/`WidgetTile`
+  (Loading/Content/Error/Locked, retry, cô lập lỗi, cache theo `InstanceId`,
+  activate/deactivate); `DashboardLayoutService` (chống va chạm, `FindFreeSlot`,
+  kích thước ô động); 3 widget chuẩn Clock 4×5, Shortcuts 2×2, Greeting 5×6; lưu
+  atomic sau thay đổi, file hỏng không ghi đè. Build 0/0, test 45/45.
 - **Step 2D — Cài đặt & kéo-thả (2026-11-28):** `IModuleSettingsProvider` +
-  `ModuleSettingsRegistry`; `ModuleSettingsWindow` (Chung + từng module); nút “Cài đặt”
-  góc dưới phải cho module có provider; QuickScan chuyển sang
+  `ModuleSettingsRegistry`; `DashboardSettingsWindow` riêng cho Shell và
+  `ModuleSettingsWindow` riêng cho từng module; nút “Cài đặt” module nhỏ trong
+  status bar góc dưới phải (status bar sẽ được bỏ ở phiên sau); QuickScan chuyển sang
   `QuickScanSettingsProvider`/`QuickScanSettingsView`; widget kéo-thả bằng tiêu đề,
-  bỏ nút ↑↓←→. Build 0/0, test 40/40.
+  manifest XML trong thư mục riêng và kéo góc đổi cỡ trong min/max. Build 0/0, test 45/45.
 - **Not yet authorized:** cache nâng cao và các bước sau vẫn là roadmap.
 
 ### Git handoff
 
-Lần kiểm tra ngày 2026-11-28: branch `main`, HEAD `fbdbcf0` (2D + sửa treo
-mở cài đặt QuickScan). Bước 2D đã commit (`3b0c1f0`); các commit sửa lỗi 2C/2D
-đã nằm trên `main`. Working tree chỉ còn thay đổi smoke assertion
-`Đang tải…`. Nhánh `feature/notes` (`32a1d59`) chứa Notes redesign + WPF-UI,
-**không** có trên `main`.
+Lần kiểm tra ngày 2026-11-28: branch `main`, HEAD `e1c9013` (2D + sửa treo
+settings + tài liệu). Working tree **chưa commit** gồm:
+tách `DashboardSettingsWindow`/`ModuleSettingsWindow`, nút module trong status
+bar, widget manifest XML, `WidgetSize` ô động, layout schema v2, kéo góc resize,
+test 45/45 và cập nhật tài liệu. Không reset/checkout/ghi đè các thay đổi này.
+Nhánh `feature/notes` (`32a1d59`) chứa Notes redesign + WPF-UI, **không** có
+trên `main`.
 
 ## Current documentation map
 

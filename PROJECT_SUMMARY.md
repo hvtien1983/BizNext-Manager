@@ -6,7 +6,25 @@
 > Cập nhật 2026-11-28: Bước 1B (navigation data-driven) + 1C (ModuleViewHost +
 > lifecycle) + 2A (WidgetCard/IThemeService/NavigationRequest) + 2B
 > (widget contracts/registry/layout store) + 2C (DashboardView/WidgetHost/lưới +
-> widget chuẩn) + 2D (module settings + kéo-thả) trên `main`; 40/40 test.
+> widget chuẩn) + 2D (module settings + kéo-thả) + manifest XML/kích thước ô động
+> trên `main`; 45/45 test.
+>
+> **Đã hoàn tất (2026-11-29):** widget bỏ kéo góc resize, chỉ còn Min/Max bằng
+> nút `⤢` kế `✕`, bấm qua lại default↔max; kéo di chuyển chỉ bằng dòng tiêu đề;
+> Dashboard lưới 12 cột responsive, ô gần vuông, có ScrollViewer dọc; bỏ status
+> bar; nút cài đặt module lên header trên phải; header 64px. Manifest chỉ còn
+> `<default>`/`<max>`. Tách `BizNext.Widgets`; module đăng ký widget; `IWidget.View`
+> là `object`. Build 0/0, test 49/49, OS smoke pass.
+>
+> **Tiếp theo (2026-11-30):** tách UI/design khỏi module/widget, chuẩn hóa
+> `UiSkin`/`SkinManager` cho Fluent/Modern/Compact/Glass. Working tree chưa commit.
+
+> **NGUYÊN TẮC QUAN TRỌNG — tách UI/design khỏi phần mềm.** Module/widget không
+> được phụ thuộc WPF/DesignSystem/Shell; third-party chỉ cần drop-in assembly +
+> manifest. Module lo behavior/contract, widget lo `IWidget` + manifest, Shell/
+> DesignSystem lo composition/theme/skin/visual. Không hardcode token/style trong
+> module/widget. Đây là mục tiêu refactor xuyên suốt, không phải trạng thái đã
+> hoàn tất.
 
 ## 1. Tổng quan
 
@@ -127,6 +145,7 @@ src/
 │   ├── App.xaml(.cs)
 │   ├── MainWindow.xaml(.cs)
 │   ├── DashboardSettingsWindow.xaml(.cs)
+│   ├── ModuleSettingsWindow.xaml(.cs)
 │   ├── ShellComposition.cs
 │   └── Themes/
 │       ├── ControlStyles.xaml
@@ -436,7 +455,7 @@ API ổn định.
 - Code-behind methods chính: `AppSettingsWindow.BrowsePdfDirectory_Click`,
   `AppSettingsWindow.SaveSettings_Click`, `CreatePdfFolderWindow.Create_Click`,
   `RenamePdfWindow.Rename_Click`, `ScannerProfileWindow.Save_Click`,
-  `DashboardSettingsWindow.SaveSettings_Click`,
+  `DashboardSettingsWindow.SaveSettings_Click`, `ModuleSettingsWindow.SaveSettings_Click`,
   `PdfViewerWindow_Loaded`, `PreviousPage_Click`, `NextPage_Click`,
   `PdfViewerWindow_PreviewKeyDown`, `RenderCurrentPageAsync`.
 
@@ -548,7 +567,7 @@ Các control names có ý nghĩa khi kiểm thử/automation:
 
 ## 8. Test infrastructure và giới hạn
 
-`BizNext.Tests` dùng xUnit/VSTest, gồm **40 test** theo source hiện tại:
+`BizNext.Tests` dùng xUnit/VSTest, gồm **49 test** theo source hiện tại:
 
 - `JsonFileStorageTests` (4): missing/default + round-trip, JSON corrupt/null,
   atomic overwrite, lỗi serialization giữ file cũ và dọn file tạm.
@@ -566,9 +585,13 @@ Các control names có ý nghĩa khi kiểm thử/automation:
 - `Step2BTests` (5): registry chặn ID trùng/lookup không phân biệt hoa thường;
   descriptor owner mặc định Module; layout store mặc định khi thiếu file +
   round-trip; từ chối schema version mới; từ chối instance không hợp lệ.
-- `DashboardLayoutServiceTests` (6): thêm vào ô trống đầu, từ chối widget/size
+- `DashboardLayoutServiceTests` (7): thêm vào ô trống đầu, từ chối widget/size
   không hợp lệ, resize/move chống va chạm và biên, remove/reset, giữ provider lạ,
-  size phải nằm trong Min/Max của descriptor.
+  size phải nằm trong Min/Max, kích thước ô động 4×5/5×6 và cột động.
+- `ModuleWidgetTests` (3): Notes đăng ký widget module, provider dùng `noteId`,
+  widget không xác định trả null.
+- `WidgetManifestTests` (3): manifest built-in Clock 3×4/Greeting 4×6, reader
+  từ chối manifest sai, reader đọc widget tùy biến.
 - `WidgetHostTests` (5, STA): render + activate Content, render lần hai không
   lỗi reparent, lỗi cô lập + retry, provider thiếu → Locked,
   deactivate/dispose.
@@ -594,7 +617,9 @@ QuickScan GUI test harness. QuickScan preview chưa an toàn vì view dùng các
 
 Baseline lịch sử ghi nhận 13/13 test ở commit `42860dc`, 14/14 khi thêm test
 overwrite; 1B/1C (2026-11-28) đạt **16/16**, 2A/2B (2026-11-28) đạt **23/23**,
-2C (2026-11-28) đạt **39/39**, 2D (2026-11-28) đạt **40/40** với Release build 0 warning/0 error.
+2C (2026-11-28) đạt **39/39**, 2D (2026-11-28) đạt **40/40**, manifest + kích thước
+ô động (2026-11-28) đạt **45/45**, tách `BizNext.Widgets` + module widget
+(2026-11-29) đạt **49/49** với Release build 0 warning/0 error.
 Đây là kết quả lần xác minh trước, không đại diện cho lần build/test mới nhất.
 Xem [docs/baseline.md](./docs/baseline.md).
 
@@ -638,7 +663,8 @@ xác minh đường dẫn settings/library/PDF.
 
 ## 10. Trạng thái công việc và ranh giới
 
-- Working branch được kiểm tra: `main`; HEAD `fbdbcf0` (2D + sửa treo settings).
+- Working branch được kiểm tra: `main`; HEAD `e1c9013` (2D + sửa treo settings).
+  Working tree chưa commit: widget manifest/ô động, kéo góc resize, tách settings.
 - Bước 0: baseline test bổ sung, `docs/baseline.md`, `docs/smoke-test.md`.
 - Bước 1A: Shell DI composition root; giữ module contract, đường dẫn, điều hướng.
 - Bước 1B (2026-11-28): sidebar/Dashboard data-driven từ catalog; metadata thêm
@@ -651,17 +677,26 @@ xác minh đường dẫn settings/library/PDF.
 - Bước 2B (2026-11-28): `WidgetDescriptor`/`WidgetInstance`/`DashboardLayout`
   (schema version), `IWidget` lifecycle, `WidgetOwnerKind`, `WidgetRegistry`,
   `DashboardLayoutStore` (JSON nguyên tử, giữ provider thiếu).
-- Bước 2C (2026-11-28): `DashboardView` (thư viện inline, lưới 4 cột, kéo-thả,
-  đổi cỡ/xóa, xác nhận, khôi phục), `WidgetHost`/`WidgetTile`
+- Bước 2C (2026-11-28): `DashboardView` (thư viện inline, lưới ô động, kéo-thả di
+  chuyển và kéo góc đổi cỡ, xác nhận, khôi phục), `WidgetHost`/`WidgetTile`
   (Loading/Content/Error/Locked, retry, cô lập lỗi, cache `InstanceId`),
-  `DashboardLayoutService` (chống va chạm, Min/Max size), 3 widget chuẩn
-  Clock/Shortcuts/Greeting, lưu atomic, file hỏng không ghi đè.
+  `DashboardLayoutService` (chống va chạm, Min/Max size, cột động), 3 widget chuẩn
+  Clock 4×5/Shortcuts 2×2/Greeting 5×6, lưu atomic, file hỏng không ghi đè.
 - Bước 2D (2026-11-28): `IModuleSettingsProvider`/`ModuleSettingsRegistry`,
-  `ModuleSettingsWindow` (Chung + module), nút cài đặt góc dưới phải, QuickScan
-  chuyển sang provider/view; widget kéo-thả bằng tiêu đề, bỏ nút điều hướng.
+  `DashboardSettingsWindow` cho Shell và `ModuleSettingsWindow` riêng cho module;
+  nút cài đặt module nhỏ trong status bar góc dưới phải; QuickScan chuyển sang
+  provider/view; widget kéo-thả bằng tiêu đề; manifest XML trong thư mục riêng và
+  kéo góc đổi cỡ trong min/max.
 - Bước 2D (2026-11-28) đã commit trên `main`; kèm sửa widget kẹt Loading và
-  deadlock khi mở cài đặt QuickScan. Nhánh `feature/notes` (`32a1d59`) có Notes
-  redesign + WPF-UI, không có trên `main`.
+  deadlock khi mở cài đặt QuickScan. Các thay đổi manifest/ô động/resize/settings
+  tách riêng hiện ở working tree, **chưa commit**. Nhánh `feature/notes`
+  (`32a1d59`) có Notes redesign + WPF-UI, không có trên `main`.
+- **Đã hoàn tất (2026-11-29):** tách `BizNext.Widgets`; module đăng ký widget;
+  `IWidget.View` là `object`; Notes có module widget; widget chỉ Min/Max; kéo di
+  chuyển bằng header; Dashboard lưới 12 cột responsive + scroll dọc; bỏ status
+  bar; nút cài đặt module ở header trên phải; header 64px.
+- **Tiếp theo (2026-11-30):** tách UI/design khỏi module/widget, chuẩn hóa
+  `UiSkin`/`SkinManager` cho Fluent/Modern/Compact/Glass.
 - Bước tiếp theo (cache nâng cao) chưa được duyệt; chỉ làm theo phạm vi người dùng
   duyệt. Xem [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md) và
   [PROJECT_TAICAUTRUC.md](./PROJECT_TAICAUTRUC.md).

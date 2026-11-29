@@ -1,12 +1,20 @@
 using BizNext.Contracts.Widgets;
-using BizNext.Infrastructure.Widgets;
+using BizNext.Widgets;
 
 namespace BizNext.Tests.Widgets;
 
 public sealed class DashboardLayoutServiceTests
 {
-    private static WidgetDescriptor Descriptor(string id, params WidgetSize[] sizes) =>
-        new(id, id, "test", "module", sizes);
+    private static WidgetSize Size(int columns, int rows) => new(columns, rows);
+
+    private static WidgetDescriptor Descriptor(
+        string id,
+        WidgetSize defaultSize,
+        WidgetSize minSize,
+        WidgetSize maxSize,
+        params WidgetSize[] supportedSizes) =>
+        new(id, id, "test", "module", defaultSize, supportedSizes,
+            minSize: minSize, maxSize: maxSize);
 
     private static WidgetRegistry Registry(params WidgetDescriptor[] descriptors) =>
         new(descriptors);
@@ -15,10 +23,12 @@ public sealed class DashboardLayoutServiceTests
     public void AddUsesFirstFreeSlotWithoutOverlap()
     {
         var service = new DashboardLayoutService(
-            Registry(Descriptor("a", WidgetSize.Small), Descriptor("b", WidgetSize.Wide)));
+            Registry(
+                Descriptor("a", Size(1, 1), Size(1, 1), Size(1, 1), Size(1, 1)),
+                Descriptor("b", Size(2, 1), Size(1, 1), Size(2, 1), Size(2, 1))));
 
-        var first = service.Add("a", WidgetSize.Small);
-        var second = service.Add("b", WidgetSize.Wide);
+        var first = service.Add("a", Size(1, 1));
+        var second = service.Add("b", Size(2, 1));
 
         Assert.True(first.Success);
         Assert.True(second.Success);
@@ -31,10 +41,11 @@ public sealed class DashboardLayoutServiceTests
     [Fact]
     public void AddRejectsUnknownWidgetAndUnsupportedSize()
     {
-        var service = new DashboardLayoutService(Registry(Descriptor("a", WidgetSize.Small)));
+        var service = new DashboardLayoutService(
+            Registry(Descriptor("a", Size(1, 1), Size(1, 1), Size(1, 1), Size(1, 1))));
 
-        Assert.False(service.Add("missing", WidgetSize.Small).Success);
-        Assert.False(service.Add("a", WidgetSize.Wide).Success);
+        Assert.False(service.Add("missing", Size(1, 1)).Success);
+        Assert.False(service.Add("a", Size(2, 1)).Success);
         Assert.Empty(service.Instances);
     }
 
@@ -42,15 +53,17 @@ public sealed class DashboardLayoutServiceTests
     public void ResizeAndMoveRejectOverlapAndBounds()
     {
         var service = new DashboardLayoutService(
-            Registry(Descriptor("a", WidgetSize.Small, WidgetSize.Wide), Descriptor("b", WidgetSize.Small)));
-        service.Add("a", WidgetSize.Small);
-        service.Add("b", WidgetSize.Small);
+            Registry(
+                Descriptor("a", Size(1, 1), Size(1, 1), Size(2, 1), Size(1, 1), Size(2, 1)),
+                Descriptor("b", Size(1, 1), Size(1, 1), Size(1, 1), Size(1, 1))));
+        service.Add("a", Size(1, 1));
+        service.Add("b", Size(1, 1));
         var first = service.Instances[0];
         var second = service.Instances[1];
 
-        Assert.False(service.Resize(first.InstanceId, WidgetSize.Wide).Success);
+        Assert.False(service.Resize(first.InstanceId, Size(2, 1)).Success);
         Assert.False(service.Move(second.InstanceId, 0, 0).Success);
-        Assert.False(service.Move(second.InstanceId, 0, 4).Success);
+        Assert.False(service.Move(second.InstanceId, 0, 12).Success);
         Assert.True(service.Move(second.InstanceId, 0, 1).Success);
         Assert.Equal(1, service.Instances[1].Column);
     }
@@ -58,13 +71,14 @@ public sealed class DashboardLayoutServiceTests
     [Fact]
     public void RemoveAndResetWork()
     {
-        var service = new DashboardLayoutService(Registry(Descriptor("a", WidgetSize.Small)));
-        var added = service.Add("a", WidgetSize.Small);
+        var service = new DashboardLayoutService(
+            Registry(Descriptor("a", Size(1, 1), Size(1, 1), Size(1, 1), Size(1, 1))));
+        var added = service.Add("a", Size(1, 1));
 
         Assert.True(service.Remove(added.Instance!.InstanceId).Success);
         Assert.Empty(service.Instances);
 
-        service.Add("a", WidgetSize.Small);
+        service.Add("a", Size(1, 1));
         service.Reset();
         Assert.Empty(service.Instances);
     }
@@ -72,28 +86,54 @@ public sealed class DashboardLayoutServiceTests
     [Fact]
     public void SizeMustStayWithinDescriptorBounds()
     {
-        var descriptor = new WidgetDescriptor(
-            "a", "A", "test", "module",
-            [WidgetSize.Small, WidgetSize.Wide],
-            WidgetOwnerKind.Module,
-            WidgetSize.Small,
-            WidgetSize.Wide);
+        var descriptor = Descriptor(
+            "a",
+            Size(1, 1),
+            Size(1, 1),
+            Size(2, 1),
+            Size(1, 1),
+            Size(2, 1));
         var service = new DashboardLayoutService(Registry(descriptor));
-        var added = service.Add("a", WidgetSize.Small);
+        var added = service.Add("a", Size(1, 1));
 
         Assert.True(added.Success);
-        Assert.False(service.Resize(added.Instance!.InstanceId, WidgetSize.Large).Success);
-        Assert.Equal(WidgetSize.Small, service.Instances[0].Size);
+        Assert.False(service.Resize(added.Instance!.InstanceId, Size(2, 2)).Success);
+        Assert.Equal(Size(1, 1), service.Instances[0].Size);
+    }
+
+    [Fact]
+    public void SupportsArbitraryCellSizesAndDynamicColumns()
+    {
+        var service = new DashboardLayoutService(
+            Registry(
+                Descriptor("clock", Size(4, 5), Size(2, 2), Size(6, 8), Size(4, 5)),
+                Descriptor("greeting", Size(5, 6), Size(3, 4), Size(6, 8), Size(5, 6))));
+
+        Assert.Equal(12, service.ColumnCount);
+        var clock = service.Add("clock", Size(4, 5));
+        var greeting = service.Add("greeting", Size(5, 6));
+
+        Assert.True(clock.Success);
+        Assert.True(greeting.Success);
+        Assert.Equal(Size(4, 5), clock.Instance!.Size);
+        Assert.Equal(Size(5, 6), greeting.Instance!.Size);
+        Assert.Equal(0, greeting.Instance.Row);
     }
 
     [Fact]
     public void ReplaceKeepsUnknownProviders()
     {
-        var service = new DashboardLayoutService(Registry(Descriptor("a", WidgetSize.Small)));
-        var unknown = new WidgetInstance("u-1", "widget.unknown", 0, 0, WidgetSize.Small,
+        var service = new DashboardLayoutService(
+            Registry(Descriptor("a", Size(1, 1), Size(1, 1), Size(1, 1), Size(1, 1))));
+        var unknown = new WidgetInstance(
+            "u-1",
+            "widget.unknown",
+            0,
+            0,
+            Size(1, 1),
             new Dictionary<string, string>());
 
-        service.Replace(new DashboardLayout(1, [unknown]));
+        service.Replace(new DashboardLayout(2, [unknown]));
 
         Assert.Single(service.Instances);
         Assert.Equal("widget.unknown", service.Instances[0].WidgetId);

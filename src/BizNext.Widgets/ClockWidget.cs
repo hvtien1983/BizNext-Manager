@@ -4,7 +4,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using BizNext.Contracts.Widgets;
 
-namespace BizNext.Shell.Widgets;
+namespace BizNext.Widgets;
 
 /// <summary>Đồng hồ dùng <see cref="TimeProvider"/> để test được; timer dừng khi ẩn.</summary>
 internal sealed class ClockWidget : IWidget
@@ -21,7 +21,7 @@ internal sealed class ClockWidget : IWidget
 
         _view.HorizontalAlignment = HorizontalAlignment.Center;
         _view.VerticalAlignment = VerticalAlignment.Center;
-        _view.FontSize = instance.Size is WidgetSize.Small ? 20 : 32;
+        _view.FontSize = instance.Size.Columns <= 1 ? 20 : 32;
         _view.FontWeight = FontWeights.Bold;
         _view.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimaryBrush");
         View = _view;
@@ -31,7 +31,7 @@ internal sealed class ClockWidget : IWidget
 
     public WidgetDescriptor Descriptor { get; }
 
-    public FrameworkElement View { get; }
+    public object View { get; }
 
     internal bool IsTimerRunning => _timer is { IsEnabled: true };
 

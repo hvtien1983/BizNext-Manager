@@ -3,9 +3,9 @@ using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using BizNext.Contracts.Widgets;
-using BizNext.Infrastructure.Widgets;
+using BizNext.Widgets;
 
-namespace BizNext.Shell.Widgets;
+namespace BizNext.Widgets;
 
 /// <summary>
 /// Home Dashboard: thư viện widget, lưới cố định và lưu/khôi phục bố cục.
@@ -104,7 +104,7 @@ public sealed partial class DashboardView : UserControl
             return;
         }
 
-        var size = descriptor.SupportedSizes.Count > 0 ? descriptor.SupportedSizes[0] : WidgetSize.Small;
+        var size = descriptor.DefaultSize;
         Change(() => _service.Add(descriptor.Id, size));
     }
 
@@ -145,8 +145,8 @@ public sealed partial class DashboardView : UserControl
     private void WireTile(WidgetTile tile)
     {
         tile.DragEnded += (instance, position) => EndDrag(tile, instance, position);
-        tile.ResizeRequested += instance => ResizeTile(instance);
-        tile.RemoveRequested += instance => RemoveTile(instance);
+        tile.ResizeRequested += ResizeTile;
+        tile.RemoveRequested += RemoveTile;
     }
 
     private void EndDrag(WidgetTile tile, WidgetInstance instance, Point position)
@@ -157,33 +157,27 @@ public sealed partial class DashboardView : UserControl
         }
 
         var point = tile.TranslatePoint(position, grid);
-        var cellWidth = grid.ActualWidth / WidgetGridMetrics.Columns;
-        const double cellHeight = 104;
+        var columnCount = Math.Max(1, grid.ColumnDefinitions.Count);
+        var cellWidth = grid.ActualWidth / columnCount;
+        var cellHeight = WidgetGridMetrics.CellHeight;
         var column = (int)Math.Floor(point.X / cellWidth);
         var row = (int)Math.Floor(point.Y / cellHeight);
         Change(() => _service.Move(instance.InstanceId, row, column));
     }
 
-    private void ResizeTile(WidgetInstance instance)
+    private void ResizeTile(WidgetInstance instance, WidgetSize size)
     {
-        if (!_registry.TryGet(instance.WidgetId, out var descriptor) || descriptor.SupportedSizes.Count == 0)
+        var result = _service.Resize(instance.InstanceId, size);
+        if (!result.Success)
         {
+            ShowWarning(result.Error ?? "Không thực hiện được thay đổi.");
+            Render();
             return;
         }
 
-        var sizes = descriptor.SupportedSizes;
-        var current = 0;
-        for (var index = 0; index < sizes.Count; index++)
-        {
-            if (sizes[index] == instance.Size)
-            {
-                current = index;
-                break;
-            }
-        }
-
-        var next = sizes[(current + 1) % sizes.Count];
-        Change(() => _service.Resize(instance.InstanceId, next));
+        ClearWarning();
+        _ = SaveCoreAsync();
+        Render();
     }
 
     private void RemoveTile(WidgetInstance instance)

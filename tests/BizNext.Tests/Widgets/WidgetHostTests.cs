@@ -1,18 +1,38 @@
 using System.Windows;
 using System.Windows.Controls;
 using BizNext.Contracts.Widgets;
-using BizNext.Infrastructure.Widgets;
-using BizNext.Shell.Widgets;
+using BizNext.Widgets;
 
 namespace BizNext.Tests.Widgets;
 
 public sealed class WidgetHostTests
 {
     private static WidgetDescriptor Descriptor(string id) =>
-        new(id, id, "test", "module", [WidgetSize.Small, WidgetSize.Wide]);
+        new(id, id, "test", "module",
+            WidgetSize.Small,
+            [WidgetSize.Small, WidgetSize.Wide],
+            minSize: WidgetSize.Small,
+            maxSize: WidgetSize.Wide);
 
     private static WidgetInstance Instance(string id, string widgetId) =>
         new(id, widgetId, 0, 0, WidgetSize.Small, new Dictionary<string, string>());
+
+    [Fact]
+    public void ModuleWidgetIsLockedWhenModuleUnavailable()
+    {
+        var state = default(WidgetCardState);
+        RunSta(() =>
+        {
+            var widget = new FakeWidget(Descriptor("a"));
+            var providers = new WidgetProviderRegistry([new FakeProvider("a", () => widget)]);
+            var registry = new WidgetRegistry([Descriptor("a")]);
+            var host = new WidgetHost(providers, registry, _ => false);
+            host.Render([Instance("i-1", "a")]);
+            state = host.GetState("i-1");
+        });
+
+        Assert.Equal(WidgetCardState.Locked, state);
+    }
 
     private static void RunSta(Action action)
     {
@@ -153,7 +173,7 @@ public sealed class WidgetHostTests
     {
         public WidgetDescriptor Descriptor { get; } = descriptor;
 
-        public FrameworkElement View { get; } = new TextBlock();
+        public object View { get; } = new TextBlock();
 
         public bool ThrowOnActivate { get; set; }
 

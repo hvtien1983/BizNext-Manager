@@ -9,7 +9,7 @@ using BizNext.Contracts.Models;
 using BizNext.Contracts.Theming;
 using BizNext.Infrastructure.Modules;
 using BizNext.Infrastructure.Settings;
-using BizNext.Shell.Widgets;
+using BizNext.Widgets;
 
 namespace BizNext.Shell;
 
@@ -95,30 +95,27 @@ public partial class MainWindow : Window
 
     private void OpenDashboardSettings_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new ModuleSettingsWindow(
-            _settingsStore,
-            _settings,
-            _themeService,
-            _settingsRegistry)
+        var dialog = new DashboardSettingsWindow(_settings.Theme ?? ThemePreference.Light)
         {
             Owner = this
         };
-        dialog.ShowDialog();
+        if (dialog.ShowDialog() == true && dialog.SelectedTheme is { } theme)
+        {
+            _themeService.Apply(theme);
+            _settings.Theme = theme;
+            _ = SaveSettingsAsync();
+        }
     }
 
     private void OpenModuleSettings_Click(object sender, RoutedEventArgs e)
     {
-        if (_navigation.SelectedModuleId is not { } moduleId)
+        if (_navigation.SelectedModuleId is not { } moduleId ||
+            !_settingsRegistry.TryGet(moduleId, out var provider))
         {
             return;
         }
 
-        var dialog = new ModuleSettingsWindow(
-            _settingsStore,
-            _settings,
-            _themeService,
-            _settingsRegistry,
-            moduleId)
+        var dialog = new ModuleSettingsWindow(provider)
         {
             Owner = this
         };

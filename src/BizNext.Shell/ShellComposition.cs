@@ -7,14 +7,13 @@ using BizNext.Contracts.Widgets;
 using BizNext.Infrastructure.Modules;
 using BizNext.Infrastructure.Settings;
 using BizNext.Infrastructure.Storage;
-using BizNext.Infrastructure.Widgets;
+using BizNext.Widgets;
 using BizNext.Modules.Notes;
 using BizNext.Modules.QuickScan;
 using BizNext.Modules.QuickScan.Models;
 using BizNext.Modules.QuickScan.Services;
 using BizNext.Modules.WeatherCalendar;
 using BizNext.Shell.Theming;
-using BizNext.Shell.Widgets;
 using Microsoft.Extensions.DependencyInjection;
 using ScanDevice.Services;
 
@@ -34,7 +33,18 @@ internal static class ShellComposition
         services.AddSingleton(shellSettingsStore);
         services.AddSingleton(shellSettings);
         services.AddSingleton(TimeProvider.System);
-        services.AddSingleton(_ => new WidgetRegistry(BuiltInWidgets.Descriptors));
+        var modules = new List<IBizNextModule>
+        {
+            new QuickScanModule(quickScanSettings, quickScanSettingsLoadError),
+            new NotesModule(),
+            new WeatherCalendarModule()
+        };
+        var widgetDescriptors = BuiltInWidgets.Descriptors
+            .Concat(modules.SelectMany(module => module.WidgetDescriptors))
+            .Concat(WidgetManifestCatalog.LoadFromDirectory(
+                Path.Combine(AppContext.BaseDirectory, "Widgets")))
+            .ToList();
+        services.AddSingleton(new WidgetRegistry(widgetDescriptors));
         services.AddSingleton<IWidgetProvider>(provider =>
             new ClockWidgetProvider(provider.GetRequiredService<TimeProvider>()));
         services.AddSingleton<IWidgetProvider>(provider =>
@@ -42,9 +52,25 @@ internal static class ShellComposition
         services.AddSingleton<IWidgetProvider>(provider => new ModuleShortcutsWidgetProvider(
             provider.GetRequiredService<ModuleCatalog>(),
             provider.GetRequiredService<ModuleNavigationService>()));
+        foreach (var module in modules)
+        {
+            foreach (var descriptor in module.WidgetDescriptors)
+            {
+                var provider = module.CreateWidgetProvider(descriptor.Id);
+                if (provider is not null)
+                {
+                    services.AddSingleton(provider);
+                }
+            }
+        }
+
         services.AddSingleton<WidgetProviderRegistry>();
         services.AddSingleton<DashboardLayoutService>();
-        services.AddSingleton<WidgetHost>();
+        services.AddSingleton(provider => new WidgetHost(
+            provider.GetRequiredService<WidgetProviderRegistry>(),
+            provider.GetRequiredService<WidgetRegistry>(),
+            moduleId => modules.Any(module =>
+                string.Equals(module.Metadata.Id, moduleId, StringComparison.OrdinalIgnoreCase))));
         services.AddSingleton<DashboardView>();
         services.AddSingleton(provider => new DashboardLayoutStore(
             provider.GetRequiredService<JsonFileStorage>(),
@@ -74,10 +100,11 @@ internal static class ShellComposition
             provider.GetRequiredService<JsonApplicationSettingsStore>(),
             provider.GetRequiredService<JsonScannerConfigStore>()));
         services.AddSingleton<ModuleSettingsRegistry>();
-        services.AddSingleton<IBizNextModule>(
-            _ => new QuickScanModule(quickScanSettings, quickScanSettingsLoadError));
-        services.AddSingleton<IBizNextModule, NotesModule>();
-        services.AddSingleton<IBizNextModule, WeatherCalendarModule>();
+        foreach (var module in modules)
+        {
+            services.AddSingleton(module);
+        }
+
         services.AddSingleton<ModuleCatalog>();
         services.AddSingleton<ModuleNavigationService>();
         services.AddSingleton<ModuleViewHost>();

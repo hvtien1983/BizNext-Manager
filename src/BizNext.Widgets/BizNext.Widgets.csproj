@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <OutputType>Library</OutputType>
+    <RootNamespace>BizNext.Widgets</RootNamespace>
+    <AssemblyName>BizNext.Widgets</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="BizNext.Tests" />
+    <ProjectReference Include="..\BizNext.Contracts\BizNext.Contracts.csproj" />
+    <ProjectReference Include="..\BizNext.Infrastructure\BizNext.Infrastructure.csproj" />
+    <ProjectReference Include="..\BizNext.DesignSystem\BizNext.DesignSystem.csproj" />
+    <EmbeddedResource Include="Widgets\Clock\widget.xml" />
+    <EmbeddedResource Include="Widgets\Greeting\widget.xml" />
+    <EmbeddedResource Include="Widgets\Shortcuts\widget.xml" />
+  </ItemGroup>
+
+</Project>

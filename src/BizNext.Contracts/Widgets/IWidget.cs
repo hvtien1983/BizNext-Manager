@@ -1,17 +1,15 @@
-using System.Windows;
-
 namespace BizNext.Contracts.Widgets;
 
 /// <summary>
-/// Vòng đời một widget do module hoặc Shell cung cấp. Host (2C) chịu trách
-/// nhiệm gọi Activate/Refresh/Deactivate/Dispose, cô lập lỗi và hủy tác vụ
-/// khi Home bị ẩn hoặc widget bị gỡ.
+/// Vòng đời một widget do module hoặc Shell cung cấp. Host chịu trách nhiệm gọi
+/// Activate/Refresh/Deactivate/Dispose, cô lập lỗi và hủy tác vụ khi Home bị ẩn.
+/// View là object để contract không phụ thuộc WPF; host WPF sẽ cast sang FrameworkElement.
 /// </summary>
 public interface IWidget : IDisposable
 {
     WidgetDescriptor Descriptor { get; }
 
-    FrameworkElement View { get; }
+    object View { get; }
 
     Task ActivateAsync(CancellationToken cancellationToken = default);
 

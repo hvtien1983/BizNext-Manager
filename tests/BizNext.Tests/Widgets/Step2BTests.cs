@@ -2,7 +2,7 @@ using System.IO;
 using System.Text.Json;
 using BizNext.Contracts.Widgets;
 using BizNext.Infrastructure.Storage;
-using BizNext.Infrastructure.Widgets;
+using BizNext.Widgets;
 using BizNext.Tests.TestSupport;
 
 namespace BizNext.Tests.Widgets;
@@ -11,6 +11,7 @@ public sealed class Step2BTests
 {
     private static WidgetDescriptor Descriptor(string id) =>
         new(id, id.ToUpperInvariant(), "status", "notes",
+            WidgetSize.Small,
             [WidgetSize.Small, WidgetSize.Wide]);
 
     [Fact]
@@ -34,7 +35,9 @@ public sealed class Step2BTests
         Assert.Equal(WidgetSize.Large, Descriptor("weather").MaxSize);
         var standalone = new WidgetDescriptor(
             "clock", "Đồng hồ", "clock", string.Empty,
-            new[] { WidgetSize.Small }, WidgetOwnerKind.Standalone);
+            WidgetSize.Small,
+            [WidgetSize.Small],
+            WidgetOwnerKind.Standalone);
         Assert.Equal(WidgetOwnerKind.Standalone, standalone.Owner);
     }
 
@@ -49,14 +52,14 @@ public sealed class Step2BTests
         Assert.Same(DashboardLayout.Empty, empty);
 
         var layout = new DashboardLayout(
-            1,
+            2,
             [new WidgetInstance("i-1", "weather", 0, 0, WidgetSize.Wide,
                 new Dictionary<string, string> { ["city"] = "Hanoi" })]);
 
         await store.SaveAsync(layout);
 
         var loaded = await store.LoadAsync();
-        Assert.Equal(1, loaded.Version);
+        Assert.Equal(2, loaded.Version);
         var instance = Assert.Single(loaded.Instances);
         Assert.Equal("weather", instance.WidgetId);
         Assert.Equal(WidgetSize.Wide, instance.Size);
@@ -78,11 +81,26 @@ public sealed class Step2BTests
     }
 
     [Fact]
+    public async Task LayoutStoreMigratesLegacyEnumSize()
+    {
+        using var temp = new TemporaryDirectory();
+        var path = Path.Combine(temp.Path, "dashboard-layout.json");
+        await File.WriteAllTextAsync(
+            path,
+            "{\"Version\":1,\"Instances\":[{\"InstanceId\":\"i\",\"WidgetId\":\"w\",\"Row\":0,\"Column\":0,\"Size\":1,\"Settings\":{}}]}");
+        var store = new DashboardLayoutStore(new JsonFileStorage(), path);
+
+        var loaded = await store.LoadAsync();
+
+        Assert.Equal(WidgetSize.Wide, Assert.Single(loaded.Instances).Size);
+    }
+
+    [Fact]
     public async Task LayoutStoreRejectsNewerSchemaVersion()
     {
         using var temp = new TemporaryDirectory();
         var path = Path.Combine(temp.Path, "dashboard-layout.json");
-        await File.WriteAllTextAsync(path, "{\"Version\":2,\"Instances\":[]}");
+        await File.WriteAllTextAsync(path, "{\"Version\":3,\"Instances\":[]}");
         var store = new DashboardLayoutStore(new JsonFileStorage(), path);
 
         var error = await Assert.ThrowsAsync<InvalidDataException>(() => store.LoadAsync());

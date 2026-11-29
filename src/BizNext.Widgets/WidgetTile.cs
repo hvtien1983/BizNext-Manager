@@ -6,12 +6,13 @@ using System.Windows.Media;
 using BizNext.Contracts.Widgets;
 using BizNext.DesignSystem.Components;
 
-namespace BizNext.Shell.Widgets;
+namespace BizNext.Widgets;
 
-/// <summary>Một ô Dashboard: WidgetCard + toolbar đổi cỡ/xóa; kéo thả bằng tiêu đề.</summary>
+/// <summary>Một ô Dashboard: WidgetCard + toolbar Min/Max/xóa; kéo thả bằng tiêu đề.</summary>
 internal sealed class WidgetTile : Grid
 {
     private readonly WidgetCard _card;
+    private FrameworkElement? _headerElement;
     private Point _dragStart;
     private bool _dragging;
 
@@ -29,6 +30,8 @@ internal sealed class WidgetTile : Grid
             VerticalAlignment = VerticalAlignment.Stretch
         };
         _card.SetResourceReference(FrameworkElement.StyleProperty, "WidgetCard");
+        _card.ApplyTemplate();
+        _headerElement = _card.Template?.FindName("HeaderPanel", _card) as FrameworkElement;
 
         Children.Add(_card);
         Children.Add(BuildToolbar());
@@ -38,11 +41,13 @@ internal sealed class WidgetTile : Grid
         MouseLeftButtonUp += OnMouseLeftButtonUp;
     }
 
-    public WidgetInstance Instance { get; }
+    public WidgetInstance Instance { get; private set; }
 
     public WidgetDescriptor Descriptor { get; }
 
     internal WidgetCardState State => _card.State;
+
+    internal void UpdateInstance(WidgetInstance instance) => Instance = instance;
 
     public event Action<WidgetInstance, Point>? DragStarted;
 
@@ -50,7 +55,7 @@ internal sealed class WidgetTile : Grid
 
     public event Action<WidgetInstance, Point>? DragEnded;
 
-    public event Action<WidgetInstance>? ResizeRequested;
+    public event Action<WidgetInstance, WidgetSize>? ResizeRequested;
 
     public event Action<WidgetInstance>? RemoveRequested;
 
@@ -66,7 +71,7 @@ internal sealed class WidgetTile : Grid
 
     private void OnPreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        if (IsOverButton(e.OriginalSource))
+        if (!IsOverHeader(e.OriginalSource) || IsOverButton(e.OriginalSource))
         {
             return;
         }
@@ -120,6 +125,27 @@ internal sealed class WidgetTile : Grid
         return false;
     }
 
+    private bool IsOverHeader(object? source)
+    {
+        if (_headerElement is null)
+        {
+            return false;
+        }
+
+        var current = source as DependencyObject;
+        while (current is not null)
+        {
+            if (ReferenceEquals(current, _headerElement))
+            {
+                return true;
+            }
+
+            current = VisualTreeHelper.GetParent(current);
+        }
+
+        return false;
+    }
+
     private FrameworkElement BuildToolbar()
     {
         var panel = new StackPanel
@@ -130,7 +156,11 @@ internal sealed class WidgetTile : Grid
             Margin = new Thickness(8)
         };
 
-        AddToolButton(panel, "⤢", "Đổi kích thước", () => ResizeRequested?.Invoke(Instance));
+        if (Descriptor.Resizable && Descriptor.MinSize != Descriptor.MaxSize)
+        {
+            AddToolButton(panel, "⤢", "Min/Max", ToggleMinMax);
+        }
+
         AddToolButton(panel, "✕", "Xóa widget", () => RemoveRequested?.Invoke(Instance));
 
         return new Border
@@ -144,6 +174,14 @@ internal sealed class WidgetTile : Grid
             Margin = new Thickness(8),
             Child = panel
         };
+    }
+
+    private void ToggleMinMax()
+    {
+        var target = Instance.Size == Descriptor.MinSize
+            ? Descriptor.MaxSize
+            : Descriptor.MinSize;
+        ResizeRequested?.Invoke(Instance, target);
     }
 
     private static void AddToolButton(Panel panel, string glyph, string name, Action click)

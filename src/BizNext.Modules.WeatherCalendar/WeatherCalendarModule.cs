@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using BizNext.Contracts;
 using BizNext.Contracts.Models;
+using BizNext.Contracts.Widgets;
 
 namespace BizNext.Modules.WeatherCalendar;
 
@@ -18,6 +19,10 @@ public sealed class WeatherCalendarModule : IBizNextModule
     };
 
     public FrameworkElement CreateView() => new WeatherCalendarModuleView();
+
+    public IReadOnlyList<WidgetDescriptor> WidgetDescriptors { get; } = [];
+
+    public IWidgetProvider? CreateWidgetProvider(string widgetId) => null;
 }
 
 internal sealed class WeatherCalendarModuleView : UserControl

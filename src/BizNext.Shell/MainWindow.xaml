@@ -147,39 +147,44 @@
 
         <Grid Grid.Column="1">
             <Grid.RowDefinitions>
-                <RowDefinition Height="72" />
+                <RowDefinition Height="64" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
             <Border Background="{DynamicResource SurfaceHeaderBrush}"
                     BorderBrush="{DynamicResource BorderSubtleBrush}"
                     BorderThickness="0,0,0,1">
-                <Grid Margin="28,0">
+                <Grid Margin="20,0">
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock x:Name="ShellPageTitle"
                                    Text="Dashboard"
-                                   FontSize="18"
+                                   FontSize="16"
                                    FontWeight="Bold" />
                         <TextBlock x:Name="ShellPageSubtitle"
                                    Text="Tập trung các tiện ích bạn cần mỗi ngày."
-                                   Margin="0,3,0,0"
+                                   Margin="0,2,0,0"
                                    FontSize="{StaticResource CompactCaptionFontSize}"
                                    Foreground="{DynamicResource TextMutedBrush}" />
                     </StackPanel>
+                    <Button x:Name="ModuleSettingsButton"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Width="26"
+                            Height="24"
+                            MinWidth="0"
+                            MinHeight="0"
+                            Padding="0"
+                            Margin="0"
+                            Visibility="Collapsed"
+                            Click="OpenModuleSettings_Click"
+                            AutomationProperties.Name="Cài đặt tiện ích"
+                            ToolTip="Cài đặt tiện ích"
+                            Style="{StaticResource Fluent.Button.Secondary}">
+                        <TextBlock Text="⚙" FontSize="12" />
+                    </Button>
                 </Grid>
             </Border>
 
             <ContentControl x:Name="ContentHost" Grid.Row="1" />
-            <Button x:Name="ModuleSettingsButton"
-                    Grid.Row="1"
-                    HorizontalAlignment="Right"
-                    VerticalAlignment="Bottom"
-                    Margin="0,0,18,18"
-                    Visibility="Collapsed"
-                    Click="OpenModuleSettings_Click"
-                    AutomationProperties.Name="Cài đặt tiện ích"
-                    Style="{StaticResource Fluent.Button.Secondary}">
-                <TextBlock Text="⚙  Cài đặt" />
-            </Button>
         </Grid>
     </Grid>
 </Window>

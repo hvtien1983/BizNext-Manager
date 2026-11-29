@@ -69,12 +69,17 @@ public sealed class RealUserUiSmokeTests
             ((InvokePattern)settingsButton.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
             Thread.Sleep(800);
 
-            var settingsWindow = AutomationElement.RootElement.FindFirst(
-                TreeScope.Descendants,
-                new PropertyCondition(AutomationElement.NameProperty, "Cài đặt BizNext Manager"))
-                ?? throw new InvalidOperationException("Không mở được cửa sổ cài đặt.");
+            var settingsWindow = FindWindowByName("Cài đặt QuickScan")
+                                 ?? throw new InvalidOperationException("Không mở được cửa sổ cài đặt tiện ích.");
             var windowPattern = (WindowPattern)settingsWindow.GetCurrentPattern(WindowPattern.Pattern);
             windowPattern.Close();
+            Thread.Sleep(500);
+
+            ClickByName(window, "Cài đặt BizNext Manager");
+            Thread.Sleep(800);
+            var shellSettingsWindow = FindWindowByName("Cài đặt BizNext Manager")
+                                      ?? throw new InvalidOperationException("Không mở được cửa sổ cài đặt Shell.");
+            ((WindowPattern)shellSettingsWindow.GetCurrentPattern(WindowPattern.Pattern)).Close();
         }
         finally
         {
@@ -111,6 +116,13 @@ public sealed class RealUserUiSmokeTests
 
         throw new InvalidOperationException("Không thấy cửa sổ BizNext Manager.");
     }
+
+    private static AutomationElement? FindWindowByName(string name) =>
+        AutomationElement.RootElement.FindFirst(
+            TreeScope.Descendants,
+            new AndCondition(
+                new PropertyCondition(AutomationElement.NameProperty, name),
+                new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Window)));
 
     private static AutomationElement? FindByName(AutomationElement root, string name) =>
         root.FindFirst(

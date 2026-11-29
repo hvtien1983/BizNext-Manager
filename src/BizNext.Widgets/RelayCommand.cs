@@ -1,6 +1,6 @@
 using System.Windows.Input;
 
-namespace BizNext.Shell.Widgets;
+namespace BizNext.Widgets;
 
 internal sealed class RelayCommand(Action execute) : ICommand
 {

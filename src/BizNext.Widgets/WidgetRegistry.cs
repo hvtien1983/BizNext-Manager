@@ -1,4 +1,4 @@
-namespace BizNext.Infrastructure.Widgets;
+namespace BizNext.Widgets;
 
 /// <summary>
 /// Danh mục các loại widget mà các module đã đăng ký.
