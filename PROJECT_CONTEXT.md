@@ -3,7 +3,20 @@
 > Living handoff: cập nhật tài liệu này khi kiến trúc, hành vi hoặc trạng thái
 > dự án thay đổi. Lần đối chiếu mã nguồn gần nhất: **2026-11-29**.
 
-## Important architectural direction — tách UI/design khỏi phần mềm
+## Architectural direction — Mở rộng bằng gói cài đặt (ADR-001, 2026-11-29)
+
+- Chỉ chủ dự án phát triển module/widget/theme, nhưng mỗi thứ phải là project độc lập, đóng gói thành gói (.bizpkg),
+  cài vào Dashboard từ file hoặc tải từ Store của Dashboard (Store làm sau khi có server).
+- Hợp đồng công khai, có version: BizNext.Contracts (không WPF), semantic resource keys của DesignSystem, schema manifest.
+  Mọi thứ khác là nội bộ.
+- Module/widget chỉ tham chiếu Contracts và resource key. Host cung cấp DesignSystem, theme, dịch vụ DI.
+- Module/widget có sẵn là gói đi kèm (bundled), dùng cùng cơ chế manifest.
+- Theme pack là dữ liệu (token), không chứa mã.
+- Chỉ nạp gói đã ký bằng khóa của dự án. Nạp khi khởi động. Cài/gỡ/cập nhật áp dụng sau khi khởi động lại.
+- Dữ liệu người dùng của module tách khỏi gói: gỡ gói không xóa dữ liệu.
+- Chưa làm: loader, installer, Store. Làm sau Chặng A theo lộ trình: spike -> loader -> installer -> theme pack -> SDK -> Store.
+
+<!-- ## Important architectural direction — tách UI/design khỏi phần mềm
 
 Đây là nguyên tắc quan trọng, áp dụng cho các bước phát triển sau:
 
@@ -19,7 +32,7 @@
   host cấp; mọi skin (Fluent/Modern/Compact/Glass) là resource pack riêng.
 - Code hiện tại là trạng thái chuyển tiếp: QuickScan và một số view còn tham
   chiếu `BizNext.DesignSystem`/`Fluent.*`. Hướng refactor là loại phụ thuộc này
-  dần, không phá vỡ hành vi hiện tại.
+  dần, không phá vỡ hành vi hiện tại. -->
 
 ## Đã hoàn tất — 2026-11-29
 
