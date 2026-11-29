@@ -48,6 +48,7 @@ hay di trú dữ liệu nếu chưa được yêu cầu hoặc phê duyệt.
 | P1 (2026-11-29) | `WidgetManagerWindow` liệt kê từng instance cùng `WidgetId` thành thẻ riêng; thêm test multi-instance. Build 0/0, test 55/55, smoke pass. |
 | P2 (2026-11-29) | `UiSkin`/`SkinManager` 4 skin Fluent/Modern/Compact/Glass; Shell settings lưu `Skin`; theme chèn trước skin. Build 0/0, test 55/55, smoke pass. |
 | P3.1 (2026-11-29) | QuickScan bỏ ProjectReference DesignSystem, dùng trực tiếp Material.Icons.WPF; vẫn dùng resource `Fluent.*` từ Shell host. Build 0/0, test 55/55, smoke pass. |
+| P3.2 (2026-11-29) | Notes/Weather bỏ ProjectReference DesignSystem; placeholder view không dùng type DesignSystem. Build 0/0, test 55/55, smoke pass. |
 | Tiếp theo (2026-11-30) | Tách UI/design khỏi module/widget; chuẩn hóa `UiSkin`/`SkinManager` cho Fluent/Modern/Compact/Glass. |
 
 Build baseline là build tăng dần; số cảnh báo chỉ phản ánh lượt build đó.
