@@ -29,4 +29,8 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\BizNext.PluginSample\BizNext.PluginSample.csproj" />
+  </ItemGroup>
+
 </Project>

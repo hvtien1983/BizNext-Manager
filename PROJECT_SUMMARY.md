@@ -21,8 +21,12 @@
 > `DynamicResource` + converter cục bộ; thêm `ArchitectureTests`. Build 0/0,
 > test 61/61, OS smoke pass.
 >
-> **Tiếp theo (2026-11-30):** kiểm tra plugin drop-in thật (assembly ngoài +
-> manifest) và widget contract không WPF; chuẩn hóa `UiSkin`/`SkinManager` còn lại.
+> **P3.4 (2026-11-29):** `BizNext.PluginSample` chỉ reference Contracts; test copy
+> assembly + `modules.json` vào temp và nạp bằng `PluginModuleLoader`; view WPF tạo
+> được. Build 0/0, test 62/62.
+>
+> **Tiếp theo (2026-11-30):** xác nhận widget contract không WPF/adapter host;
+> chuẩn hóa `UiSkin`/`SkinManager` còn lại.
 
 > **NGUYÊN TẮC QUAN TRỌNG — tách UI/design khỏi phần mềm.** Module/widget không
 > được phụ thuộc WPF/DesignSystem/Shell; third-party chỉ cần drop-in assembly +
@@ -205,13 +209,18 @@ src/
 ```text
 tests/
 ├── BizNext.Tests/
+│   ├── ArchitectureTests.cs
 │   ├── Infrastructure/JsonFileStorageTests.cs
 │   ├── Integration/WpfCompositionTests.cs
+│   ├── Modules/PluginDropInTests.cs
 │   ├── Modules/QuickScanTests.cs
 │   ├── Shell/ModuleNavigationTests.cs
 │   └── TestSupport/
 │       ├── TemporaryDirectory.cs
 │       └── TestModule.cs
+├── BizNext.PluginSample/
+│   ├── SampleModule.cs
+│   └── BizNext.PluginSample.csproj
 └── BizNext.TestHost/
     ├── App.xaml(.cs)
     ├── MainWindow.xaml(.cs)
@@ -219,7 +228,7 @@ tests/
     └── AssemblyInfo.cs
 ```
 
-Tại thời điểm kiểm kê, dưới `src/` và `tests/` có 12 project `.csproj`, gồm
+Tại thời điểm kiểm kê, dưới `src/` và `tests/` có 13 project `.csproj`, gồm
 `BizNext.Widgets` và các file widget contract/params/thumb. Đây là thống kê cấu
 trúc, không bao gồm output build và không phải API cố định.
 
@@ -654,8 +663,8 @@ Baseline lịch sử ghi nhận 13/13 test ở commit `42860dc`, 14/14 khi thêm
 overwrite; 1B/1C (2026-11-28) đạt **16/16**, 2A/2B (2026-11-28) đạt **23/23**,
 2C (2026-11-28) đạt **39/39**, 2D (2026-11-28) đạt **40/40**, manifest + kích thước
 ô động (2026-11-28) đạt **45/45**, tách `BizNext.Widgets` + module widget
-(2026-11-29) đạt **57/57**, P3.3 tách contract/host đạt **61/61** với Release
-build 0 warning/0 error.
+(2026-11-29) đạt **57/57**, P3.3 tách contract/host đạt **61/61**, P3.4 plugin
+drop-in đạt **62/62** với Release build 0 warning/0 error.
 Đây là kết quả lần xác minh trước, không đại diện cho lần build/test mới nhất.
 Xem [docs/baseline.md](./docs/baseline.md).
 
@@ -763,6 +772,8 @@ xác minh đường dẫn settings/library/PDF.
   trả `object`; Contracts/Infrastructure bỏ `UseWPF`; `ModuleViewHost` chuyển sang
   Shell; QuickScan dùng `DynamicResource` + converter cục bộ; thêm
   `ArchitectureTests`; test 61/61.
+- **P3.4 (2026-11-29):** `BizNext.PluginSample` chỉ reference Contracts; test nạp
+  assembly ngoài + manifest bằng `PluginModuleLoader`; view WPF tạo được; test 62/62.
 - **Material.Icons.WPF (2026-11-29):** thay emoji/glyph ở sidebar, module, widget,
   toolbar Min/Max/Xoá, QuickScan, PDF viewer và trạng thái bằng `MaterialIcon`;
   module metadata dùng tên enum Material; fallback `ViewDashboardOutline`.

@@ -56,7 +56,8 @@ hay di trú dữ liệu nếu chưa được yêu cầu hoặc phê duyệt.
 | P6.2 (2026-11-29) | `ShellNavigation` Expanded/Collapsed/Hidden + auto-responsive + hamburger; TopBar/Overlay/nested chưa hoàn thiện. Build 0/0, test 57/57, smoke pass. |
 | P7 (2026-11-29) | `ThemePreference.HighContrast` + `HighContrastTheme.xaml`; skin không ghi đè HighContrast; xoá 2 theme trùng trong Shell. Build 0/0, test 57/57, smoke pass. |
 | P3.3 (2026-11-29) | Tách triệt để: `IBizNextModule`/`IModuleSettingsProvider.CreateView()` trả `object`; Contracts/Infrastructure bỏ `UseWPF`; `ModuleViewHost` chuyển sang Shell; QuickScan dùng `DynamicResource` + converter cục bộ; thêm `ArchitectureTests`. Build 0/0, test 61/61, smoke pass. |
-| Tiếp theo (2026-11-30) | Kiểm tra plugin drop-in thật (assembly ngoài + manifest) và widget contract không WPF; chuẩn hóa `UiSkin`/`SkinManager` còn lại. |
+| P3.4 (2026-11-29) | Plugin drop-in: `BizNext.PluginSample` chỉ reference Contracts; test copy assembly + `modules.json` vào temp và nạp bằng `PluginModuleLoader`; view WPF tạo được. Build 0/0, test 62/62. |
+| Tiếp theo (2026-11-30) | Kiểm tra widget contract không WPF/adapter host; chuẩn hóa `UiSkin`/`SkinManager` còn lại. |
 
 Build baseline là build tăng dần; số cảnh báo chỉ phản ánh lượt build đó.
 Smoke test là kết quả người dùng cung cấp, không phải toàn bộ đều được xác minh

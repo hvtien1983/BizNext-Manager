@@ -60,7 +60,9 @@ To add a module, create a WPF class library referencing `BizNext.Contracts`
 with `object CreateView()`, register it in `BizNext.Shell`, add a navigation
 entry, and add its project to `BizNext-Manager.sln`. Shared styles are resolved
 at runtime through `DynamicResource`; a module must not require a shared
-`StaticResource` to parse.
+`StaticResource` to parse. `tests/BizNext.PluginSample` is a minimal external
+assembly used by `PluginDropInTests` to verify the manifest + `Assembly.LoadFrom`
+path without Shell or DesignSystem references.
 
 ## Data ownership and compatibility
 
