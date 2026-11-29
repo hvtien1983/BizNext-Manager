@@ -52,6 +52,9 @@
   assembly plugin qua `IBizNextModule`; lỗi plugin bị cô lập, không chặn Shell.
 - ShellComposition dùng `Microsoft.Extensions.Hosting` Generic Host; MainWindow gọi
   `IBizNextModuleLifecycle.Deactivate/Dispose` khi đóng.
+- `ShellNavigation` thay sidebar: Expanded/Collapsed/Hidden, auto-responsive
+  (1200/800), hamburger; `LayoutMode`/`IsOverlay` có DP nhưng TopBar/Overlay/nested
+  chưa hoàn thiện.
 - Build Release 0/0; test 57/57; OS smoke pass.
 
 ## Next — 2026-11-30

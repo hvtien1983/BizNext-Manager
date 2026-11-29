@@ -752,6 +752,8 @@ xác minh đường dẫn settings/library/PDF.
   (`Microsoft.Extensions.Hosting`); MainWindow gọi lifecycle module khi đóng; test 57/57.
 - **P6.1 (2026-11-29):** Notes có view ghi chú đọc/ghi `notes.txt`; Weather có view
   lịch/đồng hồ dùng `TimeProvider`; `UpSidebar.md` vẫn chưa làm.
+- **P6.2 (2026-11-29):** `ShellNavigation` Expanded/Collapsed/Hidden + auto-responsive
+  + hamburger; TopBar/Overlay/nested chưa hoàn thiện; test 57/57.
 - **Material.Icons.WPF (2026-11-29):** thay emoji/glyph ở sidebar, module, widget,
   toolbar Min/Max/Xoá, QuickScan, PDF viewer và trạng thái bằng `MaterialIcon`;
   module metadata dùng tên enum Material; fallback `ViewDashboardOutline`.

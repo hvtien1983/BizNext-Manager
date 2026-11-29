@@ -60,7 +60,10 @@ public partial class MainWindow : Window
         _settingsLoadError = settingsLoadError;
 
         // Data-driven navigation: sidebar và Dashboard sinh từ catalog.
-        SidebarModuleList.ItemsSource = _moduleCatalog.Modules;
+        ShellNavigation.ItemsSource = _moduleCatalog.Modules;
+        ShellNavigation.DashboardButton.Click += NavigationButton_Click;
+        ShellNavigation.ModuleList.SelectionChanged += SidebarModuleList_SelectionChanged;
+        ShellNavigation.SettingsActionButton.Click += OpenDashboardSettings_Click;
 
         Loaded += MainWindow_Loaded;
         Closed += (_, _) =>
@@ -161,7 +164,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (SidebarModuleList.SelectedItem is IBizNextModule module &&
+        if (ShellNavigation.ModuleList.SelectedItem is IBizNextModule module &&
             NavigateToModule(module.Metadata.Id))
         {
             PersistSelection(module.Metadata.Id);
@@ -283,12 +286,47 @@ public partial class MainWindow : Window
     private void SetNavigationSelection(string? moduleId)
     {
         _suppressSelection = true;
-        DashboardNavigation.IsChecked = moduleId is null;
-        SidebarModuleList.SelectedItem = moduleId is null
+        ShellNavigation.DashboardButton.IsChecked = moduleId is null;
+        ShellNavigation.SelectedItem = moduleId is null
             ? null
             : _moduleCatalog.Modules.FirstOrDefault(module =>
                 string.Equals(module.Metadata.Id, moduleId, StringComparison.OrdinalIgnoreCase));
         _suppressSelection = false;
+    }
+
+    private void MainWindow_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (!ShellNavigation.IsAutoResponsive)
+        {
+            return;
+        }
+
+        ShellNavigation.DisplayMode = ActualWidth >= 1200
+            ? NavigationDisplayMode.Expanded
+            : ActualWidth >= 800
+                ? NavigationDisplayMode.Collapsed
+                : NavigationDisplayMode.Hidden;
+        SidebarToggleButton.Visibility = ShellNavigation.DisplayMode == NavigationDisplayMode.Hidden
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+        if (ShellNavigation.DisplayMode != NavigationDisplayMode.Hidden)
+        {
+            SidebarBackdrop.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    private void ToggleSidebar_Click(object sender, RoutedEventArgs e)
+    {
+        ShellNavigation.DisplayMode = NavigationDisplayMode.Expanded;
+        ShellNavigation.IsOverlay = false;
+        SidebarToggleButton.Visibility = Visibility.Collapsed;
+    }
+
+    private void CloseSidebar_Click(object sender, RoutedEventArgs e)
+    {
+        ShellNavigation.DisplayMode = NavigationDisplayMode.Hidden;
+        SidebarBackdrop.Visibility = Visibility.Collapsed;
+        SidebarToggleButton.Visibility = Visibility.Visible;
     }
 
     private void ShowSettingsSaveError(Exception exception)

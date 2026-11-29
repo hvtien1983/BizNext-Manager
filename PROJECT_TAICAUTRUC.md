@@ -53,6 +53,7 @@ hay di trú dữ liệu nếu chưa được yêu cầu hoặc phê duyệt.
 | P5.1 (2026-11-29) | `ModuleManifestCatalog`/`PluginModuleLoader` đọc `Plugins/modules.json`, nạp plugin `IBizNextModule`; lỗi plugin cô lập. Build 0/0, test 57/57, smoke pass. |
 | P5.2 (2026-11-29) | ShellComposition dùng Generic Host; MainWindow gọi `IBizNextModuleLifecycle` khi đóng. Build 0/0, test 57/57, smoke pass. |
 | P6.1 (2026-11-29) | Notes view đọc/ghi `notes.txt`; Weather view lịch/đồng hồ dùng `TimeProvider`; `UpSidebar.md` chưa làm. Build 0/0, test 57/57, smoke pass. |
+| P6.2 (2026-11-29) | `ShellNavigation` Expanded/Collapsed/Hidden + auto-responsive + hamburger; TopBar/Overlay/nested chưa hoàn thiện. Build 0/0, test 57/57, smoke pass. |
 | Tiếp theo (2026-11-30) | Tách UI/design khỏi module/widget; chuẩn hóa `UiSkin`/`SkinManager` cho Fluent/Modern/Compact/Glass. |
 
 Build baseline là build tăng dần; số cảnh báo chỉ phản ánh lượt build đó.
