@@ -4,7 +4,10 @@
         kind="greeting"
         ownerModuleId=""
         owner="Standalone">
-  <default columns="4" rows="6" />
-  <max columns="5" rows="7" />
+  <default columns="3" rows="2" />
+  <max columns="4" rows="5" />
   <resizable>true</resizable>
+  <params>
+    <param name="content" type="textarea" value="Chào bạn!\nChúc Bạn một ngày tốt lành!" />
+  </params>
 </widget>

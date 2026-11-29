@@ -4,7 +4,7 @@
         kind="shortcuts"
         ownerModuleId=""
         owner="Standalone">
-  <default columns="2" rows="2" />
-  <max columns="4" rows="4" />
+  <default columns="2" rows="3" />
+  <max columns="3" rows="4" />
   <resizable>true</resizable>
 </widget>

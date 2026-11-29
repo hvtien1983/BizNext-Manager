@@ -1,7 +1,8 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:ds="clr-namespace:BizNext.DesignSystem.Components"
-                    xmlns:w="clr-namespace:BizNext.Contracts.Widgets;assembly=BizNext.Contracts">
+                    xmlns:w="clr-namespace:BizNext.Contracts.Widgets;assembly=BizNext.Contracts"
+                    xmlns:materialIcons="clr-namespace:Material.Icons.WPF;assembly=Material.Icons.WPF">
 
     <Style x:Key="WidgetCard" TargetType="{x:Type ds:WidgetCard}">
         <Setter Property="Background" Value="{DynamicResource SurfaceDefaultBrush}" />
@@ -70,9 +71,10 @@
 
                                 <!-- Locked -->
                                 <StackPanel x:Name="LockedPanel" Visibility="Collapsed" VerticalAlignment="Center">
-                                    <TextBlock Text="🔒"
-                                               FontSize="18"
-                                               Foreground="{DynamicResource TextMutedBrush}" />
+                                    <materialIcons:MaterialIcon Kind="LockOutline"
+                                                                Width="18"
+                                                                Height="18"
+                                                                Foreground="{DynamicResource TextMutedBrush}" />
                                     <TextBlock Text="{TemplateBinding Message}"
                                                Margin="0,6,0,0"
                                                TextWrapping="Wrap"

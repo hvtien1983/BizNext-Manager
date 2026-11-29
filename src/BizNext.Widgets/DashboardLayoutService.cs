@@ -154,6 +154,27 @@ public sealed class DashboardLayoutService
         return DashboardLayoutChangeResult.Ok(resized);
     }
 
+    public DashboardLayoutChangeResult UpdateSettings(
+        string instanceId,
+        IReadOnlyDictionary<string, string> settings)
+    {
+        if (!TryGet(instanceId, out var instance))
+        {
+            return DashboardLayoutChangeResult.Fail("Không tìm thấy widget cần cấu hình.");
+        }
+
+        ArgumentNullException.ThrowIfNull(settings);
+        var updated = instance with { Settings = settings };
+        _layout = _layout with
+        {
+            Instances = [.._layout.Instances.Select(item =>
+                string.Equals(item.InstanceId, instanceId, StringComparison.OrdinalIgnoreCase)
+                    ? updated
+                    : item)]
+        };
+        return DashboardLayoutChangeResult.Ok(updated);
+    }
+
     public void Reset() => _layout = DashboardLayout.Empty;
 
     private static bool IsSupported(WidgetDescriptor descriptor, WidgetSize size) =>

@@ -1,6 +1,7 @@
 <Window x:Class="BizNext.Modules.QuickScan.PdfViewerWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialIcons="clr-namespace:Material.Icons.WPF;assembly=Material.Icons.WPF"
         Title="Trình xem PDF"
         Width="1040"
         Height="820"
@@ -44,16 +45,24 @@
                             Orientation="Horizontal"
                             VerticalAlignment="Center">
                     <Button x:Name="PreviousPageButton"
-                            Content="← Trang trước"
                             Style="{StaticResource Fluent.Button.Secondary}"
                             Margin="0,0,8,0"
                             IsEnabled="False"
-                            Click="PreviousPage_Click" />
+                            Click="PreviousPage_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <materialIcons:MaterialIcon Kind="ChevronLeft" Width="16" Height="16" Margin="0,0,6,0" />
+                            <TextBlock Text="Trang trước" />
+                        </StackPanel>
+                    </Button>
                     <Button x:Name="NextPageButton"
-                            Content="Trang sau →"
                             Style="{StaticResource Fluent.Button.Secondary}"
                             IsEnabled="False"
-                            Click="NextPage_Click" />
+                            Click="NextPage_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Trang sau" />
+                            <materialIcons:MaterialIcon Kind="ChevronRight" Width="16" Height="16" Margin="6,0,0,0" />
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
             </Grid>
         </Border>

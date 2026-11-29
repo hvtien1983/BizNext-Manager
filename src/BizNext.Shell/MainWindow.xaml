@@ -1,6 +1,7 @@
 <Window x:Class="BizNext.Shell.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialIcons="clr-namespace:Material.Icons.WPF;assembly=Material.Icons.WPF"
         Title="BizNext Manager"
         Width="1360"
         Height="820"
@@ -61,7 +62,10 @@
                                  Click="NavigationButton_Click"
                                  AutomationProperties.Name="Dashboard">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="⌂" Width="24" FontSize="17" />
+                            <materialIcons:MaterialIcon Kind="Home"
+                                                        Width="24"
+                                                        Height="24"
+                                                        VerticalAlignment="Center" />
                             <TextBlock Text="Tổng quan" VerticalAlignment="Center" />
                         </StackPanel>
                     </RadioButton>
@@ -105,7 +109,11 @@
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="{Binding Metadata.Icon}" Width="24" FontSize="15" />
+                                    <materialIcons:MaterialIcon Kind="{Binding Metadata.Icon, Converter={StaticResource MaterialIconKindConverter}}"
+                                                                Width="24"
+                                                                Height="24"
+                                                                VerticalAlignment="Center"
+                                                                Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" />
                                     <TextBlock Text="{Binding Metadata.Name}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </DataTemplate>
@@ -133,10 +141,10 @@
                             Click="OpenDashboardSettings_Click"
                             AutomationProperties.Name="Cài đặt BizNext Manager">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="⚙"
-                                       Width="24"
-                                       FontSize="16"
-                                       VerticalAlignment="Center" />
+                            <materialIcons:MaterialIcon Kind="Cog"
+                                                        Width="24"
+                                                        Height="24"
+                                                        VerticalAlignment="Center" />
                             <TextBlock Text="Cài đặt"
                                        VerticalAlignment="Center" />
                         </StackPanel>
@@ -179,7 +187,7 @@
                             AutomationProperties.Name="Cài đặt tiện ích"
                             ToolTip="Cài đặt tiện ích"
                             Style="{StaticResource Fluent.Button.Secondary}">
-                        <TextBlock Text="⚙" FontSize="12" />
+                        <materialIcons:MaterialIcon Kind="Cog" Width="14" Height="14" />
                     </Button>
                 </Grid>
             </Border>

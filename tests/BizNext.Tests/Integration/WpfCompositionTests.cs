@@ -122,7 +122,7 @@ public sealed class WpfCompositionTests
                 Assert.NotEqual(initialBackground, ((SolidColorBrush)notesView.Background).Color);
                 ThemeManager.SetTheme(AppTheme.Light);
                 var list = Assert.IsType<ListBox>(host.FindName("ComponentList"));
-                Assert.Equal(4, list.Items.Count);
+                Assert.Equal(5, list.Items.Count);
                 list.SelectedIndex = 1;
                 Assert.Equal("Lịch & Thời tiết", Assert.IsType<TextBlock>(host.FindName("ComponentTitle")).Text);
                 root.Measure(new Size(1000, 650));

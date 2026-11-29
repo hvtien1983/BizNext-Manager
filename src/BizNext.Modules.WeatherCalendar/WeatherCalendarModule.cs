@@ -14,7 +14,7 @@ public sealed class WeatherCalendarModule : IBizNextModule
         "Theo dõi lịch trình và thông tin thời tiết.",
         "Tiện ích")
     {
-        Icon = "◷",
+        Icon = "CalendarMonth",
         Order = 3
     };
 

@@ -5,6 +5,8 @@ using System.Windows.Input;
 using System.Windows.Media;
 using BizNext.Contracts.Widgets;
 using BizNext.DesignSystem.Components;
+using Material.Icons;
+using Material.Icons.WPF;
 
 namespace BizNext.Widgets;
 
@@ -158,10 +160,10 @@ internal sealed class WidgetTile : Grid
 
         if (Descriptor.Resizable && Descriptor.MinSize != Descriptor.MaxSize)
         {
-            AddToolButton(panel, "⤢", "Min/Max", ToggleMinMax);
+            AddToolButton(panel, MaterialIconKind.ArrowExpandAll, "Min/Max", ToggleMinMax);
         }
 
-        AddToolButton(panel, "✕", "Xóa widget", () => RemoveRequested?.Invoke(Instance));
+        AddToolButton(panel, MaterialIconKind.Close, "Xóa widget", () => RemoveRequested?.Invoke(Instance));
 
         return new Border
         {
@@ -184,14 +186,18 @@ internal sealed class WidgetTile : Grid
         ResizeRequested?.Invoke(Instance, target);
     }
 
-    private static void AddToolButton(Panel panel, string glyph, string name, Action click)
+    private static void AddToolButton(Panel panel, MaterialIconKind kind, string name, Action click)
     {
         var button = new Button
         {
-            Content = glyph,
+            Content = new MaterialIcon
+            {
+                Kind = kind,
+                Width = 14,
+                Height = 14
+            },
             Padding = new Thickness(5, 2, 5, 2),
             Margin = new Thickness(0, 0, 2, 0),
-            FontSize = 11,
             Cursor = Cursors.Hand,
             Background = Brushes.Transparent,
             BorderThickness = new Thickness(0)

@@ -16,7 +16,7 @@ public sealed class QuickScanModule(
         "Quét tài liệu, ghép trang và quản lý PDF.",
         "Tài liệu")
     {
-        Icon = "▤",
+        Icon = "Printer",
         Order = 1
     };
 

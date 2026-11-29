@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Markup;
@@ -5,9 +6,12 @@ using BizNext.Contracts.Models;
 using BizNext.Contracts.Widgets;
 using BizNext.DesignSystem.Components;
 using BizNext.DesignSystem.Utils;
+using BizNext.Infrastructure.Modules;
+using BizNext.Infrastructure.Storage;
 using BizNext.Modules.Notes;
 using BizNext.Modules.WeatherCalendar;
 using BizNext.Shell;
+using BizNext.Widgets;
 
 namespace BizNext.TestHost;
 
@@ -32,6 +36,9 @@ internal static class ComponentCatalog
         new("Shell", "Cài đặt Dashboard",
             "Mở hộp thoại cài đặt thật, không đọc hoặc lưu cấu hình ứng dụng.",
             owner => CreateSettingsPreview(owner)),
+        new("Widgets", "Dashboard",
+            "Dashboard widget thật với layout tạm; thêm/xóa/đổi Min/Max và mở quản lý widget.",
+            _ => CreateDashboardPreview()),
         new("DesignSystem", "WidgetCard states",
             "Bốn trạng thái Loading/Content/Error/Locked của WidgetCard dùng chung.",
             _ => CreateWidgetCardPreview())
@@ -53,7 +60,7 @@ internal static class ComponentCatalog
             var card = new WidgetCard
             {
                 Header = state.ToString(),
-                Icon = "▦",
+                Icon = "ViewDashboardOutline",
                 State = state,
                 Message = message,
                 Content = new TextBlock { Text = "Nội dung", TextWrapping = TextWrapping.Wrap },
@@ -65,6 +72,31 @@ internal static class ComponentCatalog
         }
 
         return panel;
+    }
+
+    private static FrameworkElement CreateDashboardPreview()
+    {
+        var registry = new WidgetRegistry(BuiltInWidgets.Descriptors);
+        var catalog = new ModuleCatalog([]);
+        var navigation = new ModuleNavigationService(catalog);
+        var providers = new WidgetProviderRegistry(
+        [
+            new ClockWidgetProvider(TimeProvider.System),
+            new GreetingWidgetProvider(TimeProvider.System),
+            new ModuleShortcutsWidgetProvider(catalog, navigation)
+        ]);
+        var host = new WidgetHost(providers, registry);
+        var service = new DashboardLayoutService(registry);
+        var store = new DashboardLayoutStore(
+            new JsonFileStorage(),
+            Path.Combine(
+                Path.GetTempPath(),
+                "BizNext-TestHost",
+                Guid.NewGuid().ToString("N"),
+                "dashboard-layout.json"));
+        var view = new DashboardView(registry, providers, service, host, store);
+        view.Activate();
+        return view;
     }
 
     private static FrameworkElement CreateSettingsPreview(Window owner)

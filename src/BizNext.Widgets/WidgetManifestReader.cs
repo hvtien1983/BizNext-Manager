@@ -23,6 +23,9 @@ public sealed class WidgetManifest
     [XmlAttribute("owner")]
     public string Owner { get; set; } = nameof(WidgetOwnerKind.Module);
 
+    [XmlAttribute("thumb")]
+    public string Thumb { get; set; } = string.Empty;
+
     [XmlElement("default")]
     public WidgetSizeXml Default { get; set; } = new();
 
@@ -31,6 +34,25 @@ public sealed class WidgetManifest
 
     [XmlElement("resizable")]
     public bool Resizable { get; set; } = true;
+
+    [XmlArray("params")]
+    [XmlArrayItem("param")]
+    public List<WidgetParamXml> Params { get; set; } = [];
+}
+
+public sealed class WidgetParamXml
+{
+    [XmlAttribute("name")]
+    public string Name { get; set; } = string.Empty;
+
+    [XmlAttribute("type")]
+    public string Type { get; set; } = string.Empty;
+
+    [XmlAttribute("value")]
+    public string Value { get; set; } = string.Empty;
+
+    [XmlAttribute("selected")]
+    public string Selected { get; set; } = string.Empty;
 }
 
 public sealed class WidgetSizeXml
@@ -62,7 +84,7 @@ public static class WidgetManifestReader
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         using var reader = new StreamReader(path);
-        return Read(reader);
+        return ResolveThumb(Read(reader), path);
     }
 
     public static WidgetDescriptor ReadEmbedded(Assembly assembly, string resourceName)
@@ -103,6 +125,8 @@ public static class WidgetManifestReader
             ? parsedOwner
             : WidgetOwnerKind.Module;
 
+        var parameters = ReadParameters(manifest.Params);
+
         return new WidgetDescriptor(
             manifest.Id,
             manifest.Title,
@@ -113,7 +137,68 @@ public static class WidgetManifestReader
             owner,
             defaultSize,
             maxSize,
-            manifest.Resizable);
+            manifest.Resizable,
+            parameters,
+            string.IsNullOrWhiteSpace(manifest.Thumb) ? null : manifest.Thumb.Trim());
+    }
+
+    private static IReadOnlyList<WidgetParam> ReadParameters(List<WidgetParamXml> xmlParameters)
+    {
+        var parameters = new List<WidgetParam>();
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var xml in xmlParameters)
+        {
+            if (string.IsNullOrWhiteSpace(xml.Name) ||
+                !names.Add(xml.Name.Trim()))
+            {
+                throw new InvalidDataException(
+                    "Widget manifest parameters must have a unique, non-empty name.");
+            }
+
+            var type = xml.Type.Trim().ToLowerInvariant();
+            if (type is not (WidgetParam.Text or WidgetParam.TextArea or WidgetParam.Num or
+                             WidgetParam.List or WidgetParam.Logical))
+            {
+                throw new InvalidDataException(
+                    $"Widget parameter '{xml.Name}' has unsupported type '{xml.Type}'.");
+            }
+
+            var value = xml.Value.Trim();
+            var selected = string.IsNullOrWhiteSpace(xml.Selected) ? null : xml.Selected.Trim();
+            if (type is WidgetParam.List or WidgetParam.Logical)
+            {
+                var options = value.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                if (options.Length == 0)
+                {
+                    throw new InvalidDataException(
+                        $"Widget parameter '{xml.Name}' of type '{type}' must declare options in value.");
+                }
+
+                if (selected is not null && !options.Contains(selected, StringComparer.OrdinalIgnoreCase))
+                {
+                    throw new InvalidDataException(
+                        $"Widget parameter '{xml.Name}' selected value '{selected}' is not one of its options.");
+                }
+            }
+
+            parameters.Add(new WidgetParam(xml.Name.Trim(), type, value, selected));
+        }
+
+        return parameters;
+    }
+
+    private static WidgetDescriptor ResolveThumb(WidgetDescriptor descriptor, string manifestPath)
+    {
+        if (string.IsNullOrWhiteSpace(descriptor.Thumb) ||
+            Uri.TryCreate(descriptor.Thumb, UriKind.Absolute, out _))
+        {
+            return descriptor;
+        }
+
+        var directory = Path.GetDirectoryName(Path.GetFullPath(manifestPath));
+        return string.IsNullOrEmpty(directory)
+            ? descriptor
+            : descriptor with { Thumb = Path.GetFullPath(Path.Combine(directory, descriptor.Thumb)) };
     }
 
     private static WidgetSize ReadSize(WidgetSizeXml size, string name)

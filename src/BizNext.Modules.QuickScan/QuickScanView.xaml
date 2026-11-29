@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:controls="clr-namespace:BizNext.DesignSystem.Components;assembly=BizNext.DesignSystem"
+        xmlns:materialIcons="clr-namespace:Material.Icons.WPF;assembly=Material.Icons.WPF"
         mc:Ignorable="d"
         Background="{DynamicResource SurfaceCanvasBrush}"
         FontFamily="Segoe UI"
@@ -50,11 +50,11 @@
                              Style="{StaticResource Fluent.Navigation.Tab}"
                              AutomationProperties.Name="Quét PDF">
                     <StackPanel Orientation="Horizontal">
-                        <controls:SvgIcon Source="pack://application:,,,/BizNext.Modules.QuickScan;component/Assets/geometric-reading-scan.svg"
-                                          Width="17"
-                                          Height="17"
-                                          Margin="0,0,8,0"
-                                          Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                        <materialIcons:MaterialIcon Kind="ScanHelper"
+                                                    Width="17"
+                                                    Height="17"
+                                                    Margin="0,0,8,0"
+                                                    Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
                         <TextBlock Text="Quét PDF" />
                     </StackPanel>
                 </RadioButton>
@@ -63,11 +63,11 @@
                              Style="{StaticResource Fluent.Navigation.Tab}"
                              AutomationProperties.Name="Thư viện PDF">
                     <StackPanel Orientation="Horizontal">
-                        <controls:SvgIcon Source="pack://application:,,,/BizNext.Modules.QuickScan;component/Assets/files.svg"
-                                          Width="17"
-                                          Height="17"
-                                          Margin="0,0,8,0"
-                                          Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                        <materialIcons:MaterialIcon Kind="FolderMultiple"
+                                                    Width="17"
+                                                    Height="17"
+                                                    Margin="0,0,8,0"
+                                                    Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
                         <TextBlock Text="Thư viện PDF" />
                     </StackPanel>
                 </RadioButton>
@@ -195,11 +195,11 @@
                                                 Command="{Binding ScanPageCommand}"
                                                 AutomationProperties.Name="Quét trang">
                                             <StackPanel Orientation="Horizontal">
-                                                <controls:SvgIcon Source="pack://application:,,,/BizNext.Modules.QuickScan;component/Assets/cartoon-file-scan.svg"
-                                                                  Width="17"
-                                                                  Height="17"
-                                                                  Margin="0,0,8,0"
-                                                                  Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                                <materialIcons:MaterialIcon Kind="ScanHelper"
+                                                                          Width="17"
+                                                                          Height="17"
+                                                                          Margin="0,0,8,0"
+                                                                          Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
                                                 <TextBlock Text="Quét trang" />
                                             </StackPanel>
                                         </Button>
@@ -208,11 +208,11 @@
                                                 Command="{Binding BatchScanCommand}"
                                                 AutomationProperties.Name="{Binding BatchScanButtonText}">
                                             <StackPanel Orientation="Horizontal">
-                                                <controls:SvgIcon Source="pack://application:,,,/BizNext.Modules.QuickScan;component/Assets/sequential-scan.svg"
-                                                                  Width="17"
-                                                                  Height="17"
-                                                                  Margin="0,0,8,0"
-                                                                  Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                                <materialIcons:MaterialIcon Kind="Printer"
+                                                                          Width="17"
+                                                                          Height="17"
+                                                                          Margin="0,0,8,0"
+                                                                          Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
                                                 <TextBlock Text="{Binding BatchScanButtonText}" />
                                             </StackPanel>
                                         </Button>
@@ -227,11 +227,11 @@
                                                 IsEnabled="{Binding CanChangeScanConfiguration}"
                                                 AutomationProperties.Name="Thêm ảnh hoặc PDF">
                                             <StackPanel Orientation="Horizontal">
-                                                <controls:SvgIcon Source="pack://application:,,,/BizNext.Modules.QuickScan;component/Assets/image-up.svg"
-                                                                  Width="17"
-                                                                  Height="17"
-                                                                  Margin="0,0,8,0"
-                                                                  Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                                <materialIcons:MaterialIcon Kind="ImagePlus"
+                                                                          Width="17"
+                                                                          Height="17"
+                                                                          Margin="0,0,8,0"
+                                                                          Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
                                                 <TextBlock Text="Thêm ảnh / PDF" />
                                             </StackPanel>
                                         </Button>
@@ -297,11 +297,12 @@
                                                     CornerRadius="{StaticResource CardCornerRadius}"
                                                     Background="{DynamicResource ActionPrimarySubtleBrush}"
                                                     HorizontalAlignment="Center">
-                                                <TextBlock Text="▤"
-                                                           FontSize="26"
-                                                           Foreground="{DynamicResource ActionPrimaryBrush}"
-                                                           HorizontalAlignment="Center"
-                                                           VerticalAlignment="Center" />
+                                                <materialIcons:MaterialIcon Kind="FileOutline"
+                                                                          Width="26"
+                                                                          Height="26"
+                                                                          Foreground="{DynamicResource ActionPrimaryBrush}"
+                                                                          HorizontalAlignment="Center"
+                                                                          VerticalAlignment="Center" />
                                             </Border>
                                             <TextBlock Text="Chưa có trang xem trước"
                                                        Margin="0,12,0,0"
@@ -323,30 +324,46 @@
                                     </Border>
                                     <WrapPanel Grid.Row="2"
                                                HorizontalAlignment="Center">
-                                        <Button Content="↶  Xoay trái"
-                                                Style="{StaticResource Fluent.Button.Secondary}"
+                                        <Button Style="{StaticResource Fluent.Button.Secondary}"
                                                 Margin="2"
                                                 Command="{Binding RotateSelectedPageLeftCommand}"
                                                 ToolTip="Xoay trang sang trái 90 độ"
-                                                AutomationProperties.Name="Xoay trang sang trái" />
-                                        <Button Content="↷  Xoay phải"
-                                                Style="{StaticResource Fluent.Button.Secondary}"
+                                                AutomationProperties.Name="Xoay trang sang trái">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialIcons:MaterialIcon Kind="RotateLeft" Width="16" Height="16" Margin="0,0,6,0" />
+                                                <TextBlock Text="Xoay trái" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Style="{StaticResource Fluent.Button.Secondary}"
                                                 Margin="2"
                                                 Command="{Binding RotateSelectedPageRightCommand}"
                                                 ToolTip="Xoay trang sang phải 90 độ"
-                                                AutomationProperties.Name="Xoay trang sang phải" />
-                                        <Button Content="↕  Lật lên/xuống"
-                                                Style="{StaticResource Fluent.Button.Secondary}"
+                                                AutomationProperties.Name="Xoay trang sang phải">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialIcons:MaterialIcon Kind="RotateRight" Width="16" Height="16" Margin="0,0,6,0" />
+                                                <TextBlock Text="Xoay phải" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Style="{StaticResource Fluent.Button.Secondary}"
                                                 Margin="2"
                                                 Command="{Binding FlipSelectedPageVerticalCommand}"
                                                 ToolTip="Lật trang theo trục ngang"
-                                                AutomationProperties.Name="Lật trang lên xuống" />
-                                        <Button Content="↔  Lật trái/phải"
-                                                Style="{StaticResource Fluent.Button.Secondary}"
+                                                AutomationProperties.Name="Lật trang lên xuống">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialIcons:MaterialIcon Kind="FlipVertical" Width="16" Height="16" Margin="0,0,6,0" />
+                                                <TextBlock Text="Lật lên/xuống" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Style="{StaticResource Fluent.Button.Secondary}"
                                                 Margin="2"
                                                 Command="{Binding FlipSelectedPageHorizontalCommand}"
                                                 ToolTip="Lật trang theo trục dọc"
-                                                AutomationProperties.Name="Lật trang trái phải" />
+                                                AutomationProperties.Name="Lật trang trái phải">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialIcons:MaterialIcon Kind="FlipHorizontal" Width="16" Height="16" Margin="0,0,6,0" />
+                                                <TextBlock Text="Lật trái/phải" />
+                                            </StackPanel>
+                                        </Button>
                                     </WrapPanel>
                                 </Grid>
                             </Border>
@@ -407,12 +424,14 @@
                                                                 <ColumnDefinition Width="*" />
                                                                 <ColumnDefinition Width="Auto" />
                                                             </Grid.ColumnDefinitions>
-                                                            <TextBlock Text="⋮⋮"
-                                                                       Foreground="{DynamicResource TextMutedBrush}"
-                                                                       Cursor="SizeAll"
-                                                                       VerticalAlignment="Center"
-                                                                       HorizontalAlignment="Center"
-                                                                       AutomationProperties.Name="Kéo để sắp xếp trang" />
+                                                            <materialIcons:MaterialIcon Kind="DotsVertical"
+                                                                                        Width="14"
+                                                                                        Height="14"
+                                                                                        Foreground="{DynamicResource TextMutedBrush}"
+                                                                                        Cursor="SizeAll"
+                                                                                        VerticalAlignment="Center"
+                                                                                        HorizontalAlignment="Center"
+                                                                                        AutomationProperties.Name="Kéo để sắp xếp trang" />
                                                             <Border Grid.Column="1"
                                                                     Width="48"
                                                                     Height="62"
@@ -439,11 +458,12 @@
                                                             </StackPanel>
                                                             <Button Grid.Column="3"
                                                                     Style="{StaticResource Fluent.Button.ListItemReveal}"
-                                                                    Content="×"
                                                                     ToolTip="Xóa trang"
                                                                     AutomationProperties.Name="Xóa trang khỏi danh sách"
                                                                     Command="{Binding DataContext.DeleteScanPageCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
-                                                                    CommandParameter="{Binding}" />
+                                                                    CommandParameter="{Binding}">
+                                                                <materialIcons:MaterialIcon Kind="Close" Width="14" Height="14" />
+                                                            </Button>
                                                         </Grid>
                                                     </DataTemplate>
                                                 </ListBox.ItemTemplate>
@@ -513,11 +533,11 @@
                                                     Click="CreatePdfFolder_Click"
                                                     ToolTip="Tạo thư mục mới"
                                                     AutomationProperties.Name="Tạo thư mục lưu PDF">
-                                                <TextBlock Text="+"
-                                                           FontSize="16"
-                                                           FontWeight="Bold"
-                                                           HorizontalAlignment="Center"
-                                                           VerticalAlignment="Center" />
+                                                <materialIcons:MaterialIcon Kind="Plus"
+                                                                          Width="16"
+                                                                          Height="16"
+                                                                          HorizontalAlignment="Center"
+                                                                          VerticalAlignment="Center" />
                                             </Button>
                                         </Grid>
                                         <TextBlock Text="CHỌN KHỔ GIẤY"
@@ -583,11 +603,15 @@
                                     </StackPanel>
                                     <Button x:Name="LibraryRefreshButton"
                                             Grid.Column="4"
-                                            Content="↻  Làm mới"
                                             Style="{StaticResource Fluent.Button.Secondary}"
                                             VerticalAlignment="Top"
                                             Margin="0,18,0,0"
-                                            Click="RefreshLibrary_Click" />
+                                            Click="RefreshLibrary_Click">
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialIcons:MaterialIcon Kind="Refresh" Width="16" Height="16" Margin="0,0,6,0" />
+                                            <TextBlock Text="Làm mới" />
+                                        </StackPanel>
+                                    </Button>
                                     <Button x:Name="OpenLibraryFolderButton"
                                             Grid.Column="6"
                                             Content="Mở trong cửa sổ ngoài"
@@ -623,22 +647,20 @@
                                                         <DataTemplate>
                                                             <StackPanel Orientation="Horizontal"
                                                                         VerticalAlignment="Center">
-                                                                <Path x:Name="FolderIcon"
-                                                                      Data="M 1,3 L 6,3 L 8,5 L 15,5 L 15,13 L 1,13 Z"
-                                                                      Width="14"
-                                                                      Height="12"
-                                                                      Margin="0,0,7,0"
-                                                                      Stretch="Fill"
-                                                                      Fill="{DynamicResource TextIconBrush}"
-                                                                      Visibility="Collapsed" />
-                                                                <Path x:Name="ParentFolderIcon"
-                                                                      Data="M 7,13 L 7,6 L 4,9 L 3,8 L 8,3 L 13,8 L 12,9 L 9,6 L 9,13 Z"
-                                                                      Width="12"
-                                                                      Height="12"
-                                                                      Margin="0,0,7,0"
-                                                                      Stretch="Fill"
-                                                                      Fill="{DynamicResource TextIconBrush}"
-                                                                      Visibility="Collapsed" />
+                                                                <materialIcons:MaterialIcon x:Name="FolderIcon"
+                                                                                            Kind="FolderOutline"
+                                                                                            Width="14"
+                                                                                            Height="14"
+                                                                                            Margin="0,0,7,0"
+                                                                                            Foreground="{DynamicResource TextIconBrush}"
+                                                                                            Visibility="Collapsed" />
+                                                                <materialIcons:MaterialIcon x:Name="ParentFolderIcon"
+                                                                                            Kind="ArrowUpLeft"
+                                                                                            Width="12"
+                                                                                            Height="12"
+                                                                                            Margin="0,0,7,0"
+                                                                                            Foreground="{DynamicResource TextIconBrush}"
+                                                                                            Visibility="Collapsed" />
                                                                 <TextBlock Text="{Binding Name}"
                                                                            VerticalAlignment="Center"
                                                                            TextTrimming="CharacterEllipsis" />
@@ -686,12 +708,12 @@
                                                     CornerRadius="{StaticResource CardCornerRadius}"
                                                     Background="{DynamicResource SurfaceEmptyBrush}"
                                                     HorizontalAlignment="Center">
-                                                <controls:SvgIcon Source="pack://application:,,,/BizNext.Modules.QuickScan;component/Assets/files.svg"
-                                                                  Width="25"
-                                                                  Height="25"
-                                                                  Foreground="{DynamicResource TextIconBrush}"
-                                                                  HorizontalAlignment="Center"
-                                                                  VerticalAlignment="Center" />
+                                                <materialIcons:MaterialIcon Kind="FolderMultiple"
+                                                                          Width="25"
+                                                                          Height="25"
+                                                                          Foreground="{DynamicResource TextIconBrush}"
+                                                                          HorizontalAlignment="Center"
+                                                                          VerticalAlignment="Center" />
                                             </Border>
                                             <TextBlock x:Name="LibraryEmptyTitle"
                                                        Text="Thư mục này chưa có file PDF"
@@ -740,11 +762,13 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="●"
-                           FontSize="10"
-                           Margin="0,0,8,0"
-                           Tag="{Binding StatusSeverity, Converter={StaticResource EnumToStringConverter}}" Style="{StaticResource Fluent.StatusText.Dynamic}"
-                           VerticalAlignment="Center" />
+                <materialIcons:MaterialIcon Kind="Circle"
+                                            Width="10"
+                                            Height="10"
+                                            Margin="0,0,8,0"
+                                            Tag="{Binding StatusSeverity, Converter={StaticResource EnumToStringConverter}}"
+                                            Style="{StaticResource Fluent.StatusIcon.Dynamic}"
+                                            VerticalAlignment="Center" />
                 <TextBlock Grid.Column="1"
                            Text="{Binding StatusMessage}"
                            FontSize="{StaticResource CompactCaptionFontSize}"

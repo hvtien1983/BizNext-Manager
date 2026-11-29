@@ -42,20 +42,19 @@ public sealed class RealUserUiSmokeTests
             Thread.Sleep(300);
             ClickByName(window, "Dashboard");
             Thread.Sleep(500);
-            var expander = FindByName(window, "Thư viện widget")
-                           ?? throw new InvalidOperationException("Không tìm thấy thư viện widget.");
-            var expandPattern = (ExpandCollapsePattern)expander.GetCurrentPattern(ExpandCollapsePattern.Pattern);
-            try
-            {
-                expandPattern.Expand();
-            }
-            catch (InvalidOperationException)
-            {
-                // Expander đã mở sẵn.
-            }
 
-            ClickByName(window, "Đồng hồ");
+            ClickByName(window, "Quản lý widget");
+            Thread.Sleep(600);
+            var manager = FindWindowByName("Quản lý widget")
+                          ?? throw new InvalidOperationException("Không mở được cửa sổ quản lý widget.");
+            manager.SetFocus();
+            ClickByName(manager, "Thêm Đồng hồ");
             Thread.Sleep(1000);
+            ((WindowPattern)manager.GetCurrentPattern(WindowPattern.Pattern)).Close();
+            Thread.Sleep(500);
+            window.SetFocus();
+            Thread.Sleep(200);
+
             Assert.Null(FindByName(window, "Đang tải…"));
 
             using var document = JsonDocument.Parse(File.ReadAllText(layoutPath));
@@ -74,6 +73,8 @@ public sealed class RealUserUiSmokeTests
             var windowPattern = (WindowPattern)settingsWindow.GetCurrentPattern(WindowPattern.Pattern);
             windowPattern.Close();
             Thread.Sleep(500);
+            window.SetFocus();
+            Thread.Sleep(200);
 
             ClickByName(window, "Cài đặt BizNext Manager");
             Thread.Sleep(800);

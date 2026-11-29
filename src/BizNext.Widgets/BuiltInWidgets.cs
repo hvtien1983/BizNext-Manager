@@ -1,7 +1,10 @@
 using System.Reflection;
+using System.Windows;
 using BizNext.Contracts.Widgets;
 using BizNext.Infrastructure.Modules;
 using BizNext.Widgets;
+using Material.Icons;
+using Material.Icons.WPF;
 
 namespace BizNext.Widgets;
 
@@ -25,14 +28,19 @@ public static class BuiltInWidgets
     public static IReadOnlyList<WidgetDescriptor> Descriptors { get; } =
         [Clock, Shortcuts, Greeting];
 
-    internal static string IconFor(string kind) =>
-        kind switch
+    internal static MaterialIcon IconFor(string kind) => new()
+    {
+        Kind = kind switch
         {
-            "clock" => "🕘",
-            "shortcuts" => "⚡",
-            "greeting" => "👋",
-            _ => "▦"
-        };
+            "clock" => MaterialIconKind.ClockOutline,
+            "shortcuts" => MaterialIconKind.FlashOutline,
+            "greeting" => MaterialIconKind.HandWaveOutline,
+            _ => MaterialIconKind.ViewDashboardOutline
+        },
+        Width = 18,
+        Height = 18,
+        VerticalAlignment = VerticalAlignment.Center
+    };
 }
 
 public sealed class ClockWidgetProvider(TimeProvider timeProvider) : IWidgetProvider

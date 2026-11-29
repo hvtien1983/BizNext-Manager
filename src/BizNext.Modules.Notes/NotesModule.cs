@@ -14,7 +14,7 @@ public sealed class NotesModule : IBizNextModule
         "Ghi lại ý tưởng và công việc cần nhớ.",
         "Năng suất")
     {
-        Icon = "✎",
+        Icon = "NoteText",
         Order = 2
     };
 

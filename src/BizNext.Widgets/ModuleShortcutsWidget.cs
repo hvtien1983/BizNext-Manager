@@ -4,7 +4,9 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using BizNext.Contracts.Navigation;
 using BizNext.Contracts.Widgets;
+using BizNext.DesignSystem.Utils;
 using BizNext.Infrastructure.Modules;
+using Material.Icons.WPF;
 
 namespace BizNext.Widgets;
 
@@ -65,7 +67,26 @@ internal sealed class ModuleShortcutsWidget : IWidget
         {
             var button = new Button
             {
-                Content = $"{module.Metadata.Icon}  {module.Metadata.Name}",
+                Content = new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    Children =
+                    {
+                        new MaterialIcon
+                        {
+                            Kind = MaterialIconKindMapper.ToKind(module.Metadata.Icon),
+                            Width = 16,
+                            Height = 16,
+                            VerticalAlignment = VerticalAlignment.Center
+                        },
+                        new TextBlock
+                        {
+                            Text = module.Metadata.Name,
+                            VerticalAlignment = VerticalAlignment.Center,
+                            Margin = new Thickness(8, 0, 0, 0)
+                        }
+                    }
+                },
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 HorizontalContentAlignment = HorizontalAlignment.Left,
                 Padding = new Thickness(10, 6, 10, 6),

@@ -76,6 +76,7 @@ public sealed class WidgetHost : IDisposable
         foreach (var instance in instances)
         {
             var entry = GetOrCreateEntry(instance);
+            entry.Instance = instance;
             entry.Tile.UpdateInstance(instance);
             Grid.SetRow(entry.Tile, instance.Row);
             Grid.SetColumn(entry.Tile, instance.Column);
@@ -140,7 +141,8 @@ public sealed class WidgetHost : IDisposable
         if (_entries.TryGetValue(instance.InstanceId, out var existing))
         {
             if (!string.Equals(existing.Widget?.Descriptor.Id, instance.WidgetId,
-                    StringComparison.OrdinalIgnoreCase))
+                    StringComparison.OrdinalIgnoreCase) ||
+                !SettingsEqual(existing.Instance.Settings, instance.Settings))
             {
                 RemoveEntry(instance.InstanceId);
             }
@@ -151,7 +153,7 @@ public sealed class WidgetHost : IDisposable
         }
 
         var tile = new WidgetTile(instance, DescriptorFor(instance));
-        var entry = new Entry(tile);
+        var entry = new Entry(instance, tile);
         _entries[instance.InstanceId] = entry;
         TileCreated?.Invoke(tile);
 
@@ -261,8 +263,36 @@ public sealed class WidgetHost : IDisposable
         }
     }
 
-    private sealed class Entry(WidgetTile tile)
+    private static bool SettingsEqual(
+        IReadOnlyDictionary<string, string>? left,
+        IReadOnlyDictionary<string, string>? right)
     {
+        if (ReferenceEquals(left, right))
+        {
+            return true;
+        }
+
+        if (left is null || right is null || left.Count != right.Count)
+        {
+            return false;
+        }
+
+        foreach (var (key, value) in left)
+        {
+            if (!right.TryGetValue(key, out var other) ||
+                !string.Equals(value, other, StringComparison.Ordinal))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private sealed class Entry(WidgetInstance instance, WidgetTile tile)
+    {
+        public WidgetInstance Instance { get; set; } = instance;
+
         public WidgetTile Tile { get; } = tile;
 
         public IWidget? Widget { get; set; }

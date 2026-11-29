@@ -14,6 +14,8 @@
     <ProjectReference Include="..\..\src\BizNext.DesignSystem\BizNext.DesignSystem.csproj" />
     <ProjectReference Include="..\..\src\BizNext.Modules.Notes\BizNext.Modules.Notes.csproj" />
     <ProjectReference Include="..\..\src\BizNext.Modules.WeatherCalendar\BizNext.Modules.WeatherCalendar.csproj" />
+    <ProjectReference Include="..\..\src\BizNext.Widgets\BizNext.Widgets.csproj" />
+    <ProjectReference Include="..\..\src\BizNext.Infrastructure\BizNext.Infrastructure.csproj" />
     <Resource Include="..\..\src\BizNext.Modules.QuickScan\Assets\icon.ico" Link="Assets\icon.ico" />
   </ItemGroup>
 

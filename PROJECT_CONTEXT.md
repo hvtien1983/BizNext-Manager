@@ -1,7 +1,7 @@
 # BizNext Manager — Project Context
 
 > Living handoff: cập nhật tài liệu này khi kiến trúc, hành vi hoặc trạng thái
-> dự án thay đổi. Lần đối chiếu mã nguồn gần nhất: **2026-11-28**.
+> dự án thay đổi. Lần đối chiếu mã nguồn gần nhất: **2026-11-29**.
 
 ## Important architectural direction — tách UI/design khỏi phần mềm
 
@@ -31,14 +31,22 @@
 - **Module settings button:** chuyển lên header module, góc trên phải, icon 26×24.
 - **Header thu gọn:** chiều cao 64, margin 20, title 16, subtitle 12.
 - Manifest đơn giản: chỉ `<default>` (mặc định = min) và `<max>`; không còn
-  `<min>`/`<presets>`. Clock 3×4→5×7, Greeting 4×6→5×7, Shortcuts 2×2→4×4.
+  `<min>`/`<presets>`. Clock 3×3→4×5, Greeting 3×2→4×5, Shortcuts 2×2→4×4.
 - Nút Min/Max đổi qua lại default↔max; `WidgetTile` được cập nhật instance sau
   mỗi lần render để lần bấm thứ hai thu nhỏ đúng.
 - Tách project `BizNext.Widgets`: registry/manifest/layout/host/built-in widgets;
   Shell chỉ composition. `IWidget.View` đổi sang `object` để contract không dính WPF.
 - Module đăng ký widget qua `IBizNextModule.WidgetDescriptors`/`CreateWidgetProvider`;
   Notes có `widget.notes.note`; `WidgetHost` khóa widget module khi module không sẵn sàng.
-- Build Release 0/0; test 49/49; OS smoke pass.
+- Dashboard có nút **Quản lý widget** mở `WidgetManagerWindow` riêng: danh sách
+  dạng thẻ 3 cột (thumb, tên, nút Cài/Thêm-Xoá), tìm kiếm; `WidgetInstanceSettingsWindow`
+  sinh input theo `params` manifest (text/textarea/num/list/logical), không còn JSON
+  hay cấu hình Notes. `DashboardLayoutService.UpdateSettings` cập nhật instance và
+  lưu atomic schema v2.
+- Thumb widget đọc từ thuộc tính `thumb` trong manifest; đường dẫn tương đối được
+  chuẩn hóa theo thư mục widget. Chưa có thumb hoặc lỗi ảnh → ô xám.
+- `tests/BizNext.TestHost` có preview Dashboard dùng layout tạm trong `%Temp%`.
+- Build Release 0/0; test 51/51; OS smoke pass.
 
 ## Next — 2026-11-30
 
@@ -65,7 +73,8 @@ chưa có dynamic plugin loader, account, cloud sync hay Generic Host.
   `ModuleViewHost` (tạo/cache/lifecycle view, cô lập lỗi), `ShellSettingsStore`,
   `JsonFileStorage`.
 - `BizNext.DesignSystem`: WPF semantic tokens, Light/Dark themes, shared styles,
-  SVG component và converters.
+  SVG component và converters; `Material.Icons.WPF` 3.0.2 dùng cho icon module,
+  widget, nút toolbar và trạng thái.
 - `BizNext.Modules.QuickScan`: view, viewmodel, scanner/PDF/library behavior.
 - `BizNext.Modules.Notes`, `BizNext.Modules.WeatherCalendar`: placeholder views.
 - `ScanCore`: `DocumentItem`, JSON library, PDF storage helper.
@@ -163,7 +172,7 @@ liệt kê trong [`PROJECT_SUMMARY.md`](./PROJECT_SUMMARY.md).
 
 ## Test infrastructure and verification
 
-`tests/BizNext.Tests` là xUnit/VSTest với **49 test** hiện có: JSON storage (4),
+`tests/BizNext.Tests` là xUnit/VSTest với **51 test** hiện có: JSON storage (4),
 module catalog/navigation (4, gồm sort theo `Order`), `ModuleViewHost` (1, STA:
 cache/lỗi/lifecycle), QuickScan service/command (5), WPF composition (2), bước 2A
 (3: navigation request, theme service, `WidgetCard` STA), bước 2B (5: registry,
@@ -173,14 +182,14 @@ owner, layout round-trip/default, schema version, instance không hợp lệ), b
 dùng temporary directories và fake scanner; WPF tests dùng STA. QuickScan
 view-construction test không kích hoạt `Loaded` hoặc quét thật.
 `tests/BizNext.TestHost` là preview app cho một số component/module placeholder,
-không phải QuickScan GUI harness.
+Dashboard widget với layout tạm và Shell settings; không phải QuickScan GUI harness.
 
 Baseline lịch sử: 13/13 test trên commit gốc `42860dc`, 14/14 sau test overwrite;
 1B/1C (2026-11-28) chạy `dotnet build -c Release` 0 warning/0 error và
 `dotnet test` **16/16 pass**; 2A/2B (2026-11-28) **23/23 pass**; 2C (2026-11-28)
 **39/39 pass**; 2D (2026-11-28) **40/40 pass**; manifest + kích thước ô động
 (2026-11-28) **45/45 pass**; tách `BizNext.Widgets` + module widget (2026-11-29)
-**49/49 pass**. Người dùng xác nhận 15/15 mục checklist smoke đạt
+**51/51 pass**. Người dùng xác nhận 15/15 mục checklist smoke đạt
 ngày 2026-11-27 (kết quả người dùng báo, không phải tự động xác minh mới nhất).
 Chi tiết ở [`docs/baseline.md`](./docs/baseline.md) và
 [`docs/smoke-test.md`](./docs/smoke-test.md).
@@ -235,11 +244,10 @@ giai đoạn sau nếu chưa được duyệt.
 
 ### Git handoff
 
-Lần kiểm tra ngày 2026-11-28: branch `main`, HEAD `e1c9013` (2D + sửa treo
-settings + tài liệu). Working tree **chưa commit** gồm:
-tách `DashboardSettingsWindow`/`ModuleSettingsWindow`, nút module trong status
-bar, widget manifest XML, `WidgetSize` ô động, layout schema v2, kéo góc resize,
-test 45/45 và cập nhật tài liệu. Không reset/checkout/ghi đè các thay đổi này.
+Lần kiểm tra ngày 2026-11-29: branch `main`, HEAD trước thay đổi này `ead12fd`
+(tách `BizNext.Widgets` + module widget). Working tree hiện có quản lý widget,
+settings instance, preview Dashboard và Material Icons; các thay đổi này được
+đưa vào commit P0. Không reset/checkout/ghi đè các thay đổi này.
 Nhánh `feature/notes` (`32a1d59`) chứa Notes redesign + WPF-UI, **không** có
 trên `main`.
 

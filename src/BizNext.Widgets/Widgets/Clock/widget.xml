@@ -4,7 +4,7 @@
         kind="clock"
         ownerModuleId=""
         owner="Standalone">
-  <default columns="3" rows="3" />
-  <max columns="4" rows="5" />
+  <default columns="3" rows="2" />
+  <max columns="4" rows="3" />
   <resizable>true</resizable>
 </widget>

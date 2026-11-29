@@ -52,12 +52,10 @@ internal sealed class GreetingWidget : IWidget
     private void Render()
     {
         var now = _timeProvider.GetUtcNow().ToLocalTime();
-        var greeting = now.Hour switch
-        {
-            < 12 => "Chào buổi sáng",
-            < 18 => "Chào buổi chiều",
-            _ => "Chào buổi tối"
-        };
-        _view.Text = $"{greeting}\n{now:dddd, dd/MM/yyyy}";
+        var content = Instance.Settings.TryGetValue("content", out var configured) &&
+                      !string.IsNullOrWhiteSpace(configured)
+            ? configured
+            : "Câu chào mừng mặc định";
+        _view.Text = $"{content}\n{now:dddd, dd/MM/yyyy}";
     }
 }

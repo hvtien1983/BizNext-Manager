@@ -121,6 +121,21 @@ public sealed class DashboardLayoutServiceTests
     }
 
     [Fact]
+    public void UpdateSettingsReplacesSettingsAndRejectsUnknownInstance()
+    {
+        var service = new DashboardLayoutService(
+            Registry(Descriptor("a", Size(1, 1), Size(1, 1), Size(1, 1), Size(1, 1))));
+        var added = service.Add("a", Size(1, 1));
+        var settings = new Dictionary<string, string> { ["content"] = "Xin chào" };
+
+        var updated = service.UpdateSettings(added.Instance!.InstanceId, settings);
+
+        Assert.True(updated.Success);
+        Assert.Equal("Xin chào", service.Instances[0].Settings["content"]);
+        Assert.False(service.UpdateSettings("missing", settings).Success);
+    }
+
+    [Fact]
     public void ReplaceKeepsUnknownProviders()
     {
         var service = new DashboardLayoutService(

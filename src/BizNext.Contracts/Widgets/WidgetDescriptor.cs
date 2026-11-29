@@ -13,7 +13,9 @@ public sealed record WidgetDescriptor
         WidgetOwnerKind owner = WidgetOwnerKind.Module,
         WidgetSize? minSize = null,
         WidgetSize? maxSize = null,
-        bool resizable = true)
+        bool resizable = true,
+        IReadOnlyList<WidgetParam>? parameters = null,
+        string? thumb = null)
     {
         Id = id;
         Title = title;
@@ -25,6 +27,8 @@ public sealed record WidgetDescriptor
         MinSize = minSize ?? WidgetSize.Small;
         MaxSize = maxSize ?? WidgetSize.Large;
         Resizable = resizable;
+        Parameters = parameters ?? [];
+        Thumb = thumb;
     }
 
     public string Id { get; }
@@ -46,4 +50,8 @@ public sealed record WidgetDescriptor
     public WidgetSize MaxSize { get; }
 
     public bool Resizable { get; }
+
+    public IReadOnlyList<WidgetParam> Parameters { get; }
+
+    public string? Thumb { get; init; }
 }

@@ -38,24 +38,23 @@ public sealed class DashboardViewAutomationTests
                 var store = new DashboardLayoutStore(
                     new JsonFileStorage(),
                     Path.Combine(temp.Path, "dashboard-layout.json"));
-                var view = new DashboardView(registry, service, host, store);
-                ((Expander)view.FindName("WidgetLibraryPanel")!).IsExpanded = true;
+                var view = new DashboardView(registry, providers, service, host, store);
 
                 Layout(view);
                 view.Activate();
                 view.Render();
                 Layout(view);
 
-                var library = (ItemsControl)view.FindName("WidgetLibraryList")!;
-                ClickFirstLibraryButton(library);
-                Assert.Single(service.Instances);
+                Assert.True(service.Add(BuiltInWidgets.Clock.Id, BuiltInWidgets.Clock.DefaultSize).Success);
+                view.Render();
+                Layout(view);
                 Assert.Equal(WidgetCardState.Content, host.GetState(service.Instances[0].InstanceId));
 
+                Assert.True(service.Add(BuiltInWidgets.Shortcuts.Id, BuiltInWidgets.Shortcuts.DefaultSize).Success);
+                view.Render();
                 Layout(view);
-                ClickFirstLibraryButton(library);
-                Assert.Equal(2, service.Instances.Count);
 
-                Layout(view);
+                Assert.Equal(2, service.Instances.Count);
                 Assert.Equal(2, host.TileCount);
 
                 var tiles = FindVisualChildren<WidgetTile>(view).ToList();
@@ -89,25 +88,6 @@ public sealed class DashboardViewAutomationTests
         element.UpdateLayout();
     }
 
-    private static void ClickFirstLibraryButton(ItemsControl library)
-    {
-        if (library.Items.Count == 0)
-        {
-            throw new InvalidOperationException("Widget library has no buttons.");
-        }
-
-        var container = library.ItemContainerGenerator.ContainerFromItem(library.Items[0])
-                        ?? throw new InvalidOperationException("Widget library container was not generated.");
-        var button = FindVisualChild<Button>(container)
-                     ?? throw new InvalidOperationException("Widget library button was not found.");
-        if (button.Tag is not WidgetDescriptor)
-        {
-            throw new InvalidOperationException("Widget library button has no descriptor tag.");
-        }
-
-        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-    }
-
     private static void ClickToolButton(WidgetTile tile, string automationName)
     {
         var button = FindVisualChildren<Button>(tile)
@@ -131,25 +111,5 @@ public sealed class DashboardViewAutomationTests
                 yield return nested;
             }
         }
-    }
-
-    private static T? FindVisualChild<T>(DependencyObject root) where T : DependencyObject
-    {
-        for (var index = 0; index < VisualTreeHelper.GetChildrenCount(root); index++)
-        {
-            var child = VisualTreeHelper.GetChild(root, index);
-            if (child is T match)
-            {
-                return match;
-            }
-
-            var found = FindVisualChild<T>(child);
-            if (found is not null)
-            {
-                return found;
-            }
-        }
-
-        return null;
     }
 }

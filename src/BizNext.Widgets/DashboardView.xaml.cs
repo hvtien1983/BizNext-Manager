@@ -14,6 +14,7 @@ namespace BizNext.Widgets;
 public sealed partial class DashboardView : UserControl
 {
     private readonly WidgetRegistry _registry;
+    private readonly WidgetProviderRegistry _providers;
     private readonly DashboardLayoutService _service;
     private readonly WidgetHost _host;
     private readonly DashboardLayoutStore _store;
@@ -23,16 +24,19 @@ public sealed partial class DashboardView : UserControl
 
     public DashboardView(
         WidgetRegistry registry,
+        WidgetProviderRegistry providers,
         DashboardLayoutService service,
         WidgetHost host,
         DashboardLayoutStore store)
     {
         ArgumentNullException.ThrowIfNull(registry);
+        ArgumentNullException.ThrowIfNull(providers);
         ArgumentNullException.ThrowIfNull(service);
         ArgumentNullException.ThrowIfNull(host);
         ArgumentNullException.ThrowIfNull(store);
 
         _registry = registry;
+        _providers = providers;
         _service = service;
         _host = host;
         _store = store;
@@ -66,7 +70,6 @@ public sealed partial class DashboardView : UserControl
         var instances = _service.Instances;
         WidgetGridHost.Content = _host.Render(instances);
         EmptyState.Visibility = instances.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-        UpdateLibrary(instances);
         if (_active)
         {
             _host.ActivateAll();
@@ -97,15 +100,14 @@ public sealed partial class DashboardView : UserControl
         Render();
     }
 
-    private void AddWidget_Click(object sender, RoutedEventArgs e)
+    private void OpenManager_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is not FrameworkElement { Tag: WidgetDescriptor descriptor })
+        var window = new WidgetManagerWindow(_registry, _providers, _service, _store)
         {
-            return;
-        }
-
-        var size = descriptor.DefaultSize;
-        Change(() => _service.Add(descriptor.Id, size));
+            Owner = Window.GetWindow(this)
+        };
+        window.ShowDialog();
+        Render();
     }
 
     private void ResetLayout_Click(object sender, RoutedEventArgs e)
@@ -195,14 +197,6 @@ public sealed partial class DashboardView : UserControl
         }
     }
 
-    private void UpdateLibrary(IReadOnlyList<WidgetInstance> instances)
-    {
-        var placed = new HashSet<string>(instances.Select(item => item.WidgetId), StringComparer.OrdinalIgnoreCase);
-        WidgetLibraryList.ItemsSource = _registry.Descriptors
-            .Where(descriptor => !placed.Contains(descriptor.Id))
-            .ToList();
-    }
-
     private void ShowWarning(string message)
     {
         LayoutWarning.Text = message;
@@ -220,7 +214,9 @@ public sealed partial class DashboardView : UserControl
         await _saveLock.WaitAsync();
         try
         {
-            await _store.SaveAsync(new Contracts.Widgets.DashboardLayout(1, _service.Instances));
+            await _store.SaveAsync(new Contracts.Widgets.DashboardLayout(
+                Contracts.Widgets.DashboardLayout.Empty.Version,
+                _service.Instances));
         }
         catch (Exception exception) when (
             exception is IOException or UnauthorizedAccessException or ArgumentException or JsonException)
