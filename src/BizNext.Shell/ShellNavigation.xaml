@@ -6,7 +6,7 @@
              Background="{DynamicResource SurfaceHeaderBrush}">
     <Border BorderBrush="{DynamicResource BorderSubtleBrush}"
             BorderThickness="0,0,1,0">
-        <Grid x:Name="SidebarGrid" Margin="16,20">
+        <Grid x:Name="SidebarGrid" Margin="12,16">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="24" />

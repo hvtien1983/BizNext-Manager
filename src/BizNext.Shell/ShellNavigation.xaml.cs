@@ -72,7 +72,7 @@ public partial class ShellNavigation : UserControl
         nameof(ItemPadding),
         typeof(Thickness),
         typeof(ShellNavigation),
-        new PropertyMetadata(new Thickness(14, 11, 14, 11)));
+        new PropertyMetadata(new Thickness(10, 8, 10, 8)));
 
     public ShellNavigation()
     {
@@ -161,18 +161,18 @@ public partial class ShellNavigation : UserControl
         if (FindName("SidebarGrid") is Grid sidebarGrid)
         {
             sidebarGrid.Margin = expanded
-                ? new Thickness(16, 20, 16, 20)
+                ? new Thickness(12, 16, 12, 16)
                 : new Thickness(8, 12, 8, 12);
             if (sidebarGrid.RowDefinitions.Count > 1)
             {
                 sidebarGrid.RowDefinitions[1].Height = expanded
-                    ? new GridLength(24)
+                    ? new GridLength(20)
                     : new GridLength(8);
             }
         }
 
         ItemPadding = expanded
-            ? new Thickness(14, 11, 14, 11)
+            ? new Thickness(10, 8, 10, 8)
             : new Thickness(8, 6, 8, 6);
 
         if (FindName("LogoText") is FrameworkElement logoText)
