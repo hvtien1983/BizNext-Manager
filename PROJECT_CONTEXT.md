@@ -79,7 +79,8 @@ chưa có dynamic plugin loader, account, cloud sync hay Generic Host.
   widget, nút toolbar và trạng thái.
 - `BizNext.Modules.QuickScan`: view, viewmodel, scanner/PDF/library behavior; không
   còn ProjectReference tới DesignSystem, dùng trực tiếp `Material.Icons.WPF`; vẫn
-  dùng resource `Fluent.*` từ Shell host.
+  dùng resource `Fluent.*` từ Shell host. `IAppPaths` được inject từ Shell; không
+  còn hardcode LocalAppData trong QuickScan.
 - `BizNext.Modules.Notes`, `BizNext.Modules.WeatherCalendar`: placeholder views;
   không còn ProjectReference DesignSystem.
 - `ScanCore`: `DocumentItem`, JSON library, PDF storage helper.

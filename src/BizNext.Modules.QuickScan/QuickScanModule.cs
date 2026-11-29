@@ -8,7 +8,8 @@ namespace BizNext.Modules.QuickScan;
 
 public sealed class QuickScanModule(
     ApplicationSettings applicationSettings,
-    string? settingsLoadError) : IBizNextModule
+    string? settingsLoadError,
+    IAppPaths appPaths) : IBizNextModule
 {
     public BizNextModuleMetadata Metadata { get; } = new(
         "biznext.module.quickscan",
@@ -22,7 +23,8 @@ public sealed class QuickScanModule(
 
     public FrameworkElement CreateView() => new QuickScanView(
         applicationSettings,
-        settingsLoadError);
+        settingsLoadError,
+        appPaths);
 
     public IReadOnlyList<WidgetDescriptor> WidgetDescriptors { get; } = [];
 

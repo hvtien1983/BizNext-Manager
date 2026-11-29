@@ -45,10 +45,7 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
     private readonly JsonLibraryService _libraryService;
     private readonly SemaphoreSlim _configLock = new(1, 1);
     private readonly ManualResetEventSlim _batchContinueSignal = new(initialState: true);
-    private readonly string _scanOutputDirectory = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "QuickScanManager",
-        "scans");
+    private readonly string _scanOutputDirectory;
     private string _pdfStorageDirectory;
     private ApplicationSettings _applicationSettings;
     private readonly string? _settingsLoadError;
@@ -82,6 +79,7 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
         ScannedPdfExportService pdfExportService,
         JsonLibraryService libraryService,
         string pdfStorageDirectory,
+        string scanOutputDirectory,
         ApplicationSettings applicationSettings,
         string? settingsLoadError)
     {
@@ -92,6 +90,7 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
         _pdfExportService = pdfExportService;
         _libraryService = libraryService;
         _pdfStorageDirectory = Path.GetFullPath(pdfStorageDirectory);
+        _scanOutputDirectory = Path.GetFullPath(scanOutputDirectory);
         _applicationSettings = applicationSettings;
         _settingsLoadError = settingsLoadError;
 

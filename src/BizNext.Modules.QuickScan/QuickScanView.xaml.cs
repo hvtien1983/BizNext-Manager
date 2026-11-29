@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using BizNext.Contracts;
 using BizNext.Modules.QuickScan.Models;
 using BizNext.Modules.QuickScan.Services;
 using BizNext.Modules.QuickScan.ViewModels;
@@ -22,6 +23,7 @@ public partial class QuickScanView : UserControl
     private const string ScanPageDataFormat = "BizNext.Modules.QuickScan.ScanPage";
 
     private readonly ScannerSettingsViewModel _scannerViewModel;
+    private readonly string _quickScanRoot;
     private readonly ObservableCollection<PdfLibraryFolder> _libraryFolders = [];
     private readonly ObservableCollection<PdfLibraryEntry> _visibleLibraryEntries = [];
     private IReadOnlyList<PdfLibraryEntry> _libraryEntries = [];
@@ -35,9 +37,13 @@ public partial class QuickScanView : UserControl
     private Point _pageDragStart;
     private ScanPageViewModel? _pageBeingDragged;
 
-    public QuickScanView(ApplicationSettings applicationSettings, string? settingsLoadError)
+    public QuickScanView(
+        ApplicationSettings applicationSettings,
+        string? settingsLoadError,
+        IAppPaths appPaths)
     {
         ArgumentNullException.ThrowIfNull(applicationSettings);
+        ArgumentNullException.ThrowIfNull(appPaths);
         InitializeComponent();
         LibraryFolderComboBox.ItemsSource = _libraryFolders;
         LibraryGrid.ItemsSource = _visibleLibraryEntries;
@@ -50,20 +56,15 @@ public partial class QuickScanView : UserControl
         IScannerService scannerService = useFakeScanner
             ? new FakeScannerService()
             : new WiaScannerService();
+        var root = Path.Combine(appPaths.LocalAppDataDirectory, "QuickScanManager");
+        _quickScanRoot = root;
         var configPath = useFakeScanner
-            ? Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "QuickScanManager",
-                "scanner-config.fake.json")
+            ? Path.Combine(root, "scanner-config.fake.json")
             : null;
 
-        var storageDirectory = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "QuickScanManager",
-            "storage");
+        var storageDirectory = Path.Combine(root, "storage");
         var applicationSettingsPath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "QuickScanManager",
+            root,
             useFakeScanner ? "app-settings.fake.json" : "app-settings.json");
         _scannerViewModel = new ScannerSettingsViewModel(
             scannerService,
@@ -72,6 +73,7 @@ public partial class QuickScanView : UserControl
             new ScannedPdfExportService(),
             new JsonLibraryService(Path.Combine(storageDirectory, "library.json")),
             Path.Combine(storageDirectory, "pdfs"),
+            Path.Combine(root, "scans"),
             applicationSettings,
             settingsLoadError);
         _scannerViewModel.ProfileEditRequested += EditScannerProfile;
@@ -223,13 +225,9 @@ public partial class QuickScanView : UserControl
     private PdfLibraryBrowserService CreateLibraryBrowserService()
         => new(CreateLibraryMetadataService(), _scannerViewModel.PdfStorageDirectory);
 
-    private static JsonLibraryService CreateLibraryMetadataService()
+    private JsonLibraryService CreateLibraryMetadataService()
     {
-        var libraryPath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "QuickScanManager",
-            "storage",
-            "library.json");
+        var libraryPath = Path.Combine(_quickScanRoot, "storage", "library.json");
         return new JsonLibraryService(libraryPath);
     }
 

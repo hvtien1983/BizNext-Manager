@@ -4,6 +4,7 @@ using BizNext.Contracts;
 using BizNext.Contracts.Settings;
 using BizNext.Contracts.Theming;
 using BizNext.Contracts.Widgets;
+using BizNext.Infrastructure;
 using BizNext.Infrastructure.Modules;
 using BizNext.Infrastructure.Settings;
 using BizNext.Infrastructure.Storage;
@@ -33,9 +34,11 @@ internal static class ShellComposition
         services.AddSingleton(shellSettingsStore);
         services.AddSingleton(shellSettings);
         services.AddSingleton(TimeProvider.System);
+        var appPaths = new AppPaths();
+        services.AddSingleton<IAppPaths>(appPaths);
         var modules = new List<IBizNextModule>
         {
-            new QuickScanModule(quickScanSettings, quickScanSettingsLoadError),
+            new QuickScanModule(quickScanSettings, quickScanSettingsLoadError, appPaths),
             new NotesModule(),
             new WeatherCalendarModule()
         };

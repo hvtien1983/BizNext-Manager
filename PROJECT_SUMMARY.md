@@ -239,7 +239,7 @@ trúc, không bao gồm output build và không phải API cố định.
 | `BizNext.Contracts` | `net10.0-windows` | Module contract và metadata |
 | `BizNext.DesignSystem` | `net10.0-windows` | Resource dictionaries, style, component WPF; `Material.Icons.WPF` 3.0.2 cho icon dùng chung |
 | `BizNext.Infrastructure` | `net10.0-windows` | Tham chiếu Contracts; catalog, settings, JSON storage |
-| `BizNext.Modules.QuickScan` | `net10.0-windows` | Tham chiếu Contracts, Infrastructure, ScanCore, ScanDevice; `PDFtoImage` 5.4.0, `Material.Icons.WPF` 3.0.2; không còn DesignSystem |
+| `BizNext.Modules.QuickScan` | `net10.0-windows` | Tham chiếu Contracts, Infrastructure, ScanCore, ScanDevice; `PDFtoImage` 5.4.0, `Material.Icons.WPF` 3.0.2; dùng `IAppPaths`; không còn DesignSystem |
 | `BizNext.Modules.Notes` | `net10.0-windows` | Tham chiếu Contracts; không còn DesignSystem |
 | `BizNext.Modules.WeatherCalendar` | `net10.0-windows` | Tham chiếu Contracts; không còn DesignSystem |
 | `BizNext.Shell` | `net10.0-windows`, WinExe | Tham chiếu UI/modules và Infrastructure; `Microsoft.Extensions.DependencyInjection` 10.0.0 |
@@ -743,6 +743,8 @@ xác minh đường dẫn settings/library/PDF.
   Material.Icons.WPF; còn phụ thuộc resource `Fluent.*` lúc runtime.
 - **P3.2 (2026-11-29):** Notes/Weather bỏ ProjectReference DesignSystem; placeholder
   view không dùng type DesignSystem.
+- **P4 (2026-11-29):** QuickScan nhận `IAppPaths` từ Shell, bỏ hardcode LocalAppData;
+  storage/settings/scans/library dùng path injected; test 55/55.
 - **Material.Icons.WPF (2026-11-29):** thay emoji/glyph ở sidebar, module, widget,
   toolbar Min/Max/Xoá, QuickScan, PDF viewer và trạng thái bằng `MaterialIcon`;
   module metadata dùng tên enum Material; fallback `ViewDashboardOutline`.
