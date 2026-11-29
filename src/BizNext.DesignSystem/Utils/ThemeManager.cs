@@ -9,6 +9,7 @@ public static class ThemeManager
 {
     private const string DarkThemeUri = "pack://application:,,,/BizNext.DesignSystem;component/Themes/DarkTheme.xaml";
     private const string LightThemeUri = "pack://application:,,,/BizNext.DesignSystem;component/Themes/LightTheme.xaml";
+    private const string HighContrastThemeUri = "pack://application:,,,/BizNext.DesignSystem;component/Themes/HighContrastTheme.xaml";
 
     /// <summary>
     /// Gets or sets the current application theme.
@@ -30,20 +31,28 @@ public static class ThemeManager
             var existingTheme = mergedDictionaries
                 .FirstOrDefault(d =>
                     (d.Source?.OriginalString?.Contains("DarkTheme") ?? false) ||
-                    (d.Source?.OriginalString?.Contains("LightTheme") ?? false));
+                    (d.Source?.OriginalString?.Contains("LightTheme") ?? false) ||
+                    (d.Source?.OriginalString?.Contains("HighContrastTheme") ?? false));
 
             if (existingTheme != null)
                 mergedDictionaries.Remove(existingTheme);
 
             // Apply new theme before the active skin so skin tokens can override it.
-            var themeDictionary = theme == AppTheme.Dark
-                ? new ResourceDictionary { Source = new Uri(DarkThemeUri) }
-                : new ResourceDictionary { Source = new Uri(LightThemeUri) };
+            var themeDictionary = theme switch
+            {
+                AppTheme.Dark => new ResourceDictionary { Source = new Uri(DarkThemeUri) },
+                AppTheme.HighContrast => new ResourceDictionary { Source = new Uri(HighContrastThemeUri) },
+                _ => new ResourceDictionary { Source = new Uri(LightThemeUri) }
+            };
             var skin = mergedDictionaries
                 .FirstOrDefault(d => d.Source?.OriginalString?.Contains("/Skins/") == true);
-            if (skin is not null)
+            if (skin is not null && theme != AppTheme.HighContrast)
             {
                 mergedDictionaries.Insert(mergedDictionaries.IndexOf(skin), themeDictionary);
+            }
+            else if (skin is not null)
+            {
+                mergedDictionaries.Insert(mergedDictionaries.IndexOf(skin) + 1, themeDictionary);
             }
             else
             {
@@ -73,5 +82,6 @@ public static class ThemeManager
 public enum AppTheme
 {
     Light,
-    Dark
+    Dark,
+    HighContrast
 }

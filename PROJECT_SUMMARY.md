@@ -754,6 +754,8 @@ xác minh đường dẫn settings/library/PDF.
   lịch/đồng hồ dùng `TimeProvider`; `UpSidebar.md` vẫn chưa làm.
 - **P6.2 (2026-11-29):** `ShellNavigation` Expanded/Collapsed/Hidden + auto-responsive
   + hamburger; TopBar/Overlay/nested chưa hoàn thiện; test 57/57.
+- **P7 (2026-11-29):** `ThemePreference.HighContrast` + `HighContrastTheme.xaml`;
+  skin không ghi đè HighContrast; xoá 2 theme trùng trong Shell; test 57/57.
 - **Material.Icons.WPF (2026-11-29):** thay emoji/glyph ở sidebar, module, widget,
   toolbar Min/Max/Xoá, QuickScan, PDF viewer và trạng thái bằng `MaterialIcon`;
   module metadata dùng tên enum Material; fallback `ViewDashboardOutline`.

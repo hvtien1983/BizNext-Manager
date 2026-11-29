@@ -39,6 +39,10 @@ public sealed class Step2ATests
 
         service.Apply(ThemePreference.Light);
         Assert.Equal(ThemePreference.Light, service.Current);
+
+        service.Apply(ThemePreference.HighContrast);
+        Assert.Equal(ThemePreference.HighContrast, service.Current);
+        Assert.Equal(ThemePreference.HighContrast, observed);
     }
 
     [Fact]

@@ -16,11 +16,16 @@ public sealed class ThemeService : IThemeService
         var useDark = preference switch
         {
             ThemePreference.Dark => true,
+            ThemePreference.HighContrast => true,
             ThemePreference.Light => false,
             _ => App.IsSystemUsingDarkTheme()
         };
 
-        ThemeManager.SetTheme(useDark ? AppTheme.Dark : AppTheme.Light);
+        ThemeManager.SetTheme(preference switch
+        {
+            ThemePreference.HighContrast => AppTheme.HighContrast,
+            _ => useDark ? AppTheme.Dark : AppTheme.Light
+        });
         Current = preference;
         ThemeChanged?.Invoke(preference);
     }

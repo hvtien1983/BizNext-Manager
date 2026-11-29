@@ -89,6 +89,21 @@
                                    Foreground="{DynamicResource TextMutedBrush}" />
                     </StackPanel>
                 </RadioButton>
+                <RadioButton x:Name="HighContrastThemeOption"
+                             GroupName="ThemePreference"
+                             Tag="{x:Static contracts:ThemePreference.HighContrast}"
+                             Style="{StaticResource SettingsThemeOption}"
+                             AutomationProperties.Name="Giao diện Tương phản cao">
+                    <StackPanel>
+                        <TextBlock Text="Tương phản cao"
+                                   FontSize="{StaticResource CompactControlFontSize}"
+                                   FontWeight="SemiBold" />
+                        <TextBlock Text="Nền đen, chữ trắng và viền màu vàng cho người dùng cần tương phản mạnh."
+                                   Margin="0,3,0,0"
+                                   FontSize="{StaticResource CompactCaptionFontSize}"
+                                   Foreground="{DynamicResource TextMutedBrush}" />
+                    </StackPanel>
+                </RadioButton>
 
                 <TextBlock Text="KIỂU GIAO DIỆN"
                            Margin="0,18,0,6"

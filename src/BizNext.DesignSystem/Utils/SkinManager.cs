@@ -34,7 +34,19 @@ public static class SkinManager
         }
 
         var uri = $"pack://application:,,,/BizNext.DesignSystem;component/Themes/Skins/{skin}.xaml";
-        mergedDictionaries.Add(new ResourceDictionary { Source = new Uri(uri) });
+        var skinDictionary = new ResourceDictionary { Source = new Uri(uri) };
+        var theme = mergedDictionaries.FirstOrDefault(d =>
+            (d.Source?.OriginalString?.Contains("DarkTheme") ?? false) ||
+            (d.Source?.OriginalString?.Contains("LightTheme") ?? false) ||
+            (d.Source?.OriginalString?.Contains("HighContrastTheme") ?? false));
+        if (theme is not null && ThemeManager.CurrentTheme == AppTheme.HighContrast)
+        {
+            mergedDictionaries.Insert(mergedDictionaries.IndexOf(theme), skinDictionary);
+        }
+        else
+        {
+            mergedDictionaries.Add(skinDictionary);
+        }
         CurrentSkin = skin;
     }
 }

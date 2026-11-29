@@ -55,6 +55,8 @@
 - `ShellNavigation` thay sidebar: Expanded/Collapsed/Hidden, auto-responsive
   (1200/800), hamburger; `LayoutMode`/`IsOverlay` có DP nhưng TopBar/Overlay/nested
   chưa hoàn thiện.
+- Theme có `HighContrast`; `SkinManager` chèn skin trước HighContrast để không ghi đè;
+  đã xoá `Shell/Themes/DesignTokens.xaml` và `DarkTheme.xaml` trùng.
 - Build Release 0/0; test 57/57; OS smoke pass.
 
 ## Next — 2026-11-30

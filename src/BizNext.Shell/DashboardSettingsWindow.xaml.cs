@@ -12,6 +12,7 @@ public partial class DashboardSettingsWindow : Window
 
         LightThemeOption.IsChecked = theme == ThemePreference.Light;
         DarkThemeOption.IsChecked = theme == ThemePreference.Dark;
+        HighContrastThemeOption.IsChecked = theme == ThemePreference.HighContrast;
         SystemThemeOption.IsChecked = theme == ThemePreference.System;
         SkinOptions.SelectedIndex = (int)skin;
     }
@@ -22,7 +23,7 @@ public partial class DashboardSettingsWindow : Window
 
     private void SaveSettings_Click(object sender, RoutedEventArgs e)
     {
-        var selectedOption = new[] { LightThemeOption, DarkThemeOption, SystemThemeOption }
+        var selectedOption = new[] { LightThemeOption, DarkThemeOption, HighContrastThemeOption, SystemThemeOption }
             .FirstOrDefault(option => option.IsChecked == true);
         if (selectedOption?.Tag is not ThemePreference theme)
         {
