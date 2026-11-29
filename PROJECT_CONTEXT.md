@@ -61,7 +61,7 @@
 
 ## Next — 2026-11-30
 
-1. Chuẩn hóa `UiSkin`/`SkinManager` còn lại cho Fluent/Modern/Compact/Glass.
+1. Rà soát lần cuối contract/plugin/skin và cập nhật tài liệu.
 2. Kiểm tra kéo-thả bằng chuột thật cho widget sau khi đổi vùng kéo.
 
 ## Project overview
@@ -206,7 +206,8 @@ Baseline lịch sử: 13/13 test trên commit gốc `42860dc`, 14/14 sau test ov
 **39/39 pass**; 2D (2026-11-28) **40/40 pass**; manifest + kích thước ô động
 (2026-11-28) **45/45 pass**; tách `BizNext.Widgets` + module widget (2026-11-29)
 **57/57 pass**; P3.3 tách contract/host + architecture guards **61/61 pass**;
-P3.4 plugin drop-in **62/62 pass**; P3.5 widget contract **63/63 pass**.
+P3.4 plugin drop-in **62/62 pass**; P3.5 widget contract **63/63 pass**;
+P3.6 skin token **63/63 pass**.
 Người dùng xác nhận 15/15 mục checklist smoke đạt
 ngày 2026-11-27 (kết quả người dùng báo, không phải tự động xác minh mới nhất).
 Chi tiết ở [`docs/baseline.md`](./docs/baseline.md) và

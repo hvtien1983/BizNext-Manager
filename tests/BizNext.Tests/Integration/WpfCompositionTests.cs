@@ -59,7 +59,21 @@ public sealed class WpfCompositionTests
                 Assert.Contains(
                     app.Resources.MergedDictionaries,
                     dictionary => dictionary.Source?.OriginalString?.Contains("Modern.xaml") == true);
+                Assert.Equal(14, ((Thickness)app.FindResource("CompactCardPadding")).Left);
+                Assert.Equal(16, ((CornerRadius)app.FindResource("CardCornerRadius")).TopLeft);
+
+                SkinManager.SetSkin(UiSkin.Compact);
+                Assert.Equal(8, ((Thickness)app.FindResource("CompactCardPadding")).Left);
+                Assert.Equal(30, ((double)app.FindResource("CompactControlHeight")));
+
+                SkinManager.SetSkin(UiSkin.Glass);
+                Assert.Equal(
+                    Color.FromArgb(0x1F, 0xFF, 0xFF, 0xFF),
+                    ((SolidColorBrush)app.FindResource("SurfaceCanvasBrush")).Color);
+
                 SkinManager.SetSkin(UiSkin.Fluent);
+                Assert.Equal(10, ((Thickness)app.FindResource("CompactCardPadding")).Left);
+                Assert.False(SkinManager.TrySetSkin((UiSkin)999));
 
                 using var temp = new TemporaryDirectory();
                 var store = new ShellSettingsStore(Path.Combine(temp.Path, "shell.json"), new JsonFileStorage());

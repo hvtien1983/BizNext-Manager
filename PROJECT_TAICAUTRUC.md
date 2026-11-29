@@ -58,7 +58,8 @@ hay di trú dữ liệu nếu chưa được yêu cầu hoặc phê duyệt.
 | P3.3 (2026-11-29) | Tách triệt để: `IBizNextModule`/`IModuleSettingsProvider.CreateView()` trả `object`; Contracts/Infrastructure bỏ `UseWPF`; `ModuleViewHost` chuyển sang Shell; QuickScan dùng `DynamicResource` + converter cục bộ; thêm `ArchitectureTests`. Build 0/0, test 61/61, smoke pass. |
 | P3.4 (2026-11-29) | Plugin drop-in: `BizNext.PluginSample` chỉ reference Contracts; test copy assembly + `modules.json` vào temp và nạp bằng `PluginModuleLoader`; view WPF tạo được. Build 0/0, test 62/62. |
 | P3.5 (2026-11-29) | Widget contract: `IWidget.View` là `object`; `WidgetHost` từ chối view không phải `FrameworkElement` bằng trạng thái Error; architecture test + smoke chờ settings button. Build 0/0, test 63/63, smoke pass. |
-| Tiếp theo (2026-11-30) | Chuẩn hóa `UiSkin`/`SkinManager` còn lại cho Fluent/Modern/Compact/Glass. |
+| P3.6 (2026-11-29) | Chuẩn hóa 4 skin dùng cùng bộ token hình dạng/mật độ; `SkinManager.TrySetSkin` validate enum; test token từng skin. Build 0/0, test 63/63, smoke pass. |
+| Tiếp theo (2026-11-30) | Rà soát lần cuối contract/plugin/skin và cập nhật tài liệu; chưa commit thêm nếu không có lỗi. |
 
 Build baseline là build tăng dần; số cảnh báo chỉ phản ánh lượt build đó.
 Smoke test là kết quả người dùng cung cấp, không phải toàn bộ đều được xác minh

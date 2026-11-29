@@ -118,6 +118,11 @@ reusable UI styles and controls used by the Dashboard and hosted modules:
   not reference `BizNext.DesignSystem` or `BizNext.Shell`. Shared styles and
   tokens are consumed with `DynamicResource` so the module XAML can parse
   without a compile-time shared-resource dependency.
+- **Skins**: `Fluent`, `Modern`, `Compact`, and `Glass` override the same
+  shape/density token set (`ControlCornerRadius`, `CardCornerRadius`,
+  `OverlayCornerRadius`, button heights, card padding, gaps, font sizes).
+  `Glass` additionally overrides surface/border brushes. `SkinManager` validates
+  the enum and keeps High Contrast after the active skin.
 - **Window icon**: every new WPF window must set `Icon="Assets/icon.ico"` and
   ensure the standard icon asset is available to its project.
 - **Shell-only styles**: `src/BizNext.Shell/Themes/` may contain styles that

@@ -131,7 +131,8 @@ public sealed class WidgetHostTests
             var host = CreateHost([new FakeProvider("a", () => widget)], Descriptor("a"));
             host.Render([Instance("i-1", "a")]);
 
-            Assert.Equal(WidgetCardState.Error, host.GetState("i-1"));
+            var state = host.GetState("i-1");
+            Assert.True(state == WidgetCardState.Error, $"Expected Error, actual {state}.");
         });
     }
 

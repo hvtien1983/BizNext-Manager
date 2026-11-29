@@ -17,7 +17,28 @@ public static class SkinManager
         UiSkin.Glass
     ];
 
+    public static bool TrySetSkin(UiSkin skin)
+    {
+        if (!Enum.IsDefined(skin))
+        {
+            return false;
+        }
+
+        Apply(skin);
+        return true;
+    }
+
     public static void SetSkin(UiSkin skin)
+    {
+        if (!Enum.IsDefined(skin))
+        {
+            throw new ArgumentOutOfRangeException(nameof(skin), skin, "Skin không hợp lệ.");
+        }
+
+        Apply(skin);
+    }
+
+    private static void Apply(UiSkin skin)
     {
         if (Application.Current is null)
         {
@@ -47,6 +68,7 @@ public static class SkinManager
         {
             mergedDictionaries.Add(skinDictionary);
         }
+
         CurrentSkin = skin;
     }
 }

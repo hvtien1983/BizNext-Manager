@@ -29,7 +29,11 @@
 > không phải `FrameworkElement`; thêm architecture test và smoke chờ settings.
 > Build 0/0, test 63/63, OS smoke pass.
 >
-> **Tiếp theo (2026-11-30):** chuẩn hóa `UiSkin`/`SkinManager` còn lại.
+> **P3.6 (2026-11-29):** 4 skin dùng cùng bộ token hình dạng/mật độ;
+> `SkinManager.TrySetSkin` validate enum; test token từng skin. Build 0/0,
+> test 63/63, OS smoke pass.
+>
+> **Tiếp theo (2026-11-30):** rà soát lần cuối contract/plugin/skin.
 
 > **NGUYÊN TẮC QUAN TRỌNG — tách UI/design khỏi phần mềm.** Module/widget không
 > được phụ thuộc WPF/DesignSystem/Shell; third-party chỉ cần drop-in assembly +
@@ -667,8 +671,8 @@ overwrite; 1B/1C (2026-11-28) đạt **16/16**, 2A/2B (2026-11-28) đạt **23/2
 2C (2026-11-28) đạt **39/39**, 2D (2026-11-28) đạt **40/40**, manifest + kích thước
 ô động (2026-11-28) đạt **45/45**, tách `BizNext.Widgets` + module widget
 (2026-11-29) đạt **57/57**, P3.3 tách contract/host đạt **61/61**, P3.4 plugin
-drop-in đạt **62/62**, P3.5 widget contract đạt **63/63** với Release build
-0 warning/0 error.
+drop-in đạt **62/62**, P3.5 widget contract đạt **63/63**, P3.6 skin token đạt **63/63** với Release
+build 0 warning/0 error.
 Đây là kết quả lần xác minh trước, không đại diện cho lần build/test mới nhất.
 Xem [docs/baseline.md](./docs/baseline.md).
 
@@ -780,6 +784,8 @@ xác minh đường dẫn settings/library/PDF.
   assembly ngoài + manifest bằng `PluginModuleLoader`; view WPF tạo được; test 62/62.
 - **P3.5 (2026-11-29):** `IWidget.View` là `object`; `WidgetHost` từ chối view
   không phải `FrameworkElement`; architecture test + smoke chờ settings; test 63/63.
+- **P3.6 (2026-11-29):** 4 skin dùng cùng bộ token hình dạng/mật độ;
+  `SkinManager.TrySetSkin` validate enum; test token từng skin; test 63/63.
 - **Material.Icons.WPF (2026-11-29):** thay emoji/glyph ở sidebar, module, widget,
   toolbar Min/Max/Xoá, QuickScan, PDF viewer và trạng thái bằng `MaterialIcon`;
   module metadata dùng tên enum Material; fallback `ViewDashboardOutline`.
