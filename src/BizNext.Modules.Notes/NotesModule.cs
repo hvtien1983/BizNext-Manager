@@ -112,10 +112,7 @@ internal sealed class NotesModuleView : UserControl
     {
         ArgumentNullException.ThrowIfNull(appPaths);
         SetResourceReference(BackgroundProperty, "SurfaceCanvasBrush");
-        _notesPath = Path.Combine(
-            appPaths.LocalAppDataDirectory,
-            "BizNext-Manager",
-            "notes.txt");
+        _notesPath = Path.Combine(appPaths.Root, "notes.txt");
 
         var title = new TextBlock
         {

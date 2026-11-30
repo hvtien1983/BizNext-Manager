@@ -56,7 +56,7 @@ public partial class QuickScanView : UserControl
         IScannerService scannerService = useFakeScanner
             ? new FakeScannerService()
             : new WiaScannerService();
-        var root = Path.Combine(appPaths.LocalAppDataDirectory, "QuickScanManager");
+        var root = appPaths.LegacyQuickScanDirectory;
         _quickScanRoot = root;
         var configPath = useFakeScanner
             ? Path.Combine(root, "scanner-config.fake.json")

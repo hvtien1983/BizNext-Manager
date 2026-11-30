@@ -9,6 +9,7 @@ using Xunit;
 using BizNext.Contracts;
 using BizNext.Contracts.Models;
 using BizNext.DesignSystem.Utils;
+using BizNext.Infrastructure;
 using BizNext.Infrastructure.Modules;
 using BizNext.Infrastructure.Settings;
 using BizNext.Infrastructure.Storage;
@@ -78,10 +79,10 @@ public sealed class WpfCompositionTests
                 Assert.False(SkinManager.TrySetSkin((UiSkin)999));
 
                 using var temp = new TemporaryDirectory();
-                var store = new ShellSettingsStore(Path.Combine(temp.Path, "shell.json"), new JsonFileStorage());
+                var appPaths = new AppPaths(temp.Path);
                 var savedSettings = new ShellSettings { LastSelectedModuleId = "biznext.module.quickscan" };
                 using var appHost = BizNext.Shell.ShellComposition.Create(
-                    new ApplicationSettings(), null, store, savedSettings, null,
+                    new ApplicationSettings(), null, savedSettings, null,
                     Path.Combine(temp.Path, "dashboard-layout.json"));
                 var services = appHost.Services;
                 var modules = services.GetServices<IBizNextModule>().ToArray();
@@ -94,7 +95,8 @@ public sealed class WpfCompositionTests
                 Assert.Equal(modules, catalog.Modules);
                 Assert.Same(catalog, services.GetRequiredService<ModuleCatalog>());
                 Assert.Same(navigation, services.GetRequiredService<ModuleNavigationService>());
-                Assert.Same(store, services.GetRequiredService<ShellSettingsStore>());
+                var store = services.GetRequiredService<ShellSettingsStore>();
+                Assert.NotNull(store);
                 Assert.Same(savedSettings, services.GetRequiredService<ShellSettings>());
                 var shell = services.GetRequiredService<BizNext.Shell.MainWindow>();
                 Assert.Same(shell, services.GetRequiredService<BizNext.Shell.MainWindow>());

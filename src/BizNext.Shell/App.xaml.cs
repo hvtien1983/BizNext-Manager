@@ -8,6 +8,7 @@ using Microsoft.Win32;
 using BizNext.Contracts.Models;
 using BizNext.Contracts.Theming;
 using BizNext.DesignSystem.Utils;
+using BizNext.Infrastructure;
 using BizNext.Infrastructure.Settings;
 using BizNext.Infrastructure.Storage;
 using BizNext.Modules.QuickScan.Models;
@@ -50,8 +51,9 @@ public partial class App : Application
                 $"Không đọc được cài đặt ứng dụng. Đang dùng giá trị mặc định; hãy kiểm tra app-settings.json. {exception.Message}";
         }
 
+        var appPaths = new AppPaths();
         var shellSettingsStore = new ShellSettingsStore(
-            Path.Combine(localAppData, "BizNext-Manager", "shell-settings.json"),
+            appPaths,
             new JsonFileStorage());
         var shellSettings = new ShellSettings();
         string? shellSettingsLoadError = null;
@@ -93,7 +95,8 @@ public partial class App : Application
         }
 
         _services = ShellComposition.Create(
-            settings, settingsLoadError, shellSettingsStore,             shellSettings,
+            settings, settingsLoadError,
+            shellSettings,
             shellSettingsLoadError,
             dashboardLayoutPath,
             e.Args);

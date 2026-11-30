@@ -26,7 +26,6 @@ internal static class ShellComposition
     internal static IHost Create(
         ApplicationSettings quickScanSettings,
         string? quickScanSettingsLoadError,
-        ShellSettingsStore shellSettingsStore,
         ShellSettings shellSettings,
         string? shellSettingsLoadError,
         string? dashboardLayoutPath = null,
@@ -34,11 +33,14 @@ internal static class ShellComposition
     {
         var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings { Args = args });
         var services = builder.Services;
-        services.AddSingleton(shellSettingsStore);
         services.AddSingleton(shellSettings);
         services.AddSingleton(TimeProvider.System);
+        services.AddSingleton<IAppPaths, AppPaths>();
+        services.AddSingleton<ShellSettingsStore>();
+        services.AddSingleton<JsonFileStorage>();
+        services.AddSingleton<DashboardLayoutService>();
+
         var appPaths = new AppPaths();
-        services.AddSingleton<IAppPaths>(appPaths);
         var modules = new List<IBizNextModule>
         {
             new QuickScanModule(quickScanSettings, quickScanSettingsLoadError, appPaths),
@@ -48,6 +50,7 @@ internal static class ShellComposition
         modules.AddRange(PluginModuleLoader
             .Load(Path.Combine(AppContext.BaseDirectory, "Plugins"))
             .Modules);
+
         var widgetDescriptors = BuiltInWidgets.Descriptors
             .Concat(modules.SelectMany(module => module.WidgetDescriptors))
             .Concat(WidgetManifestCatalog.LoadFromDirectory(
@@ -74,7 +77,6 @@ internal static class ShellComposition
         }
 
         services.AddSingleton<WidgetProviderRegistry>();
-        services.AddSingleton<DashboardLayoutService>();
         services.AddSingleton(provider => new WidgetHost(
             provider.GetRequiredService<WidgetProviderRegistry>(),
             provider.GetRequiredService<WidgetRegistry>(),
@@ -84,10 +86,8 @@ internal static class ShellComposition
         services.AddSingleton(provider => new DashboardLayoutStore(
             provider.GetRequiredService<JsonFileStorage>(),
             dashboardLayoutPath ?? Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "BizNext-Manager",
+                provider.GetRequiredService<IAppPaths>().Root,
                 "dashboard-layout.json")));
-        services.AddSingleton<JsonFileStorage>();
         var useFakeScanner = string.Equals(
             Environment.GetEnvironmentVariable("QUICKSCAN_USE_FAKE_SCANNER"),
             "1",
