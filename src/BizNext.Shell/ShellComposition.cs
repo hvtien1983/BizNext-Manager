@@ -17,6 +17,7 @@ using BizNext.Modules.WeatherCalendar;
 using BizNext.Shell.Theming;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using ScanDevice.Services;
 
 namespace BizNext.Shell;
@@ -127,6 +128,15 @@ internal static class ShellComposition
             provider.GetRequiredService<ShellSettingsStore>(),
             provider.GetRequiredService<ShellSettings>(),
             shellSettingsLoadError));
+
+        var appPathsForLogging = new AppPaths();
+        builder.Logging.ClearProviders();
+        builder.Logging.AddProvider(new BizNext.Infrastructure.Logging.FileLoggerProvider(appPathsForLogging.LogsDirectory));
+#if DEBUG
+        builder.Logging.SetMinimumLevel(LogLevel.Debug);
+#else
+        builder.Logging.SetMinimumLevel(LogLevel.Information);
+#endif
 
         return builder.Build();
     }
