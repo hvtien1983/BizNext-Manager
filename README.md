@@ -1,3 +1,5 @@
+![CI](https://github.com/hvtien1983/BizNext-Manager/actions/workflows/ci.yml/badge.svg)
+
 # BizNext Manager
 
 BizNext Manager là ứng dụng Dashboard WPF đa tiện ích trên Windows. Các tiện
