@@ -513,9 +513,9 @@ public partial class QuickScanView : UserControl
 
         try
         {
-            MovePdfFile(oldPath, newPath);
+            PdfLibraryFileOperations.MovePdfFile(oldPath, newPath);
         }
-        catch (Exception exception) when (IsLibraryFileOperationError(exception))
+        catch (Exception exception) when (PdfLibraryFileOperations.IsLibraryFileOperationError(exception))
         {
             ShowLibraryFileOperationError(
                 "Không thể đổi tên file PDF.",
@@ -526,15 +526,18 @@ public partial class QuickScanView : UserControl
 
         try
         {
-            await UpdatePdfMetadataPathAsync(oldPath, newPath);
+            await PdfLibraryFileOperations.UpdatePdfMetadataPathAsync(
+                    CreateLibraryMetadataService(),
+                    oldPath,
+                    newPath);
         }
-        catch (Exception exception) when (IsLibraryFileOperationError(exception))
+        catch (Exception exception) when (PdfLibraryFileOperations.IsLibraryFileOperationError(exception))
         {
             try
             {
-                MovePdfFile(newPath, oldPath);
+                PdfLibraryFileOperations.MovePdfFile(newPath, oldPath);
             }
-            catch (Exception rollbackException) when (IsLibraryFileOperationError(rollbackException))
+            catch (Exception rollbackException) when (PdfLibraryFileOperations.IsLibraryFileOperationError(rollbackException))
             {
                 MessageBox.Show(
                     OwnerWindow,
@@ -590,7 +593,7 @@ public partial class QuickScanView : UserControl
         {
             originalDocuments = await metadataService.LoadAsync();
             var retainedDocuments = originalDocuments
-                .Where(document => !PathsEqual(document.FilePath, filePath))
+                .Where(document => !PdfLibraryFileOperations.PathsEqual(document.FilePath, filePath))
                 .ToArray();
             if (retainedDocuments.Length != originalDocuments.Count)
             {
@@ -598,7 +601,7 @@ public partial class QuickScanView : UserControl
                 metadataUpdated = true;
             }
         }
-        catch (Exception exception) when (IsLibraryFileOperationError(exception))
+        catch (Exception exception) when (PdfLibraryFileOperations.IsLibraryFileOperationError(exception))
         {
             ShowLibraryFileOperationError(
                 "Không cập nhật được metadata; file chưa bị xóa.",
@@ -611,7 +614,7 @@ public partial class QuickScanView : UserControl
         {
             File.Delete(filePath);
         }
-        catch (Exception exception) when (IsLibraryFileOperationError(exception))
+        catch (Exception exception) when (PdfLibraryFileOperations.IsLibraryFileOperationError(exception))
         {
             if (metadataUpdated)
             {
@@ -619,7 +622,7 @@ public partial class QuickScanView : UserControl
                 {
                     await metadataService.SaveAsync(originalDocuments);
                 }
-                catch (Exception rollbackException) when (IsLibraryFileOperationError(rollbackException))
+                catch (Exception rollbackException) when (PdfLibraryFileOperations.IsLibraryFileOperationError(rollbackException))
                 {
                     MessageBox.Show(
                         OwnerWindow,
@@ -646,83 +649,6 @@ public partial class QuickScanView : UserControl
 
     private static PdfLibraryEntry? GetContextMenuEntry(object sender) =>
         (sender as MenuItem)?.DataContext as PdfLibraryEntry;
-
-    private async Task UpdatePdfMetadataPathAsync(string oldPath, string newPath)
-    {
-        var metadataService = CreateLibraryMetadataService();
-        var documents = await metadataService.LoadAsync();
-        var hasChanges = false;
-        var updatedDocuments = documents
-            .Select(document =>
-            {
-                if (!PathsEqual(document.FilePath, oldPath))
-                {
-                    return document;
-                }
-
-                hasChanges = true;
-                return document with
-                {
-                    Name = Path.GetFileName(newPath),
-                    FilePath = newPath
-                };
-            })
-            .ToArray();
-
-        if (hasChanges)
-        {
-            await metadataService.SaveAsync(updatedDocuments);
-        }
-    }
-
-    private static bool PathsEqual(string left, string right)
-    {
-        try
-        {
-            return string.Equals(
-                Path.GetFullPath(left),
-                Path.GetFullPath(right),
-                StringComparison.OrdinalIgnoreCase);
-        }
-        catch (Exception exception) when (
-            exception is ArgumentException or NotSupportedException or PathTooLongException)
-        {
-            return false;
-        }
-    }
-
-    private static void MovePdfFile(string sourcePath, string destinationPath)
-    {
-        if (!string.Equals(sourcePath, destinationPath, StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(sourcePath, destinationPath, StringComparison.Ordinal))
-        {
-            File.Move(sourcePath, destinationPath);
-            return;
-        }
-
-        var temporaryPath = Path.Combine(
-            Path.GetDirectoryName(sourcePath)!,
-            $".{Guid.NewGuid():N}.rename");
-        File.Move(sourcePath, temporaryPath);
-        try
-        {
-            File.Move(temporaryPath, destinationPath);
-        }
-        catch (Exception exception) when (IsLibraryFileOperationError(exception))
-        {
-            File.Move(temporaryPath, sourcePath);
-            throw;
-        }
-    }
-
-    private static bool IsLibraryFileOperationError(Exception exception) =>
-        exception is IOException or
-            UnauthorizedAccessException or
-            System.Security.SecurityException or
-            ArgumentException or
-            NotSupportedException or
-            InvalidOperationException or
-            System.Text.Json.JsonException;
 
     private void ShowLibraryFileOperationError(string message, string title, Exception exception) =>
         MessageBox.Show(

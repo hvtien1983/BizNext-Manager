@@ -23,4 +23,8 @@
     <RootNamespace>BizNext.Modules.QuickScan</RootNamespace>
   </PropertyGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="BizNext.Tests" />
+  </ItemGroup>
+
 </Project>
