@@ -15,6 +15,8 @@ public sealed class QuickScanSettingsProvider : IModuleSettingsProvider
     private ApplicationSettings _settings;
     private QuickScanSettingsView? _view;
 
+    public event Action<ApplicationSettings>? SettingsChanged;
+
     public QuickScanSettingsProvider(
         ApplicationSettings settings,
         JsonApplicationSettingsStore store,
@@ -53,6 +55,7 @@ public sealed class QuickScanSettingsProvider : IModuleSettingsProvider
 
         await _store.SaveAsync(settings, cancellationToken);
         _settings = settings;
+        SettingsChanged?.Invoke(settings);
     }
 
     private IReadOnlyList<ScannerOption> LoadConfiguredScanners()

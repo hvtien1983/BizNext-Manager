@@ -2,6 +2,7 @@ using System.IO;
 using BizNext.Modules.QuickScan.Commands;
 using BizNext.Modules.QuickScan.Models;
 using BizNext.Modules.QuickScan.Services;
+using BizNext.Modules.QuickScan.ViewModels;
 using BizNext.Tests.TestSupport;
 using ScanCore.Models;
 using ScanCore.Services;
@@ -97,5 +98,33 @@ public sealed class QuickScanTests
         await store.SaveAsync(settings);
 
         Assert.Equal(settings.DefaultPdfDirectory, (await store.LoadAsync()).DefaultPdfDirectory);
+    }
+
+    [Fact]
+    public void ApplyingSettingsUpdatesPdfStorageDirectoryAndLocations()
+    {
+        using var temp = new TemporaryDirectory();
+        var oldDirectory = Path.Combine(temp.Path, "old");
+        var newDirectory = Path.Combine(temp.Path, "new");
+        var settings = new ApplicationSettings { DefaultPdfDirectory = oldDirectory };
+        var viewModel = new ScannerSettingsViewModel(
+            new FakeScannerService(),
+            new JsonScannerConfigStore(Path.Combine(temp.Path, "scanner.json")),
+            new JsonApplicationSettingsStore(Path.Combine(temp.Path, "settings.json")),
+            new ScannedPdfExportService(),
+            new JsonLibraryService(Path.Combine(temp.Path, "library.json")),
+            oldDirectory,
+            Path.Combine(temp.Path, "scans"),
+            settings,
+            null);
+
+        viewModel.ApplyApplicationSettings(new ApplicationSettings
+        {
+            DefaultPdfDirectory = newDirectory
+        });
+
+        Assert.Equal(Path.GetFullPath(newDirectory), viewModel.PdfStorageDirectory);
+        Assert.Equal("Thư mục mặc định", viewModel.PdfLocation);
+        Assert.Contains("Thư mục mặc định", viewModel.PdfLocations);
     }
 }

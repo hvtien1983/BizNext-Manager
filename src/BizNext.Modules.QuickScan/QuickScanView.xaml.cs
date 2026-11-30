@@ -56,16 +56,14 @@ public partial class QuickScanView : UserControl
         IScannerService scannerService = useFakeScanner
             ? new FakeScannerService()
             : new WiaScannerService();
-        var root = appPaths.LegacyQuickScanDirectory;
+        var root = new QuickScanPaths(appPaths, useFakeScanner).Root;
         _quickScanRoot = root;
         var configPath = useFakeScanner
-            ? Path.Combine(root, "scanner-config.fake.json")
+            ? new QuickScanPaths(appPaths, useFakeScanner).ScannerConfigPath
             : null;
 
-        var storageDirectory = Path.Combine(root, "storage");
-        var applicationSettingsPath = Path.Combine(
-            root,
-            useFakeScanner ? "app-settings.fake.json" : "app-settings.json");
+        var storageDirectory = new QuickScanPaths(appPaths, useFakeScanner).StorageDirectory;
+        var applicationSettingsPath = new QuickScanPaths(appPaths, useFakeScanner).AppSettingsPath;
         _scannerViewModel = new ScannerSettingsViewModel(
             scannerService,
             new JsonScannerConfigStore(configPath),
@@ -85,6 +83,15 @@ public partial class QuickScanView : UserControl
     private Window OwnerWindow =>
         Window.GetWindow(this)
         ?? throw new InvalidOperationException("The QuickScan module is not hosted in a window.");
+
+    public void ApplyApplicationSettings(ApplicationSettings settings)
+    {
+        _scannerViewModel.ApplyApplicationSettings(settings);
+        if (_initialized)
+        {
+            _ = RefreshLibraryAsync(refreshFolders: true);
+        }
+    }
 
     private async void QuickScanView_Loaded(object sender, RoutedEventArgs e)
     {

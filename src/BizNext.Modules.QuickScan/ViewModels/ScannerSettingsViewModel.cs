@@ -717,6 +717,29 @@ public sealed class ScannerSettingsViewModel : INotifyPropertyChanged
         SetStatusMessage("Đã lưu cài đặt ứng dụng.", StatusMessageType.Success);
     }
 
+    public void ApplyApplicationSettings(ApplicationSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        _applicationSettings = settings;
+        _pdfStorageDirectory = Path.GetFullPath(settings.DefaultPdfDirectory);
+        PdfLocation = "Thư mục mặc định";
+        RefreshPdfLocations();
+        OnPropertyChanged(nameof(PdfStorageDirectory));
+
+        var selectedDefaultScanner = settings.DefaultScannerDeviceId is null
+            ? null
+            : Scanners.FirstOrDefault(scanner =>
+                !scanner.IsAddNew &&
+                string.Equals(
+                    scanner.DeviceId,
+                    settings.DefaultScannerDeviceId,
+                    StringComparison.OrdinalIgnoreCase));
+        if (selectedDefaultScanner is not null)
+        {
+            SelectedScanner = selectedDefaultScanner;
+        }
+    }
+
     public void CreatePdfLocation(string folderName)
     {
         var name = folderName?.Trim();

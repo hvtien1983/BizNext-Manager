@@ -41,9 +41,28 @@ internal static class ShellComposition
         services.AddSingleton<DashboardLayoutService>();
 
         var appPaths = new AppPaths();
+        var useFakeScanner = string.Equals(
+            Environment.GetEnvironmentVariable("QUICKSCAN_USE_FAKE_SCANNER"),
+            "1",
+            StringComparison.Ordinal);
+        var quickScanPaths = new QuickScanPaths(appPaths, useFakeScanner);
+        var quickScanSettingsStore = new JsonApplicationSettingsStore(quickScanPaths.AppSettingsPath);
+        var quickScanConfigStore = new JsonScannerConfigStore(quickScanPaths.ScannerConfigPath);
+        var quickScanSettingsProvider = new QuickScanSettingsProvider(
+            quickScanSettings,
+            quickScanSettingsStore,
+            quickScanConfigStore);
+        services.AddSingleton(quickScanSettingsStore);
+        services.AddSingleton(quickScanConfigStore);
+        services.AddSingleton<IModuleSettingsProvider>(quickScanSettingsProvider);
+
         var modules = new List<IBizNextModule>
         {
-            new QuickScanModule(quickScanSettings, quickScanSettingsLoadError, appPaths),
+            new QuickScanModule(
+                quickScanSettings,
+                quickScanSettingsLoadError,
+                appPaths,
+                quickScanSettingsProvider),
             new NotesModule(appPaths),
             new WeatherCalendarModule(TimeProvider.System)
         };
@@ -88,26 +107,6 @@ internal static class ShellComposition
             dashboardLayoutPath ?? Path.Combine(
                 provider.GetRequiredService<IAppPaths>().Root,
                 "dashboard-layout.json")));
-        var useFakeScanner = string.Equals(
-            Environment.GetEnvironmentVariable("QUICKSCAN_USE_FAKE_SCANNER"),
-            "1",
-            StringComparison.Ordinal);
-        var quickScanSettingsPath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "QuickScanManager",
-            useFakeScanner ? "app-settings.fake.json" : "app-settings.json");
-        services.AddSingleton(new JsonApplicationSettingsStore(quickScanSettingsPath));
-        services.AddSingleton(new JsonScannerConfigStore(
-            useFakeScanner
-                ? Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "QuickScanManager",
-                    "scanner-config.fake.json")
-                : null));
-        services.AddSingleton<IModuleSettingsProvider>(provider => new QuickScanSettingsProvider(
-            quickScanSettings,
-            provider.GetRequiredService<JsonApplicationSettingsStore>(),
-            provider.GetRequiredService<JsonScannerConfigStore>()));
         services.AddSingleton<ModuleSettingsRegistry>();
         foreach (var module in modules)
         {

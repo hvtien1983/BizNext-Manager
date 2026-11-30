@@ -186,8 +186,9 @@ Local paths hiện tại:
 - PDF có thể được cấu hình lưu ở thư mục khác.
 
 `QUICKSCAN_USE_FAKE_SCANNER=1` chỉ tách scanner và một số settings/config;
-không tự cô lập library, PDF directory hay toàn bộ QuickScan data. Không test
-bằng scanner thật hoặc dữ liệu QuickScan thật; chỉ chạy GUI test sau khi xác
+không tự cô lập library, PDF directory hay toàn bộ QuickScan data. Dùng
+`BIZNEXT_QUICKSCAN_ROOT=<dir>` để cô lập toàn bộ dữ liệu QuickScan. Không test
+bằng scanner thật hay dữ liệu QuickScan thật; chỉ chạy GUI test sau khi xác
 minh settings, library, PDF và Shell paths đều thuộc môi trường độc lập.
 Không tự di chuyển, xóa hoặc sửa dữ liệu người dùng để thử.
 

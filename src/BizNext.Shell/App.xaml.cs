@@ -27,15 +27,12 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
-        var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        var appPaths = new AppPaths();
         var useFakeScanner = string.Equals(
             Environment.GetEnvironmentVariable("QUICKSCAN_USE_FAKE_SCANNER"),
             "1",
             StringComparison.Ordinal);
-        var settingsPath = Path.Combine(
-            localAppData,
-            "QuickScanManager",
-            useFakeScanner ? "app-settings.fake.json" : "app-settings.json");
+        var settingsPath = new QuickScanPaths(appPaths, useFakeScanner).AppSettingsPath;
 
         ApplicationSettings settings;
         string? settingsLoadError = null;
@@ -51,7 +48,6 @@ public partial class App : Application
                 $"Không đọc được cài đặt ứng dụng. Đang dùng giá trị mặc định; hãy kiểm tra app-settings.json. {exception.Message}";
         }
 
-        var appPaths = new AppPaths();
         var shellSettingsStore = new ShellSettingsStore(
             appPaths,
             new JsonFileStorage());

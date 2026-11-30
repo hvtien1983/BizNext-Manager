@@ -39,3 +39,12 @@ vì build hoặc test tự động thành công.
 - [x] Đổi tên PDF thử; thư viện phản ánh tên mới.
 - [x] Xem nhanh PDF thử và xác nhận nội dung mở được.
 - [x] Chuyển module rồi quay lại QuickScan; kiểm tra trạng thái đang làm việc.
+
+## Ch?y QuickScan c� l?p (Task #6)
+
+``powershell
+$env:BIZNEXT_QUICKSCAN_ROOT = 'D:\temp\qs-test'
+$env:QUICKSCAN_USE_FAKE_SCANNER = '1'
+dotnet run --project .\src\BizNext.Shell\BizNext.Shell.csproj
+``n
+Khi d?t BIZNEXT_QUICKSCAN_ROOT, to�n b? d? li?u QuickScan (settings, scanner config, scans, library.json, thu m?c pdfs m?c d?nh) n?m du?i g?c d�. Khi kh�ng d?t, m?i du?ng d?n gi?ng cu.
