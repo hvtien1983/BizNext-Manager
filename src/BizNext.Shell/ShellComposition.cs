@@ -12,6 +12,7 @@ using BizNext.Infrastructure.Settings;
 using BizNext.Infrastructure.Storage;
 using BizNext.Widgets;
 using BizNext.Modules.Notes;
+using BizNext.Modules.Notes.Core;
 using BizNext.Modules.QuickScan;
 using BizNext.Modules.QuickScan.Models;
 using BizNext.Modules.QuickScan.Services;
@@ -47,6 +48,8 @@ internal static class ShellComposition
             return new LocalDatabase(Path.Combine(dir, "data.db"));
         });
         services.AddSingleton<IModuleStorage, ModuleStorage>();
+        // TODO: IBizNextModule chưa có hook đăng ký DI; đăng ký dịch vụ Notes ở ShellComposition cho đến khi hợp đồng module được mở rộng.
+        services.AddSingleton<INotesService>(sp => new NotesService(sp.GetRequiredService<IModuleStorage>()));
         services.AddSingleton<ShellSettingsStore>();
         services.AddSingleton<JsonFileStorage>();
         services.AddSingleton<DashboardLayoutService>();
