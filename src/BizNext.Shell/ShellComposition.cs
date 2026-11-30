@@ -47,9 +47,14 @@ internal static class ShellComposition
             Directory.CreateDirectory(dir);
             return new LocalDatabase(Path.Combine(dir, "data.db"));
         });
-        services.AddSingleton<IModuleStorage, ModuleStorage>();
-        // TODO: IBizNextModule chưa có hook đăng ký DI; đăng ký dịch vụ Notes ở ShellComposition cho đến khi hợp đồng module được mở rộng.
-        services.AddSingleton<INotesService>(sp => new NotesService(sp.GetRequiredService<IModuleStorage>()));
+        var notesAppPaths = new AppPaths();
+        var notesDir = notesAppPaths.GetUserDirectory("local");
+        Directory.CreateDirectory(notesDir);
+        var notesStorage = new ModuleStorage(new LocalDatabase(Path.Combine(notesDir, "data.db")));
+        var notesService = new NotesService(notesStorage);
+        services.AddSingleton<IModuleStorage>(notesStorage);
+        services.AddSingleton(notesService);
+        IBizNextModule notesModule = new NotesModule(notesService);
         services.AddSingleton<ShellSettingsStore>();
         services.AddSingleton<JsonFileStorage>();
         services.AddSingleton<DashboardLayoutService>();
@@ -77,7 +82,7 @@ internal static class ShellComposition
                 quickScanSettingsLoadError,
                 appPaths,
                 quickScanSettingsProvider),
-            new NotesModule(appPaths),
+            new NotesModule(notesService),
             new WeatherCalendarModule(TimeProvider.System)
         };
         modules.AddRange(PluginModuleLoader

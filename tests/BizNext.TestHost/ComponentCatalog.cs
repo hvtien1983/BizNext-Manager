@@ -7,9 +7,11 @@ using BizNext.Contracts.Widgets;
 using BizNext.DesignSystem.Components;
 using BizNext.DesignSystem.Utils;
 using BizNext.Infrastructure;
+using BizNext.Infrastructure.Local;
 using BizNext.Infrastructure.Modules;
 using BizNext.Infrastructure.Storage;
 using BizNext.Modules.Notes;
+using BizNext.Modules.Notes.Core;
 using BizNext.Modules.WeatherCalendar;
 using BizNext.Shell;
 using BizNext.Widgets;
@@ -29,8 +31,8 @@ internal static class ComponentCatalog
     public static IReadOnlyList<PreviewComponent> Create() =>
     [
         new("Module", "Ghi chú",
-            "View module Ghi chú hiện tại; chưa có dữ liệu hoặc nghiệp vụ.",
-            _ => (FrameworkElement)new NotesModule(new AppPaths()).CreateView()),
+            "View module Ghi chú hiện tại; dùng storage tạm, không đọc dữ liệu thật.",
+            _ => CreateNotesPreview()),
         new("Module", "Lịch & Thời tiết",
             "View module Lịch & Thời tiết hiện tại; chưa có dữ liệu hoặc nghiệp vụ.",
             _ => (FrameworkElement)new WeatherCalendarModule(TimeProvider.System).CreateView()),
@@ -73,6 +75,20 @@ internal static class ComponentCatalog
         }
 
         return panel;
+    }
+
+    private static FrameworkElement CreateNotesPreview()
+    {
+        var dir = Path.Combine(
+            Path.GetTempPath(),
+            "BizNext-TestHost-Notes",
+            Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        var storage = new ModuleStorage(new LocalDatabase(Path.Combine(dir, "data.db")));
+        var service = new NotesService(storage);
+        var module = new NotesModule(service);
+        module.Activate();
+        return (FrameworkElement)module.CreateView();
     }
 
     private static FrameworkElement CreateDashboardPreview()
