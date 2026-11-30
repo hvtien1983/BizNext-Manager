@@ -5,6 +5,7 @@ using System.Resources;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using Xunit;
 using BizNext.Contracts;
 using BizNext.Contracts.Models;
 using BizNext.DesignSystem.Utils;
@@ -18,6 +19,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace BizNext.Tests.Integration;
 
+[Trait("Category", "Desktop")]
 public sealed class WpfCompositionTests
 {
     [Fact]

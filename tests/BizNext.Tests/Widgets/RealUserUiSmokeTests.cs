@@ -4,10 +4,12 @@ using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Automation;
+using Xunit;
 using BizNext.Tests.TestSupport;
 
 namespace BizNext.Tests.Widgets;
 
+[Trait("Category", "Desktop")]
 /// <summary>
 /// Smoke chạy app thật và bấm chuột OS-level qua UI Automation. Chỉ chạy khi
 /// đặt biến môi trường BIZNEXT_UI_SMOKE=1 để không ảnh hưởng test thường.

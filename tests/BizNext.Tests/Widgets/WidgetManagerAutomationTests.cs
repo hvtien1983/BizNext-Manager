@@ -4,6 +4,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
+using Xunit;
 using BizNext.Contracts.Widgets;
 using BizNext.Infrastructure.Storage;
 using BizNext.Widgets;
@@ -11,6 +12,7 @@ using BizNext.Tests.TestSupport;
 
 namespace BizNext.Tests.Widgets;
 
+[Trait("Category", "Desktop")]
 public sealed class WidgetManagerAutomationTests
 {
     [Fact]

@@ -1,10 +1,12 @@
 using System.Windows;
 using System.Windows.Controls;
+using Xunit;
 using BizNext.Contracts.Widgets;
 using BizNext.Widgets;
 
 namespace BizNext.Tests.Widgets;
 
+[Trait("Category", "Desktop")]
 public sealed class WidgetHostTests
 {
     private static WidgetDescriptor Descriptor(string id) =>
