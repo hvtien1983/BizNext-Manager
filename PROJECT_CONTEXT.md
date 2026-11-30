@@ -1,38 +1,18 @@
 # BizNext Manager — Project Context
 
 > Living handoff: cập nhật tài liệu này khi kiến trúc, hành vi hoặc trạng thái
-> dự án thay đổi. Lần đối chiếu mã nguồn gần nhất: **2026-11-29**.
+> dự án thay đổi. Lần đối chiếu mã nguồn gần nhất: **2026-11-30**.
 
 ## Architectural direction — Mở rộng bằng gói cài đặt (ADR-001, 2026-11-29)
 
-- Chỉ chủ dự án phát triển module/widget/theme, nhưng mỗi thứ phải là project độc lập, đóng gói thành gói (.bizpkg),
-  cài vào Dashboard từ file hoặc tải từ Store của Dashboard (Store làm sau khi có server).
-- Hợp đồng công khai, có version: BizNext.Contracts (không WPF), semantic resource keys của DesignSystem, schema manifest.
-  Mọi thứ khác là nội bộ.
+- Chỉ chủ dự án phát triển module/widget/theme, nhưng mỗi thứ phải là project độc lập, đóng gói (.bizpkg), cài vào Dashboard từ file hoặc tải từ Store của Dashboard (Store làm sau khi có server).
+- Hợp đồng công khai, có version: `BizNext.Contracts` (không WPF), semantic resource keys của DesignSystem, schema manifest. Mọi thứ khác là nội bộ.
 - Module/widget chỉ tham chiếu Contracts và resource key. Host cung cấp DesignSystem, theme, dịch vụ DI.
 - Module/widget có sẵn là gói đi kèm (bundled), dùng cùng cơ chế manifest.
 - Theme pack là dữ liệu (token), không chứa mã.
 - Chỉ nạp gói đã ký bằng khóa của dự án. Nạp khi khởi động. Cài/gỡ/cập nhật áp dụng sau khi khởi động lại.
 - Dữ liệu người dùng của module tách khỏi gói: gỡ gói không xóa dữ liệu.
-- Chưa làm: loader, installer, Store. Làm sau Chặng A theo lộ trình: spike -> loader -> installer -> theme pack -> SDK -> Store.
-
-<!-- ## Important architectural direction — tách UI/design khỏi phần mềm
-
-Đây là nguyên tắc quan trọng, áp dụng cho các bước phát triển sau:
-
-- **Tách hoàn toàn visual design/UI khỏi functional logic.** Module và widget
-  không được phụ thuộc trực tiếp vào WPF, DesignSystem, Shell hay skin cụ thể.
-- **Module** chỉ implement contract (`IBizNextModule`, lifecycle optional) và
-  cung cấp behavior/service; Shell lo composition, navigation, theme/skin.
-- **Widget** chỉ implement `IWidget` + manifest XML; `BizNext.Widgets`/DesignSystem
-  lo `WidgetCard`, lưới, resize, theme và visual state.
-- **Third-party developer** phải có thể thêm module/widget bằng cách drop-in
-  assembly + manifest, không sửa `MainWindow`, `ShellComposition` hay style.
-- **Không hardcode token/style trong module/widget.** Dùng contract/resource do
-  host cấp; mọi skin (Fluent/Modern/Compact/Glass) là resource pack riêng.
-- Code hiện tại là trạng thái chuyển tiếp: QuickScan và một số view còn tham
-  chiếu `BizNext.DesignSystem`/`Fluent.*`. Hướng refactor là loại phụ thuộc này
-  dần, không phá vỡ hành vi hiện tại. -->
+- Chưa làm: loader, installer, Store. Thứ tự sau Chặng A: spike -> loader -> installer -> theme pack -> SDK -> Store.
 
 ## Đã hoàn tất — 2026-11-29
 
@@ -74,16 +54,11 @@
 
 ## Next — 2026-11-30
 
-1. **P9.0 — Freeze contract v1:** `ContractVersion`, `ManifestSchemaVersion`,
-   resource key constants, error code plugin/widget; test contract không WPF.
-2. **P9.1 — Resource/theme contract:** danh sách key bắt buộc, validation theme/skin,
-   fallback khi thiếu key; test 4 skin + HighContrast.
-3. **P9.2 — Package/plugin hardening:** manifest version/dependencies/hash/signature,
-   dependency resolution, `.bizpkg` + install/uninstall, tách dữ liệu module.
-4. **P9.3 — Widget contract hardening:** manifest schema version, settings schema,
-   view adapter/lifecycle, test non-WPF view/thumb lỗi/settings invalid.
-5. **P9.4 — Test matrix:** contract/resource/theme/plugin/widget/UI smoke.
-6. Sau P9 mới quay lại **P8.1 ShellNavigation** (TopBar/Hybrid, Overlay, nested).
+1. **P0: rà repo công khai, đồng bộ tài liệu, CI, xóa theme chết.**
+2. **P1: IAppPaths nối vào Shell; QuickScan ghi đè được thư mục dữ liệu; test đặc tả file PDF; logging.**
+3. **P2: IModuleStorage; Notes MVP + widget; thử publish; thăng cấp service file; Contracts trung tính.**
+4. **P3: sidebar tối thiểu; spike package loader; chốt tên key Fluent.\*.**
+5. **Chặng B (tài khoản, quyền lợi, server) sau khi phát hành bản Free.**
 
 ## Foundation risks — cần theo dõi
 
@@ -153,6 +128,9 @@ QuickScan vẫn là module WPF nhưng không reference DesignSystem/Shell. Xem
 - BizNext.DesignSystem sở hữu reusable WPF styles, themes, components và
   tokens. Module compose views và consume shared resources; module không tạo
   local UI infrastructure dùng chung.
+- **Module/widget dùng semantic resource key của BizNext.DesignSystem do host cấp
+  (DynamicResource); không tự định nghĩa style dùng chung; không phụ thuộc skin
+  cụ thể (Fluent/Modern/Compact/Glass).**
 - Shell sở hữu Dashboard layout, navigation và lựa chọn theme/skin. Theme setting
   Light/Dark/HighContrast/System và skin Fluent/Modern/Compact/Glass nằm trong
   Dashboard settings và được lưu ở Shell settings.
@@ -271,12 +249,15 @@ Tại Context chỉ giữ trạng thái hiện tại và mục tiêu kế tiếp
 
 ### Git handoff
 
-Lần kiểm tra ngày 2026-11-29: branch `main`, HEAD trước thay đổi này `ead12fd`
-(tách `BizNext.Widgets` + module widget). Working tree hiện có quản lý widget,
-settings instance, preview Dashboard và Material Icons; các thay đổi này được
-đưa vào commit P0. Không reset/checkout/ghi đè các thay đổi này.
-Nhánh `feature/notes` (`32a1d59`) chứa Notes redesign + WPF-UI, **không** có
-trên `main`.
+Lần kiểm tra ngày 2026-11-30: branch `main`, HEAD `8b79253` (commit "Cập nhật Context, Summary, TaiCauTruc"). Working tree sạch; build 0/0, test 63/63.
+Nhánh `feature/notes` (`32a1d59`) chứa Notes redesign + WPF-UI, **không** có trên `main`.
+Tag `archive/feature-notes` **chưa tồn tại** → ghi: **bỏ, cần tạo tag archive/feature-notes trước**.
+Chạy lệnh để tạo tag và xóa nhánh:
+```powershell
+git tag archive/feature-notes 32a1d59
+git branch -d feature/notes
+git push origin :feature/notes  # nếu đã push nhánh
+```
 
 ## Current documentation map
 

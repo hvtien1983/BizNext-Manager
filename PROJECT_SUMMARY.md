@@ -1,18 +1,18 @@
 # BizNext Manager — Project Summary
 
-> **Kiểm kê mã nguồn ngày 2026-11-29.** Đây là mô tả implementation đang có
+> **Kiểm kê mã nguồn ngày 2026-11-30.** Đây là mô tả implementation đang có
 > trong repo, không phải thiết kế đích. Các mục “planned/deferred” được tách
 > khỏi phần đã triển khai. Bỏ qua `bin/`, `obj/` và file build sinh tự động.
-> HEAD hiện tại: `02f82aa`. Build Release 0 warning/0 error; test 63/63; OS smoke pass.
+> HEAD hiện tại: `8b79253`. Build Release 0 warning/0 error; test 63/63; OS smoke pass.
 >
 > **Trạng thái hiện tại:** Notes/Weather đã có view thật; Dashboard có widget
 > host/lưới 12 cột; widget manager 4 cột; 4 skin Fluent/Modern/Compact/Glass;
 > HighContrast theme; plugin loader + Generic Host; `ModuleViewHost` nằm ở Shell.
+> Đã có widget built-in (Clock, Greeting, Shortcuts) và module widget (Notes).
 > Chưa có account, cloud sync, Store, installer hay package `.bizpkg` hoàn chỉnh.
 >
-> **Tiếp theo:** P9 — hoàn thiện “Nền” (contract/version/resource key/plugin
-> hardening/widget contract/test matrix), sau đó mới quay lại P8.1 ShellNavigation.
-
+> **Tiếp theo:** P0 — rà repo công khai, đồng bộ tài liệu, CI, xóa theme chết; P1 — IAppPaths nối vào Shell; QuickScan ghi đè được thư mục dữ liệu; test đặc tả file PDF; logging; P2 — IModuleStorage; Notes MVP + widget; thử publish; thăng cấp service file; Contracts trung tính; P3 — sidebar tối thiểu; spike package loader; chốt tên key Fluent.*; Chặng B (tài khoản, quyền lợi, server) sau khi phát hành bản Free.
+>
 > **NGUYÊN TẮC QUAN TRỌNG — tách UI/design khỏi phần mềm.** Module/widget không
 > được phụ thuộc WPF/DesignSystem/Shell; third-party chỉ cần drop-in assembly +
 > manifest. Module lo behavior/contract, widget lo `IWidget` + manifest, Shell/
@@ -599,7 +599,7 @@ Các control names có ý nghĩa khi kiểm thử/automation:
 
 ## 8. Test infrastructure và giới hạn
 
-`BizNext.Tests` dùng xUnit/VSTest, gồm **63 test** theo source hiện tại;
+`BizNext.Tests` dùng xUnit/VSTest, gồm **63 test** theo source hiện tại (đối chiếu 2026-11-30);
 WPF test chạy serial bằng `xunit.runner.json`:
 
 - `JsonFileStorageTests` (4): missing/default + round-trip, JSON corrupt/null,
@@ -708,7 +708,7 @@ xác minh đường dẫn settings/library/PDF.
 
 ## 10. Trạng thái công việc và ranh giới
 
-- Working branch được kiểm tra: `main`; HEAD hiện tại `02f82aa`.
+- Working branch được kiểm tra: `main`; HEAD hiện tại `8b79253`.
   Working tree sạch; build 0/0, test 63/63, OS smoke pass.
 - Bước 0: baseline test bổ sung, `docs/baseline.md`, `docs/smoke-test.md`.
 - Bước 1A: Shell DI composition root; giữ module contract, đường dẫn, điều hướng.
@@ -783,8 +783,11 @@ xác minh đường dẫn settings/library/PDF.
 - **Material.Icons.WPF (2026-11-29):** thay emoji/glyph ở sidebar, module, widget,
   toolbar Min/Max/Xoá, QuickScan, PDF viewer và trạng thái bằng `MaterialIcon`;
   module metadata dùng tên enum Material; fallback `ViewDashboardOutline`.
-- **Tiếp theo (2026-11-30):** P9 — hoàn thiện Nền: contract/version/resource key,
-  plugin/package hardening, widget contract, test matrix; sau đó P8.1 ShellNavigation.
+- **Tiếp theo (2026-11-30):** P0 — rà repo công khai, đồng bộ tài liệu, CI, xóa theme chết;
+  P1 — IAppPaths nối vào Shell; QuickScan ghi đè được thư mục dữ liệu; test đặc tả file PDF; logging;
+  P2 — IModuleStorage; Notes MVP + widget; thử publish; thăng cấp service file; Contracts trung tính;
+  P3 — sidebar tối thiểu; spike package loader; chốt tên key Fluent.*;
+  Chặng B (tài khoản, quyền lợi, server) sau khi phát hành bản Free.
 - Bước tiếp theo (cache nâng cao) chưa được duyệt; chỉ làm theo phạm vi người dùng
   duyệt. Xem [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md) và
   [PROJECT_TAICAUTRUC.md](./PROJECT_TAICAUTRUC.md).
