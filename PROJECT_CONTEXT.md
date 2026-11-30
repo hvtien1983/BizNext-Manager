@@ -62,6 +62,7 @@
   Notes/QuickScan modules dùng `AppPaths.Root` và `LegacyQuickScanDirectory`.
   Tests: `AppPathsTests` (21 test), `ShellSettingsStoreTests` (3 test).
 - Build Release 0/0; test 102/102 pass (2 flaky WidgetManagerAutomationTests pre-existing); OS smoke pass.
+- **Nhánh `feat/notes-core` (task #10A, đã merge chưa — đang làm trên nhánh):** Notes lõi `BizNext.Modules.Notes/Core/` (Notebook, Note, INotesService, NotesService) dùng `IModuleStorage` SQLite (`notes.note` / `notes.notebook`, `PayloadSchemaVersion = 1`), không dùng kiểu WPF, sự kiện .NET `NotesChanged(NotesChangeKind, Guid)`; DI đăng ký ở `ShellComposition` với comment TODO (`IBizNextModule` chưa có hook DI). Test mới 13/13 pass; full suite 131/131 pass.
 
 ## Next — 2026-11-30
 
