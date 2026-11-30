@@ -114,13 +114,13 @@ public sealed class NotesViewModelTests : IDisposable
         await vm.RefreshNotesAsync();
         Assert.Empty(vm.Notes);
 
-        vm.IsTrashMode = true;
+        vm.SelectedNotebookId = Guid.Parse("00000000-0000-0000-0000-000000000003");
         await vm.RefreshNotesAsync();
         Assert.Single(vm.Notes);
 
         vm.RestoreNoteCommand.Execute(null);
         await vm.RefreshNotesAsync();
-        vm.IsTrashMode = false;
+        vm.SelectedNotebookId = Guid.Parse("00000000-0000-0000-0000-000000000001");
         await vm.RefreshNotesAsync();
         Assert.Single(vm.Notes);
 

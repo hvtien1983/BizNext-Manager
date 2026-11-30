@@ -13,9 +13,12 @@ namespace BizNext.Modules.Notes.ViewModels;
 
 public sealed partial class NotesViewModel : ObservableObject, IDisposable
 {
+    private static readonly Guid AllNotebookId = Guid.Parse("00000000-0000-0000-0000-000000000001");
+    private static readonly Guid PinnedNotebookId = Guid.Parse("00000000-0000-0000-0000-000000000002");
+    private static readonly Guid TrashNotebookId = Guid.Parse("00000000-0000-0000-0000-000000000003");
+
     private readonly INotesService _service;
     private readonly Timer _autoSaveTimer;
-    private bool _isLoading;
     private bool _disposed;
     private NoteItemViewModel? _pendingSave;
 
@@ -29,13 +32,28 @@ public sealed partial class NotesViewModel : ObservableObject, IDisposable
     private ObservableCollection<string> _tags = new();
 
     [ObservableProperty]
+    private ObservableCollection<string> _sortOptions = new()
+    {
+        "Cập nhật gần nhất",
+        "Tên (A-Z)",
+        "Tên (Z-A)",
+        "Tạo mới nhất"
+    };
+
+    [ObservableProperty]
     private Guid? _selectedNotebookId;
 
     [ObservableProperty]
     private string _selectedTag = string.Empty;
 
     [ObservableProperty]
+    private string _selectedSort = "Cập nhật gần nhất";
+
+    [ObservableProperty]
     private string _searchKeyword = string.Empty;
+
+    [ObservableProperty]
+    private string _notebookSearchKeyword = string.Empty;
 
     [ObservableProperty]
     private NoteItemViewModel? _selectedNote;
@@ -53,13 +71,16 @@ public sealed partial class NotesViewModel : ObservableObject, IDisposable
     private bool _isPinnedEdit;
 
     [ObservableProperty]
-    private bool _isTrashMode;
-
-    [ObservableProperty]
     private string _statusMessage = string.Empty;
 
     [ObservableProperty]
     private bool _isBusy;
+
+    [ObservableProperty]
+    private bool _isLoading;
+
+    [ObservableProperty]
+    private string _errorMessage = string.Empty;
 
     public NotesViewModel(INotesService service)
     {
@@ -69,25 +90,35 @@ public sealed partial class NotesViewModel : ObservableObject, IDisposable
 
     public async Task InitializeAsync(CancellationToken ct = default)
     {
-        if (_isLoading) return;
-        _isLoading = true;
+        if (IsLoading) return;
+        IsLoading = true;
+        IsBusy = true;
+        ErrorMessage = string.Empty;
         try
         {
-            IsBusy = true;
             var notebooks = await _service.ListNotebooks(ct);
             Notebooks.Clear();
-            foreach (var nb in notebooks) Notebooks.Add(new NotebookItemViewModel(nb));
+            Notebooks.Add(new NotebookItemViewModel(AllNotebookId, "Tất cả ghi chú", NotebookSpecialType.All));
+            Notebooks.Add(new NotebookItemViewModel(PinnedNotebookId, "Đã ghim", NotebookSpecialType.Pinned));
+            foreach (var nb in notebooks)
+                Notebooks.Add(new NotebookItemViewModel(nb.Id, nb.Name, NotebookSpecialType.None));
+            Notebooks.Add(new NotebookItemViewModel(TrashNotebookId, "Thùng rác", NotebookSpecialType.Trash));
 
             var tagList = await _service.ListTags(ct);
             Tags.Clear();
             foreach (var t in tagList) Tags.Add(t);
 
             _service.NotesChanged += OnNotesChanged;
+            SelectedNotebookId = AllNotebookId;
             await RefreshNotesAsync(ct);
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
         }
         finally
         {
-            _isLoading = false;
+            IsLoading = false;
             IsBusy = false;
         }
     }
@@ -99,18 +130,31 @@ public sealed partial class NotesViewModel : ObservableObject, IDisposable
 
     public async Task RefreshNotesAsync(CancellationToken ct = default)
     {
-        if (_isLoading) return;
+        if (IsLoading) return;
         var selectedId = SelectedNote?.Id;
+        var includeTrash = SelectedNotebookId == TrashNotebookId;
+        var notebookId = SelectedNotebookId is Guid id && id != AllNotebookId && id != PinnedNotebookId && id != TrashNotebookId
+            ? id
+            : (Guid?)null;
+
         var list = await _service.ListNotes(
-            SelectedNotebookId,
+            notebookId,
             string.IsNullOrWhiteSpace(SelectedTag) ? null : SelectedTag,
             string.IsNullOrWhiteSpace(SearchKeyword) ? null : SearchKeyword,
-            IsTrashMode,
+            includeTrash,
             ct);
+
+        var filtered = list.Where(n =>
+        {
+            if (SelectedNotebookId == PinnedNotebookId) return n.IsPinned && !n.InTrash;
+            return true;
+        });
+
+        var sorted = SortNotes(filtered);
 
         var byId = Notes.ToDictionary(n => n.Id);
         Notes.Clear();
-        foreach (var note in list)
+        foreach (var note in sorted)
         {
             if (byId.TryGetValue(note.Id, out var existing))
             {
@@ -129,6 +173,11 @@ public sealed partial class NotesViewModel : ObservableObject, IDisposable
         UpdateStatus();
     }
 
+    private static IEnumerable<Core.Note> SortNotes(IEnumerable<Core.Note> notes)
+    {
+        return notes.OrderByDescending(n => n.IsPinned).ThenByDescending(n => n.UpdatedAtUtc);
+    }
+
     partial void OnSelectedNoteChanged(NoteItemViewModel? value)
     {
         _ = FlushPendingSaveAsync();
@@ -145,14 +194,41 @@ public sealed partial class NotesViewModel : ObservableObject, IDisposable
         }
     }
 
+    partial void OnSelectedNotebookIdChanged(Guid? value)
+    {
+        _ = RefreshNotesAsync();
+        OnPropertyChanged(nameof(IsTrashView));
+        OnPropertyChanged(nameof(IsInPinnedView));
+    }
+
+    partial void OnSelectedTagChanged(string value) => _ = RefreshNotesAsync();
+    partial void OnSelectedSortChanged(string value) => _ = RefreshNotesAsync();
+    partial void OnSearchKeywordChanged(string value) => _ = RefreshNotesAsync();
+    partial void OnNotebookSearchKeywordChanged(string value) => RefreshNotebooks();
+
     partial void OnEditTitleChanged(string value) => ScheduleAutoSave();
     partial void OnEditBodyChanged(string value) => ScheduleAutoSave();
     partial void OnEditTagsChanged(string value) => ScheduleAutoSave();
     partial void OnIsPinnedEditChanged(bool value) => ScheduleAutoSave();
 
+    public bool HasSelection => SelectedNote is not null;
+    private bool _isTrashView;
+    public bool IsTrashView
+    {
+        get => SelectedNotebookId == TrashNotebookId;
+        set
+        {
+            if (value)
+                SelectedNotebookId = TrashNotebookId;
+            else if (SelectedNotebookId == TrashNotebookId)
+                SelectedNotebookId = AllNotebookId;
+        }
+    }
+    public bool IsInPinnedView => SelectedNotebookId == PinnedNotebookId;
+
     private void ScheduleAutoSave()
     {
-        if (_isLoading || SelectedNote is null || _disposed) return;
+        if (IsLoading || SelectedNote is null || _disposed) return;
         _pendingSave = SelectedNote;
         _autoSaveTimer.Change(800, Timeout.Infinite);
     }
@@ -190,7 +266,7 @@ public sealed partial class NotesViewModel : ObservableObject, IDisposable
     private async Task NewNote()
     {
         await FlushPendingSaveAsync();
-        var note = await _service.CreateNote(SelectedNotebookId, string.Empty, string.Empty);
+        var note = await _service.CreateNote(SelectedNotebookId == AllNotebookId ? null : SelectedNotebookId, string.Empty, string.Empty);
         await RefreshNotesAsync();
         SelectedNote = Notes.FirstOrDefault(n => n.Id == note.Id);
     }
@@ -233,32 +309,21 @@ public sealed partial class NotesViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
-    private async Task ChangeNotebook()
+    private async Task RenameNotebook(Guid id)
     {
-        await FlushPendingSaveAsync();
-        await RefreshNotesAsync();
+        if (id == AllNotebookId || id == PinnedNotebookId || id == TrashNotebookId) return;
+        var nb = Notebooks.FirstOrDefault(n => n.Id == id);
+        if (nb is null) return;
+        // Rename handled via dialog in view; this command placeholder kept for binding
     }
 
     [RelayCommand]
-    private async Task ChangeTagFilter()
+    private async Task DeleteNotebook(Guid id)
     {
-        await FlushPendingSaveAsync();
-        await RefreshNotesAsync();
-    }
-
-    [RelayCommand]
-    private async Task Search()
-    {
-        await FlushPendingSaveAsync();
-        await RefreshNotesAsync();
-    }
-
-    [RelayCommand]
-    private async Task ToggleTrash()
-    {
-        await FlushPendingSaveAsync();
-        IsTrashMode = !IsTrashMode;
-        await RefreshNotesAsync();
+        if (id == AllNotebookId || id == PinnedNotebookId || id == TrashNotebookId) return;
+        await _service.DeleteNotebook(id);
+        await RefreshNotebooks();
+        if (SelectedNotebookId == id) SelectedNotebookId = AllNotebookId;
     }
 
     [RelayCommand]
@@ -266,9 +331,57 @@ public sealed partial class NotesViewModel : ObservableObject, IDisposable
     {
         if (string.IsNullOrWhiteSpace(name)) return;
         await _service.CreateNotebook(name.Trim());
-        var notebooks = await _service.ListNotebooks();
+        await RefreshNotebooks();
+    }
+
+    [RelayCommand]
+    private async Task PinNoteFromList(Guid? id)
+    {
+        if (id is null) return;
+        var note = Notes.FirstOrDefault(n => n.Id == id.Value);
+        if (note is null) return;
+        await _service.SetPinned(note.Id, !note.IsPinned);
+        note.IsPinned = !note.IsPinned;
+    }
+
+    [RelayCommand]
+    private async Task DeleteNoteFromList(Guid? id)
+    {
+        if (id is null) return;
+        await _service.MoveToTrash(id.Value);
+        if (SelectedNote?.Id == id.Value) SelectedNote = null;
+    }
+
+    [RelayCommand]
+    private async Task RestoreNoteFromList(Guid? id)
+    {
+        if (id is null) return;
+        await _service.Restore(id.Value);
+    }
+
+    public Task RefreshNotebooks()
+    {
+        return RefreshNotebooksAsync();
+    }
+
+    private async Task RefreshNotebooksAsync()
+    {
+        var special = Notebooks.Where(n => n.SpecialType != NotebookSpecialType.None && n.SpecialType != NotebookSpecialType.Trash).ToList();
+        var trash = Notebooks.FirstOrDefault(n => n.SpecialType == NotebookSpecialType.Trash);
+        var real = await _service.ListNotebooks();
         Notebooks.Clear();
-        foreach (var nb in notebooks) Notebooks.Add(new NotebookItemViewModel(nb));
+        foreach (var s in special) Notebooks.Add(s);
+        foreach (var nb in real) Notebooks.Add(new NotebookItemViewModel(nb.Id, nb.Name, NotebookSpecialType.None));
+        if (trash is not null) Notebooks.Add(trash);
+        UpdateNotebookCounts();
+    }
+
+    private void UpdateNotebookCounts()
+    {
+        foreach (var nb in Notebooks.Where(n => n.SpecialType == NotebookSpecialType.None))
+        {
+            nb.NoteCount = Notes.Count(n => n.NotebookId == nb.Id && !n.InTrash);
+        }
     }
 
     public void FlushPendingSave()
@@ -309,7 +422,7 @@ public sealed partial class NotesViewModel : ObservableObject, IDisposable
     private void UpdateStatus()
     {
         var count = Notes.Count;
-        StatusMessage = IsTrashMode
+        StatusMessage = IsTrashView
             ? $"{count} mục trong thùng rác"
             : count == 0 ? "Không có ghi chú" : $"{count} ghi chú";
     }
@@ -326,6 +439,7 @@ public sealed partial class NotesViewModel : ObservableObject, IDisposable
     {
         if (_disposed) return;
         _disposed = true;
+        FlushPendingSave();
         _autoSaveTimer.Change(Timeout.Infinite, Timeout.Infinite);
         _autoSaveTimer.Dispose();
         _service.NotesChanged -= OnNotesChanged;

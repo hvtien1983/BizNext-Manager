@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace BizNext.Modules.Notes.ViewModels;
@@ -42,4 +43,23 @@ public sealed partial class NoteItemViewModel : ObservableObject
         UpdatedAtUtc = note.UpdatedAtUtc;
         InTrash = note.InTrash;
     }
+
+    public string DisplayTitle => string.IsNullOrWhiteSpace(Title) ? "Không tiêu đề" : Title;
+
+    public string Preview
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(Body)) return string.Empty;
+            return Body.Length > 100 ? Body.Substring(0, 100) + "…" : Body;
+        }
+    }
+
+    public string UpdatedAtDisplay => UpdatedAtUtc.ToString("dd/MM/yyyy HH:mm");
+
+    public string TagDisplay => string.Join("  ", Tags);
+
+    public bool HasTags => Tags.Length > 0;
+
+    public string PinIconName => IsPinned ? "Pin" : "PinOutline";
 }
