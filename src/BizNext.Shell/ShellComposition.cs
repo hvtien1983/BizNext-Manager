@@ -2,9 +2,11 @@ using System;
 using System.IO;
 using BizNext.Contracts;
 using BizNext.Contracts.Settings;
+using BizNext.Contracts.Storage;
 using BizNext.Contracts.Theming;
 using BizNext.Contracts.Widgets;
 using BizNext.Infrastructure;
+using BizNext.Infrastructure.Local;
 using BizNext.Infrastructure.Modules;
 using BizNext.Infrastructure.Settings;
 using BizNext.Infrastructure.Storage;
@@ -37,6 +39,14 @@ internal static class ShellComposition
         services.AddSingleton(shellSettings);
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IAppPaths, AppPaths>();
+        services.AddSingleton<LocalDatabase>(sp =>
+        {
+            var paths = sp.GetRequiredService<IAppPaths>();
+            var dir = paths.GetUserDirectory("local");
+            Directory.CreateDirectory(dir);
+            return new LocalDatabase(Path.Combine(dir, "data.db"));
+        });
+        services.AddSingleton<IModuleStorage, ModuleStorage>();
         services.AddSingleton<ShellSettingsStore>();
         services.AddSingleton<JsonFileStorage>();
         services.AddSingleton<DashboardLayoutService>();
