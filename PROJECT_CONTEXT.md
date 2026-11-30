@@ -62,7 +62,8 @@
   Notes/QuickScan modules dùng `AppPaths.Root` và `LegacyQuickScanDirectory`.
   Tests: `AppPathsTests` (21 test), `ShellSettingsStoreTests` (3 test).
 - Build Release 0/0; test 102/102 pass (2 flaky WidgetManagerAutomationTests pre-existing); OS smoke pass.
-- **Nhánh `feat/notes-core` (task #10A, đã merge chưa — đang làm trên nhánh):** Notes lõi `BizNext.Modules.Notes/Core/` (Notebook, Note, INotesService, NotesService) dùng `IModuleStorage` SQLite (`notes.note` / `notes.notebook`, `PayloadSchemaVersion = 1`), không dùng kiểu WPF, sự kiện .NET `NotesChanged(NotesChangeKind, Guid)`; DI đăng ký ở `ShellComposition` với comment TODO (`IBizNextModule` chưa có hook DI). Test mới 13/13 pass; full suite 131/131 pass.
+- **Nhánh `feat/notes-core` (task #10A, merged):** Notes lõi `BizNext.Modules.Notes/Core/` (Notebook, Note, INotesService, NotesService) dùng `IModuleStorage` SQLite (`notes.note` / `notes.notebook`, `PayloadSchemaVersion = 1`), không dùng kiểu WPF, sự kiện .NET `NotesChanged(NotesChangeKind, Guid)`; DI đăng ký ở `ShellComposition`. Test mới 13/13 pass; full suite 131/131 pass (trước #10B).
+- **Nhánh `feat/notes-ui` (task #10B):** Notes giao diện `BizNext.Modules.Notes/Views/NotesView.xaml` (3 vùng: danh sách sổ & bộ lọc tag, danh sách ghi chú tìm kiếm/ghim đầu, trình sửa tiêu đề/nội dung/thẻ/ghim/xóa) + `ViewModels/` (CommunityToolkit.Mvvm 8.4.0). Tự lưu debounce 800ms, flush khi chuyển ghi chú và khi `Deactivate`/`Dispose` (`IBizNextModuleLifecycle`). Chế độ thùng rác: xem/khôi phục/xóa vĩnh viễn/dọn (xác nhận ở view). Trạng thái rỗng thân thiện, nạp danh sách bất đồng bộ, không chặn UI. `NotesModule` lazy tạo view, inject `INotesService` qua DI (bỏ TODO). Test `NotesViewModelTests` (4) pass. Shell composition dùng `IBizNextModuleLifecycle.Deactivate/Dispose` khi đóng. Full suite 135 (133 pass; 2 flaky `WidgetManagerAutomationTests` pre-existing khi chạy đầy đủ, pass khi chạy riêng).
 
 ## Next — 2026-11-30
 
