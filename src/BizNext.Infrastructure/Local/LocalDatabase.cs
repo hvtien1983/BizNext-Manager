@@ -1,5 +1,6 @@
 using BizNext.Contracts.Storage;
 using Microsoft.Data.Sqlite;
+using System.IO;
 using System.Text;
 using System.Text.Json;
 
@@ -13,13 +14,31 @@ public sealed class LocalDatabase : IDisposable
 
     public SqliteConnection Open()
     {
-        var conn = new SqliteConnection($"Data Source={_dbPath}");
-        conn.Open();
-        using var cmd = conn.CreateCommand();
-        cmd.CommandText = "PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON;";
-        cmd.ExecuteNonQuery();
-        Migrate(conn);
-        return conn;
+        SqliteConnection? conn = null;
+        try
+        {
+            conn = new SqliteConnection($"Data Source={_dbPath}");
+            conn.Open();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON;";
+            cmd.ExecuteNonQuery();
+            Migrate(conn);
+            return conn;
+        }
+        catch (SqliteException)
+        {
+            conn?.Dispose();
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            var corrupt = _dbPath + $".corrupt-{DateTime.UtcNow:yyyyMMdd}";
+            try { if (File.Exists(_dbPath)) File.Move(_dbPath, corrupt, overwrite: true); } catch { }
+            var conn2 = new SqliteConnection($"Data Source={_dbPath}");
+            conn2.Open();
+            using var cmd = conn2.CreateCommand();
+            cmd.CommandText = "PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON;";
+            cmd.ExecuteNonQuery();
+            Migrate(conn2);
+            return conn2;
+        }
     }
 
     private static void Migrate(SqliteConnection conn)
@@ -72,7 +91,7 @@ CREATE TABLE IF NOT EXISTS SyncCursors (
         tx.Commit();
     }
 
-    public void Dispose() { }
+    public void Dispose() { Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools(); }
 }
 
 public sealed class LocalItemRepository : IItemStore
