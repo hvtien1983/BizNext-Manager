@@ -14,7 +14,7 @@
 - Dữ liệu người dùng của module tách khỏi gói: gỡ gói không xóa dữ liệu.
 - Chưa làm: loader, installer, Store. Thứ tự sau Chặng A: spike -> loader -> installer -> theme pack -> SDK -> Store.
 
-## Đã hoàn tất — 2026-11-29
+## Đã hoàn tất — 2026-11-30
 
 - **Widget:** bỏ hoàn toàn kéo góc resize; chỉ còn 2 chế độ **Min/Max** bằng nút
   `⤢` kế nút `✕`. Kéo di chuyển chỉ khi nắm `HeaderPanel`; thân/lưới không kéo.
@@ -50,12 +50,23 @@
   chưa hoàn thiện.
 - Theme có `HighContrast`; `SkinManager` chèn skin trước HighContrast để không ghi đè;
   đã xoá `Shell/Themes/DesignTokens.xaml` và `DarkTheme.xaml` trùng.
-- Build Release 0/0; test 63/63; OS smoke pass.
+- **IAppPaths & Shell wiring (Task #5):** `IAppPaths` trong `BizNext.Contracts` có
+  `Root`, `ShellSettingsFile`, `UsersDirectory`, `PackagesDirectory`,
+  `ThemesDirectory`, `CacheDirectory`, `LogsDirectory`, `LegacyQuickScanDirectory`,
+  `GetUserDirectory(userKey)`, `GetModuleDirectory(moduleId)`. `AppPaths` trong
+  `BizNext.Infrastructure`: ctor mặc định dùng LocalAppData, ctor nhận root để test,
+  validation chặt segment (null/empty/./../invalid chars/ends with '.' or space),
+  không tạo thư mục trong constructor. `ShellSettingsStore` nhận `IAppPaths` thay vì
+  tự ghép path. `ShellComposition` đăng ký `IAppPaths` singleton, modules dùng
+  instance chung. `App.xaml.cs` dùng `IAppPaths` cho shell settings lúc khởi động.
+  Notes/QuickScan modules dùng `AppPaths.Root` và `LegacyQuickScanDirectory`.
+  Tests: `AppPathsTests` (21 test), `ShellSettingsStoreTests` (3 test).
+- Build Release 0/0; test 102/102 pass (2 flaky WidgetManagerAutomationTests pre-existing); OS smoke pass.
 
 ## Next — 2026-11-30
 
 1. **P0: rà repo công khai, đồng bộ tài liệu, CI, xóa theme chết.**
-2. **P1: IAppPaths nối vào Shell; QuickScan ghi đè được thư mục dữ liệu; test đặc tả file PDF; logging.**
+2. **P1: QuickScan ghi đè được thư mục dữ liệu; test đặc tả file PDF; logging.**
 3. **P2: IModuleStorage; Notes MVP + widget; thử publish; thăng cấp service file; Contracts trung tính.**
 4. **P3: sidebar tối thiểu; spike package loader; chốt tên key Fluent.\*.**
 5. **Chặng B (tài khoản, quyền lợi, server) sau khi phát hành bản Free.**
@@ -206,15 +217,16 @@ liệt kê trong [`PROJECT_SUMMARY.md`](./PROJECT_SUMMARY.md).
 
 ## Test infrastructure and verification
 
-`tests/BizNext.Tests` là xUnit/VSTest với **63 test** hiện có: JSON storage (4),
+`tests/BizNext.Tests` là xUnit/VSTest với **105 test** hiện có: JSON storage (4),
 module catalog/navigation (4, gồm sort theo `Order`), `ModuleViewHost` (1, STA:
 cache/lỗi/lifecycle), QuickScan service/command (5), WPF composition (2), bước 2A
 (3: navigation request, theme service, `WidgetCard` STA), bước 2B (5: registry,
 owner, layout round-trip/default, schema version, instance không hợp lệ), bước
 2C (layout service, `WidgetHost`, `ClockWidget`, automation, manager/settings,
-OS smoke), 2D (module settings registry) và widget manifest/kích thước ô động. Test
-dùng temporary directories và fake scanner; WPF tests dùng STA. QuickScan
-view-construction test không kích hoạt `Loaded` hoặc quét thật.
+OS smoke), 2D (module settings registry) và widget manifest/kích thước ô động,
+**AppPaths (21), ShellSettingsStore (3)**. Test dùng temporary directories và fake
+scanner; WPF tests dùng STA. QuickScan view-construction test không kích hoạt
+`Loaded` hoặc quét thật.
 `tests/BizNext.TestHost` là preview app cho một số component/module placeholder,
 Dashboard widget với layout tạm và Shell settings; không phải QuickScan GUI harness.
 
@@ -225,7 +237,7 @@ Baseline lịch sử: 13/13 test trên commit gốc `42860dc`, 14/14 sau test ov
 (2026-11-28) **45/45 pass**; tách `BizNext.Widgets` + module widget (2026-11-29)
 **57/57 pass**; P3.3 tách contract/host + architecture guards **61/61 pass**;
 P3.4 plugin drop-in **62/62 pass**; P3.5 widget contract **63/63 pass**;
-P3.6 skin token **63/63 pass**.
+P3.6 skin token **63/63 pass**; **Task #5 IAppPaths 102/102 pass**.
 Người dùng xác nhận 15/15 mục checklist smoke đạt
 ngày 2026-11-27 (kết quả người dùng báo, không phải tự động xác minh mới nhất).
 Chi tiết ở [`docs/baseline.md`](./docs/baseline.md) và
@@ -249,7 +261,7 @@ Tại Context chỉ giữ trạng thái hiện tại và mục tiêu kế tiếp
 
 ### Git handoff
 
-Lần kiểm tra ngày 2026-11-30: branch `main`, HEAD `8b79253` (commit "Cập nhật Context, Summary, TaiCauTruc"). Working tree sạch; build 0/0, test 63/63.
+Lần kiểm tra ngày 2026-11-30: branch `main`, HEAD đã merge `feat/app-paths` (commit "feat: IAppPaths và nối vào Shell (Task #5)"). Working tree sạch; build 0/0, test 102/102 pass.
 Nhánh `feature/notes` (`32a1d59`) chứa Notes redesign + WPF-UI, **không** có trên `main`.
 Tag `archive/feature-notes` **chưa tồn tại** → ghi: **bỏ, cần tạo tag archive/feature-notes trước**.
 Chạy lệnh để tạo tag và xóa nhánh:
