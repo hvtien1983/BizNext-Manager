@@ -5,6 +5,7 @@ using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Controls;
 using System.Windows.Media;
+using Xunit;
 using BizNext.Contracts.Widgets;
 using BizNext.Infrastructure.Modules;
 using BizNext.Infrastructure.Storage;
@@ -13,6 +14,7 @@ using BizNext.Tests.TestSupport;
 
 namespace BizNext.Tests.Widgets;
 
+[Trait("Category", "Desktop")]
 public sealed class DashboardViewAutomationTests
 {
     [Fact]

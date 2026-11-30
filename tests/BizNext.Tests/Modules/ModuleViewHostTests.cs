@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using Xunit;
 using BizNext.Contracts;
 using BizNext.Contracts.Models;
 using BizNext.Contracts.Widgets;
@@ -8,6 +9,7 @@ using BizNext.Shell;
 
 namespace BizNext.Tests.Modules;
 
+[Trait("Category", "Desktop")]
 public sealed class ModuleViewHostTests
 {
     [Fact]
