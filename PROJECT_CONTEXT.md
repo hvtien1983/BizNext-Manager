@@ -74,9 +74,33 @@
 
 ## Next — 2026-11-30
 
-1. P8.1: hoàn thiện `ShellNavigation` TopBar/Hybrid, Overlay/backdrop, nested submenu/flyout.
-2. P8.2: auto-responsive 1200/800 và smoke mới.
-3. Kiểm tra kéo-thả bằng chuột thật cho widget sau khi đổi vùng kéo.
+1. **P9.0 — Freeze contract v1:** `ContractVersion`, `ManifestSchemaVersion`,
+   resource key constants, error code plugin/widget; test contract không WPF.
+2. **P9.1 — Resource/theme contract:** danh sách key bắt buộc, validation theme/skin,
+   fallback khi thiếu key; test 4 skin + HighContrast.
+3. **P9.2 — Package/plugin hardening:** manifest version/dependencies/hash/signature,
+   dependency resolution, `.bizpkg` + install/uninstall, tách dữ liệu module.
+4. **P9.3 — Widget contract hardening:** manifest schema version, settings schema,
+   view adapter/lifecycle, test non-WPF view/thumb lỗi/settings invalid.
+5. **P9.4 — Test matrix:** contract/resource/theme/plugin/widget/UI smoke.
+6. Sau P9 mới quay lại **P8.1 ShellNavigation** (TopBar/Hybrid, Overlay, nested).
+
+## Foundation risks — cần theo dõi
+
+- **Contract `object`:** mất type safety; lỗi view chỉ lộ khi runtime. Cần host
+  adapter + contract test.
+- **Plugin loader:** `Assembly.LoadFrom` chưa có version/signature/dependency
+  resolution/isolation; plugin lỗi có thể ảnh hưởng host.
+- **Resource key:** module dùng `DynamicResource`; thiếu key có thể mất style im
+  lặng. Cần resource key contract và validation.
+- **Theme/skin:** `UiSkin` là enum đóng, khó mở rộng theme pack bên thứ ba; thứ tự
+  merge HighContrast/skin dễ vỡ.
+- **WPF test serial:** `xunit.runner.json` ổn định nhưng che lỗi parallel và làm
+  CI chậm hơn.
+- **QuickScan data isolation:** fake scanner không cô lập library/PDF.
+- **Docs drift:** Context/Summary/TAICA phải được cập nhật cùng lúc; lịch sử chỉ
+  giữ ở TAICA.
+- **UI smoke:** chưa cover toàn bộ theme/skin/plugin; cần test matrix P9.4.
 
 ## Project overview
 
@@ -95,9 +119,9 @@ Dashboard. Đã có widget host/dashboard với manifest XML và kích thước 
   `ShellSettingsStore`, `JsonFileStorage`; không còn WPF.
 - `BizNext.Shell`: `ModuleViewHost` (tạo/cache/lifecycle view, cô lập lỗi),
   composition, navigation, theme/skin.
-- `BizNext.DesignSystem`: WPF semantic tokens, Light/Dark themes, shared styles,
-  SVG component và converters; `Material.Icons.WPF` 3.0.2 dùng cho icon module,
-  widget, nút toolbar và trạng thái.
+- `BizNext.DesignSystem`: WPF semantic tokens, Light/Dark/HighContrast themes,
+  4 skin Fluent/Modern/Compact/Glass, shared styles, SVG component và converters;
+  `Material.Icons.WPF` 3.0.2 dùng cho icon module, widget, nút toolbar và trạng thái.
 - `BizNext.Modules.QuickScan`: view, viewmodel, scanner/PDF/library behavior; không
   còn ProjectReference tới DesignSystem, dùng trực tiếp `Material.Icons.WPF`; vẫn
   dùng resource `Fluent.*` từ Shell host. `IAppPaths` được inject từ Shell; không
@@ -118,9 +142,9 @@ không hardcode). `MainWindow` dùng `ModuleViewHost` để tạo/cache view mod
 lỗi khi tạo view hiển thị thẻ lỗi + nút Thử lại (không sập Shell, không lưu lựa
 chọn thất bại); lifecycle `Activate/Deactivate/Dispose` gọi khi module hỗ trợ.
 
-Đây chưa phải kiến trúc ba tầng đích: QuickScan vẫn có một số phụ thuộc trực
-tiếp tới WPF và các đường dẫn local. Chưa có `IAppPaths`, module manifest hay
-Generic Host; widget đã có manifest XML riêng trong thư mục widget. Xem
+Đây đã có Generic Host, `IAppPaths`, module manifest/plugin loader và widget
+manifest; Contracts/Infrastructure không còn WPF; `ModuleViewHost` nằm ở Shell.
+QuickScan vẫn là module WPF nhưng không reference DesignSystem/Shell. Xem
 [`docs/architecture.md`](./docs/architecture.md) và
 [`PROJECT_TAICAUTRUC.md`](./PROJECT_TAICAUTRUC.md).
 
@@ -129,8 +153,9 @@ Generic Host; widget đã có manifest XML riêng trong thư mục widget. Xem
 - BizNext.DesignSystem sở hữu reusable WPF styles, themes, components và
   tokens. Module compose views và consume shared resources; module không tạo
   local UI infrastructure dùng chung.
-- Shell sở hữu Dashboard layout, navigation và lựa chọn theme. Theme setting
-  Light/Dark/System nằm trong Dashboard settings và được lưu ở Shell settings.
+- Shell sở hữu Dashboard layout, navigation và lựa chọn theme/skin. Theme setting
+  Light/Dark/HighContrast/System và skin Fluent/Modern/Compact/Glass nằm trong
+  Dashboard settings và được lưu ở Shell settings.
 - Module sở hữu view composition, feature behavior và feature-specific assets.
   QuickScan settings nằm trong QuickScan.
 - Không lặp lại title Dashboard trong module root view; Shell header hiển thị
@@ -236,45 +261,13 @@ dotnet test .\tests\BizNext.Tests\BizNext.Tests.csproj -c Release
 dotnet run --project .\src\BizNext.Shell\BizNext.Shell.csproj
 ```
 
-## Refactor option B — approved scope and current status
+## Refactor option B — lịch sử
 
 Đã duyệt phương án B: tái cấu trúc từng bước, offline-first, bảo toàn dữ liệu
-và hành vi QuickScan, tái sử dụng BizNext.DesignSystem. Không tự chuyển sang
-giai đoạn sau nếu chưa được duyệt.
-
-- **Step 0 — baseline/smoke:** đã thêm test overwrite JSON và tài liệu
-  `docs/baseline.md`, `docs/smoke-test.md`; người dùng xác nhận checklist đạt.
-- **Step 1A — Shell DI composition:** đã thêm composition root DI; giữ module
-  contract, user paths, navigation và view caching.
-- **Step 1B — Navigation/catalog theo dữ liệu (2026-11-28):** sidebar + Dashboard
-  sinh từ `ModuleCatalog`; `BizNextModuleMetadata` thêm `Icon`/`Order`; bỏ
-  hardcode selection; build 0/0, test đạt.
-- **Step 1C — Vòng đời & lỗi module (2026-11-28):** `ModuleViewHost` +
-  `IBizNextModuleLifecycle` (optional); lỗi tạo view → thẻ lỗi + Thử lại, không
-  sập Shell, không lưu lựa chọn thất bại; build 0/0, test 16/16.
-- **Step 2A — Nền UI/theme/điều hướng (2026-11-28):** `WidgetCard` + trạng thái
-  Loading/Content/Error/Locked trong DesignSystem; `IThemeService`
-  (`ThemeService` bọc `ThemeManager`, map `System`); `NavigationRequest` +
-  `ModuleNavigationService.Navigate` (giữ `SelectModule` cũ). Build 0/0.
-- **Step 2B — Hợp đồng/registry/layout (2026-11-28):** `WidgetDescriptor`
-  (owner Standalone/Module), `WidgetInstance`, `DashboardLayout` (schema version),
-  `IWidget` (Activate/Refresh/Deactivate/Dispose), `WidgetRegistry` (chặn ID
-  trùng), `DashboardLayoutStore` (JSON nguyên tử, giữ provider thiếu, từ chối
-  version mới). Build 0/0, test 23/23.
-- **Step 2C — Home/widget (2026-11-28):** `DashboardView` (thư viện widget
-  inline, lưới ô động theo manifest, kéo-thả di chuyển và kéo góc đổi cỡ, toolbar
-  đổi cỡ/xóa, xác nhận xóa, khôi phục mặc định); `WidgetHost`/`WidgetTile`
-  (Loading/Content/Error/Locked, retry, cô lập lỗi, cache theo `InstanceId`,
-  activate/deactivate); `DashboardLayoutService` (chống va chạm, `FindFreeSlot`,
-  kích thước ô động); 3 widget chuẩn Clock 4×5, Shortcuts 2×2, Greeting 5×6; lưu
-  atomic sau thay đổi, file hỏng không ghi đè. Build 0/0, test 45/45.
-- **Step 2D — Cài đặt & kéo-thả (2026-11-28):** `IModuleSettingsProvider` +
-  `ModuleSettingsRegistry`; `DashboardSettingsWindow` riêng cho Shell và
-  `ModuleSettingsWindow` riêng cho từng module; nút “Cài đặt” module nhỏ trong
-  status bar góc dưới phải (status bar sẽ được bỏ ở phiên sau); QuickScan chuyển sang
-  `QuickScanSettingsProvider`/`QuickScanSettingsView`; widget kéo-thả bằng tiêu đề,
-  manifest XML trong thư mục riêng và kéo góc đổi cỡ trong min/max. Build 0/0, test 45/45.
-- **Not yet authorized:** cache nâng cao và các bước sau vẫn là roadmap.
+và hành vi QuickScan, tái sử dụng BizNext.DesignSystem. Lịch sử chi tiết
+Step 0–2D đã được chuyển sang
+[`PROJECT_TAICAUTRUC.md`](./PROJECT_TAICAUTRUC.md#lịch-sử-refactor-option-b).
+Tại Context chỉ giữ trạng thái hiện tại và mục tiêu kế tiếp.
 
 ### Git handoff
 

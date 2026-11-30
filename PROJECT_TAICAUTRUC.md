@@ -60,7 +60,7 @@ hay di trú dữ liệu nếu chưa được yêu cầu hoặc phê duyệt.
 | P3.5 (2026-11-29) | Widget contract: `IWidget.View` là `object`; `WidgetHost` từ chối view không phải `FrameworkElement` bằng trạng thái Error; architecture test + smoke chờ settings button. Build 0/0, test 63/63, smoke pass. |
 | P3.6 (2026-11-29) | Chuẩn hóa 4 skin dùng cùng bộ token hình dạng/mật độ; `SkinManager.TrySetSkin` validate enum; test token từng skin. Build 0/0, test 63/63, smoke pass. |
 | P8.0 (2026-11-29) | Đồng bộ tài liệu 4 cột/plugin/Generic Host/`ModuleViewHost`; WPF test chạy serial (`xunit.runner.json`) + sửa đo `Window` trong WidgetManager test. Build 0/0, test 63/63. |
-| Tiếp theo (2026-11-30) | P8.1: TopBar/Hybrid, Overlay/backdrop, nested submenu/flyout; P8.2 auto-responsive + smoke. |
+| Tiếp theo (2026-11-30) | P9.0–P9.4: freeze contract/resource key, plugin/package hardening, widget contract, test matrix; sau đó P8.1 ShellNavigation. |
 
 Build baseline là build tăng dần; số cảnh báo chỉ phản ánh lượt build đó.
 Smoke test là kết quả người dùng cung cấp, không phải toàn bộ đều được xác minh
@@ -482,6 +482,28 @@ Các câu hỏi cần chốt ở giai đoạn liên quan:
    Nguồn v2.0 có các mặc định đề xuất, **không coi mặc định là phê duyệt**.
 7. Điều kiện upload lớn, quota reservation, idempotency, bảo mật, backup,
    xóa cloud có xác nhận, retention, sự cố và quyền tổ chức.
+
+## Lịch sử refactor Option B
+
+- **Step 0 — baseline/smoke:** thêm test overwrite JSON, `docs/baseline.md`,
+  `docs/smoke-test.md`; người dùng xác nhận checklist.
+- **Step 1A — Shell DI composition:** composition root DI; giữ module contract,
+  user paths, navigation và view caching.
+- **Step 1B (2026-11-28):** sidebar/Dashboard data-driven từ `ModuleCatalog`;
+  metadata thêm `Icon`/`Order`; bỏ hardcode selection.
+- **Step 1C (2026-11-28):** `ModuleViewHost` + `IBizNextModuleLifecycle`; lỗi tạo
+  view → thẻ lỗi + Thử lại, không sập Shell, không lưu lựa chọn thất bại.
+- **Step 2A (2026-11-28):** `WidgetCard` Loading/Content/Error/Locked;
+  `IThemeService`/`ThemeService`; `NavigationRequest` + `Navigate`.
+- **Step 2B (2026-11-28):** `WidgetDescriptor`/`WidgetInstance`/`DashboardLayout`
+  schema version; `IWidget` lifecycle; `WidgetRegistry`; `DashboardLayoutStore`.
+- **Step 2C (2026-11-28):** `DashboardView`/`WidgetHost`/`WidgetTile`;
+  `DashboardLayoutService`; widget chuẩn; lưu atomic. Các phần inline/kéo góc/status
+  bar đã thay ở 2026-11-29.
+- **Step 2D (2026-11-28):** `IModuleSettingsProvider`/`ModuleSettingsRegistry`;
+  `DashboardSettingsWindow`/`ModuleSettingsWindow`; QuickScan settings provider/view;
+  widget kéo-thả bằng tiêu đề; manifest XML.
+- **Not yet authorized:** cache nâng cao và các bước sau vẫn là roadmap.
 
 ## 8. Bàn giao cho phiên sau
 

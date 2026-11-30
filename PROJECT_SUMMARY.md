@@ -1,42 +1,17 @@
 # BizNext Manager — Project Summary
 
-> **Kiểm kê mã nguồn ngày 2026-11-28.** Đây là mô tả implementation đang có
+> **Kiểm kê mã nguồn ngày 2026-11-29.** Đây là mô tả implementation đang có
 > trong repo, không phải thiết kế đích. Các mục “planned/deferred” được tách
 > khỏi phần đã triển khai. Bỏ qua `bin/`, `obj/` và file build sinh tự động.
-> Cập nhật 2026-11-28: Bước 1B (navigation data-driven) + 1C (ModuleViewHost +
-> lifecycle) + 2A (WidgetCard/IThemeService/NavigationRequest) + 2B
-> (widget contracts/registry/layout store) + 2C (DashboardView/WidgetHost/lưới +
-> widget chuẩn) + 2D (module settings + kéo-thả) + manifest XML/kích thước ô động
-> trên `main`; 45/45 test.
+> HEAD hiện tại: `02f82aa`. Build Release 0 warning/0 error; test 63/63; OS smoke pass.
 >
-> **Đã hoàn tất (2026-11-29):** widget bỏ kéo góc resize, chỉ còn Min/Max bằng
-> nút Material Icon kế nút xoá; kéo di chuyển chỉ bằng dòng tiêu đề;
-> Dashboard lưới 12 cột responsive, ô gần vuông, có ScrollViewer dọc; bỏ status
-> bar; nút cài đặt module lên header trên phải; header 64px. Manifest chỉ còn
-> `<default>`/`<max>`. Tách `BizNext.Widgets`; module đăng ký widget; `IWidget.View`
-> là `object`. Build 0/0, test 57/57, OS smoke pass.
+> **Trạng thái hiện tại:** Notes/Weather đã có view thật; Dashboard có widget
+> host/lưới 12 cột; widget manager 4 cột; 4 skin Fluent/Modern/Compact/Glass;
+> HighContrast theme; plugin loader + Generic Host; `ModuleViewHost` nằm ở Shell.
+> Chưa có account, cloud sync, Store, installer hay package `.bizpkg` hoàn chỉnh.
 >
-> **P3.3 (2026-11-29):** tách triệt để contract/host: `CreateView()` trả `object`;
-> Contracts/Infrastructure bỏ WPF; `ModuleViewHost` sang Shell; QuickScan dùng
-> `DynamicResource` + converter cục bộ; thêm `ArchitectureTests`. Build 0/0,
-> test 61/61, OS smoke pass.
->
-> **P3.4 (2026-11-29):** `BizNext.PluginSample` chỉ reference Contracts; test copy
-> assembly + `modules.json` vào temp và nạp bằng `PluginModuleLoader`; view WPF tạo
-> được. Build 0/0, test 62/62.
->
-> **P3.5 (2026-11-29):** `IWidget.View` là `object`; `WidgetHost` từ chối view
-> không phải `FrameworkElement`; thêm architecture test và smoke chờ settings.
-> Build 0/0, test 63/63, OS smoke pass.
->
-> **P3.6 (2026-11-29):** 4 skin dùng cùng bộ token hình dạng/mật độ;
-> `SkinManager.TrySetSkin` validate enum; test token từng skin. Build 0/0,
-> test 63/63, OS smoke pass.
->
-> **P8.0 (2026-11-29):** đồng bộ tài liệu 4 cột/plugin/Generic Host/`ModuleViewHost`;
-> WPF test chạy serial và sửa đo `Window` trong WidgetManager test. Build 0/0, test 63/63.
->
-> **Tiếp theo (2026-11-30):** P8.1 TopBar/Hybrid, Overlay/backdrop, nested submenu/flyout.
+> **Tiếp theo:** P9 — hoàn thiện “Nền” (contract/version/resource key/plugin
+> hardening/widget contract/test matrix), sau đó mới quay lại P8.1 ShellNavigation.
 
 > **NGUYÊN TẮC QUAN TRỌNG — tách UI/design khỏi phần mềm.** Module/widget không
 > được phụ thuộc WPF/DesignSystem/Shell; third-party chỉ cần drop-in assembly +
@@ -49,15 +24,17 @@
 
 BizNext Manager là ứng dụng Windows WPF, các project giao diện nhắm
 `net10.0-windows`; `ScanCore` nhắm `net10.0`. `BizNext.Shell` là executable
-host Dashboard và các module. Hiện QuickScan là module có nghiệp vụ thực tế;
-Notes và Weather/Calendar mới là module placeholder. Chưa có widget, tài khoản,
-đồng bộ cloud, plugin loader hay Generic Host.
+host Dashboard và các module. QuickScan là module có nghiệp vụ thực tế;
+Notes và Weather/Calendar đã có view thật. Đã có widget host/dashboard, plugin
+loader, Generic Host, HighContrast theme và 4 skin. Chưa có account, cloud sync,
+Store, installer hay package `.bizpkg` hoàn chỉnh.
 
 Kiến trúc hiện tại là modular host với composition root dùng
-`Microsoft.Extensions.DependencyInjection`. Đây chưa phải kiến trúc ba tầng
-mới hoàn chỉnh: QuickScan vẫn có một số phụ thuộc trực tiếp tới đường dẫn,
-WPF và local storage. Lộ trình phương án B, quyết định và phần việc chưa được
-duyệt nằm trong [PROJECT_TAICAUTRUC.md](./PROJECT_TAICAUTRUC.md).
+`Microsoft.Extensions.DependencyInjection` và Generic Host. Contracts và
+Infrastructure không còn WPF; `ModuleViewHost` nằm ở Shell. QuickScan vẫn là
+module WPF nhưng không reference DesignSystem/Shell; dùng `DynamicResource` cho
+resource host. Lộ trình phương án B, quyết định và phần việc chưa được duyệt nằm
+trong [PROJECT_TAICAUTRUC.md](./PROJECT_TAICAUTRUC.md).
 
 ## 2. Cây project và file nguồn
 
@@ -100,12 +77,19 @@ src/
 │   │   └── MaterialIconKindConverter.cs
 │   ├── Utils/
 │   │   ├── MaterialIconKindMapper.cs
+│   │   ├── SkinManager.cs
 │   │   └── ThemeManager.cs
 │   └── Themes/
 │       ├── App.xaml
 │       ├── DesignTokens.xaml
 │       ├── LightTheme.xaml
 │       ├── DarkTheme.xaml
+│       ├── HighContrastTheme.xaml
+│       ├── Skins/
+│       │   ├── Fluent.xaml
+│       │   ├── Modern.xaml
+│       │   ├── Compact.xaml
+│       │   └── Glass.xaml
 │       └── Shared/
 │           ├── ButtonStyles.xaml
 │           ├── ButtonVariantStyles.xaml
@@ -225,9 +209,10 @@ tests/
 │   ├── Modules/PluginDropInTests.cs
 │   ├── Modules/QuickScanTests.cs
 │   ├── Shell/ModuleNavigationTests.cs
-│   └── TestSupport/
-│       ├── TemporaryDirectory.cs
-│       └── TestModule.cs
+│   ├── TestSupport/
+│   │   ├── TemporaryDirectory.cs
+│   │   └── TestModule.cs
+│   └── xunit.runner.json
 ├── BizNext.PluginSample/
 │   ├── SampleModule.cs
 │   └── BizNext.PluginSample.csproj
@@ -239,38 +224,35 @@ tests/
 ```
 
 Tại thời điểm kiểm kê, dưới `src/` và `tests/` có 13 project `.csproj`, gồm
-`BizNext.Widgets` và các file widget contract/params/thumb. Đây là thống kê cấu
-trúc, không bao gồm output build và không phải API cố định.
+`BizNext.Widgets`, `BizNext.PluginSample` và các file widget contract/params/thumb.
+Đây là thống kê cấu trúc, không bao gồm output build và không phải API cố định.
 
-12 project files: `src/BizNext.Contracts/BizNext.Contracts.csproj`,
-`src/BizNext.DesignSystem/BizNext.DesignSystem.csproj`,
-`src/BizNext.Infrastructure/BizNext.Infrastructure.csproj`,
-`src/BizNext.Modules.Notes/BizNext.Modules.Notes.csproj`,
-`src/BizNext.Modules.QuickScan/BizNext.Modules.QuickScan.csproj`,
-`src/BizNext.Modules.WeatherCalendar/BizNext.Modules.WeatherCalendar.csproj`,
-`src/BizNext.Shell/BizNext.Shell.csproj`, `src/BizNext.Widgets/BizNext.Widgets.csproj`,
-`src/ScanCore/ScanCore.csproj`, `src/ScanDevice/ScanDevice.csproj`,
-`tests/BizNext.TestHost/BizNext.TestHost.csproj` và
-`tests/BizNext.Tests/BizNext.Tests.csproj`.
+Danh sách project: `src/BizNext.Contracts`, `src/BizNext.DesignSystem`,
+`src/BizNext.Infrastructure`, `src/BizNext.Modules.Notes`,
+`src/BizNext.Modules.QuickScan`, `src/BizNext.Modules.WeatherCalendar`,
+`src/BizNext.Shell`, `src/BizNext.Widgets`, `src/ScanCore`, `src/ScanDevice`,
+`tests/BizNext.PluginSample`, `tests/BizNext.TestHost`, `tests/BizNext.Tests`.
 
 ## 3. Project references, framework và packages
 
 | Project | Target | Vai trò / dependency đáng chú ý |
 |---|---|---|
-| `BizNext.Contracts` | `net10.0-windows` | Module contract và metadata |
-| `BizNext.DesignSystem` | `net10.0-windows` | Resource dictionaries, style, component WPF; `Material.Icons.WPF` 3.0.2 cho icon dùng chung |
-| `BizNext.Infrastructure` | `net10.0-windows` | Tham chiếu Contracts; catalog, settings, JSON storage |
+| `BizNext.Contracts` | `net10.0-windows` | Module/widget contract, metadata, `IAppPaths`; không `UseWPF` |
+| `BizNext.DesignSystem` | `net10.0-windows` | Resource dictionaries, style, component WPF; `Material.Icons.WPF` 3.0.2; 4 skin + HighContrast |
+| `BizNext.Infrastructure` | `net10.0-windows` | Tham chiếu Contracts; catalog, navigation, settings, JSON storage, plugin loader; không WPF |
 | `BizNext.Modules.QuickScan` | `net10.0-windows` | Tham chiếu Contracts, Infrastructure, ScanCore, ScanDevice; `PDFtoImage` 5.4.0, `Material.Icons.WPF` 3.0.2; dùng `IAppPaths`; không còn DesignSystem |
 | `BizNext.Modules.Notes` | `net10.0-windows` | Tham chiếu Contracts; không còn DesignSystem |
 | `BizNext.Modules.WeatherCalendar` | `net10.0-windows` | Tham chiếu Contracts; không còn DesignSystem |
-| `BizNext.Shell` | `net10.0-windows`, WinExe | Tham chiếu UI/modules và Infrastructure; `Microsoft.Extensions.DependencyInjection` 10.0.0 |
+| `BizNext.Shell` | `net10.0-windows`, WinExe | Composition root Generic Host; `ModuleViewHost`, navigation, theme/skin; tham chiếu UI/modules/Infrastructure |
 | `ScanCore` | `net10.0` | PDF và metadata tài liệu |
 | `ScanDevice` | `net10.0-windows` | Thiết bị WIA/fake; tham chiếu ScanCore |
-| `BizNext.Tests` | `net10.0-windows` | xUnit 2.9.3, VSTest SDK 17.14.1, xUnit VS runner 3.1.4 |
+| `BizNext.Tests` | `net10.0-windows` | xUnit 2.9.3, VSTest SDK 17.14.1, xUnit VS runner 3.1.4; WPF test serial |
+| `BizNext.PluginSample` | `net10.0-windows` | Plugin mẫu chỉ reference Contracts; dùng cho drop-in test |
 | `BizNext.TestHost` | `net10.0-windows`, WinExe | Ứng dụng preview độc lập cho một số view/resources |
 
-`BizNext.Shell` đóng vai trò composition root và đăng ký module tĩnh. Không có
-assembly scanning hoặc plugin discovery.
+`BizNext.Shell` đóng vai trò composition root Generic Host, đăng ký module tĩnh
+và nạp plugin từ `Plugins/modules.json`. Không có Store/installer hay package
+`.bizpkg` hoàn chỉnh.
 
 ## 4. Module contract, catalog, điều hướng và DI
 
@@ -324,8 +306,9 @@ State fields chính của Shell: `App._services`; `MainWindow._moduleCatalog`,
 `_suppressSelection`, `_lastNavigationSucceeded`. MainWindow subscribe
 `SelectedModuleChanged`; view cache + lifecycle do `ModuleViewHost` quản lý.
 
-Chưa dùng Generic Host, `IAppPaths`, module manifest hay data-driven dashboard
-(widget). `IBizNextModuleLifecycle` là lifecycle tùy chọn, không ép module cũ.
+Đã có Generic Host, `IAppPaths`, module manifest/plugin loader và widget manifest.
+`IBizNextModuleLifecycle` là lifecycle tùy chọn, không ép module cũ. `ModuleViewHost`
+nằm ở Shell; Contracts/Infrastructure không còn WPF.
 
 ## 5. Settings và lưu trữ dữ liệu
 
@@ -337,7 +320,7 @@ Chưa dùng Generic Host, `IAppPaths`, module manifest hay data-driven dashboard
   không tồn tại trả default; JSON rỗng/null bị báo `InvalidDataException`;
   ghi dùng file tạm cùng thư mục rồi thay thế file đích, và dọn file tạm.
 - [`ShellSettings`](./src/BizNext.Infrastructure/Settings/ShellSettings.cs):
-  `LastSelectedModuleId`, `Theme`.
+  `LastSelectedModuleId`, `Theme`, `Skin`.
 - [`ShellSettingsStore`](./src/BizNext.Infrastructure/Settings/ShellSettingsStore.cs):
   `LoadAsync`, `SaveAsync`, dùng `JsonFileStorage`.
 - [`ApplicationSettings`](./src/BizNext.Modules.QuickScan/Models/ApplicationSettings.cs):
@@ -527,10 +510,10 @@ assets tương ứng.
 merge token, theme mặc định và các shared style dictionaries.
 [`BizNext.Shell/App.xaml`](./src/BizNext.Shell/App.xaml) nạp DesignSystem
 `DesignTokens.xaml`, `Themes/App.xaml`, rồi Shell-specific styles.
-Shell chọn Light/Dark/HighContrast; `ThemePreference.System` được Shell ánh xạ
-sang Light/Dark bằng Windows preference. `ThemeManager` của DesignSystem có
-`AppTheme.Light/Dark/HighContrast` và `SetTheme`/`ToggleTheme`; HighContrast
-được chèn sau skin để skin không ghi đè.
+Shell chọn Light/Dark/HighContrast và 4 skin Fluent/Modern/Compact/Glass;
+`ThemePreference.System` được Shell ánh xạ sang Light/Dark bằng Windows preference.
+`ThemeManager` của DesignSystem có `AppTheme.Light/Dark/HighContrast` và
+`SetTheme`/`ToggleTheme`; HighContrast được chèn sau skin để skin không ghi đè.
 
 Hai file Shell `src/BizNext.Shell/Themes/DesignTokens.xaml` và `DarkTheme.xaml`
 trùng đã bị xoá. Nguồn tokens/styles dùng chung đang hoạt động là
@@ -590,10 +573,10 @@ thickness. Các key cụ thể gồm:
 
 Các view dùng `DynamicResource` cho brush theo theme; module compose view và
 consume shared components/styles, không tạo thư viện UI riêng. Shell Dashboard
-có sidebar điều hướng, header nội dung, Dashboard cards và cài đặt theme.
-Dashboard settings có ba lựa chọn Sáng/Tối/Theo Windows. QuickScan có tabs,
-DataGrid, scanner controls, page list và dialogs. Notes/Weather views hiện
-chỉ là các card placeholder.
+có sidebar điều hướng, header nội dung, Dashboard cards và cài đặt theme/skin.
+Dashboard settings có 4 lựa chọn Sáng/Tối/Tương phản cao/Theo Windows và 4 skin.
+QuickScan có tabs, DataGrid, scanner controls, page list và dialogs. Notes/Weather
+đã có view thật (Notes đọc/ghi `notes.txt`; Weather dùng `TimeProvider`).
 
 Các control names có ý nghĩa khi kiểm thử/automation:
 
@@ -616,7 +599,8 @@ Các control names có ý nghĩa khi kiểm thử/automation:
 
 ## 8. Test infrastructure và giới hạn
 
-`BizNext.Tests` dùng xUnit/VSTest, gồm **57 test** theo source hiện tại:
+`BizNext.Tests` dùng xUnit/VSTest, gồm **63 test** theo source hiện tại;
+WPF test chạy serial bằng `xunit.runner.json`:
 
 - `JsonFileStorageTests` (4): missing/default + round-trip, JSON corrupt/null,
   atomic overwrite, lỗi serialization giữ file cũ và dọn file tạm.
@@ -627,8 +611,6 @@ Các control names có ý nghĩa khi kiểm thử/automation:
 - `QuickScanTests` (5): command predicate/notification, fake scanner ghi trong
   temporary directory, browser ghép file với metadata, metadata corrupt vẫn
   hiển thị file kèm warning, QuickScan settings round-trip giữ thư mục user set.
-- `WpfCompositionTests` (2): icon resource của Shell; khởi tạo module views,
-  shared resources/theme trên STA thread.
 - `Step2ATests` (3): `Navigate(NavigationRequest)` + từ chối ID sai; `ThemeService`
   áp dụng và phát sự kiện; `WidgetCard` state/message/retry (STA).
 - `Step2BTests` (5): registry chặn ID trùng/lookup không phân biệt hoa thường;
@@ -639,12 +621,12 @@ Các control names có ý nghĩa khi kiểm thử/automation:
   giữ provider lạ, size phải nằm trong Min/Max, kích thước ô động 4×5/5×6 và cột động.
 - `ModuleWidgetTests` (3): Notes đăng ký widget module, provider dùng `noteId`,
   widget không xác định trả null.
-- `WidgetManifestTests` (4): manifest built-in Clock 3×2/Greeting 3×2, reader
-  từ chối manifest sai, reader đọc widget tùy biến và params text/textarea/list/logical,
-  thumb manifest, từ chối type param không hỗ trợ.
-- `WidgetHostTests` (5, STA): render + activate Content, render lần hai không
+- `WidgetManifestTests` (4): manifest built-in Clock 3×2/4×3, Greeting 3×2/4×5,
+  Shortcuts 2×3/3×4, reader từ chối manifest sai, reader đọc widget tùy biến và
+  params text/textarea/list/logical, thumb manifest, từ chối type param không hỗ trợ.
+- `WidgetHostTests` (6, STA): render + activate Content, render lần hai không
   lỗi reparent, lỗi cô lập + retry, provider thiếu → Locked,
-  deactivate/dispose.
+  deactivate/dispose, từ chối view không phải WPF.
 - `ClockWidgetTests` (2, STA): activate render giờ + timer chạy/dừng, refresh
   theo `TimeProvider` giả.
 - `DashboardViewAutomationTests` (1, STA): thêm widget qua service rồi render,
@@ -655,6 +637,13 @@ Các control names có ý nghĩa khi kiểm thử/automation:
 - `ModuleSettingsRegistryTests` (1): tra cứu provider không phân biệt hoa thường,
   chặn module đăng ký trùng.
 - `ModuleManifestTests` (2): đọc manifest plugin enabled, trả rỗng khi thiếu thư mục/file.
+- `PluginDropInTests` (1): sample plugin chỉ reference Contracts; copy assembly +
+  manifest vào temp và nạp bằng `PluginModuleLoader`; view WPF tạo được.
+- `ArchitectureTests` (4): contract không WPF; module không reference
+  DesignSystem/Shell; Infrastructure không `UseWPF`; QuickScan không dùng shared
+  `StaticResource`; `IWidget.View` là `object`.
+- `WpfCompositionTests` (2): icon resource của Shell; khởi tạo module views,
+  shared resources/theme/skin trên STA thread.
 - `RealUserUiSmokeTests` (1, opt-in `BIZNEXT_UI_SMOKE=1`): chạy app Release thật,
   dùng UI Automation + `SendInput` chuột OS để thêm widget, mở QuickScan và cửa sổ
   cài đặt; kiểm tra `dashboard-layout.json`.
@@ -719,9 +708,8 @@ xác minh đường dẫn settings/library/PDF.
 
 ## 10. Trạng thái công việc và ranh giới
 
-- Working branch được kiểm tra: `main`; HEAD trước thay đổi này `ead12fd`
-  (tách `BizNext.Widgets` + module widget). Working tree hiện có quản lý widget,
-  settings instance và preview Dashboard trong TestHost.
+- Working branch được kiểm tra: `main`; HEAD hiện tại `02f82aa`.
+  Working tree sạch; build 0/0, test 63/63, OS smoke pass.
 - Bước 0: baseline test bổ sung, `docs/baseline.md`, `docs/smoke-test.md`.
 - Bước 1A: Shell DI composition root; giữ module contract, đường dẫn, điều hướng.
 - Bước 1B (2026-11-28): sidebar/Dashboard data-driven từ catalog; metadata thêm
@@ -752,7 +740,7 @@ xác minh đường dẫn settings/library/PDF.
   `IWidget.View` là `object`; Notes có module widget; widget chỉ Min/Max; kéo di
   chuyển bằng header; Dashboard lưới 12 cột responsive + scroll dọc; bỏ status
   bar; nút cài đặt module ở header trên phải; header 64px.
-- **Quản lý widget (2026-11-29):** `WidgetManagerWindow` (tìm kiếm, thẻ 3 cột,
+- **Quản lý widget (2026-11-29):** `WidgetManagerWindow` (tìm kiếm, thẻ 4 cột,
   thumb fallback xám, thêm/xóa, cấu hình) mở từ Dashboard; `WidgetInstanceSettingsWindow`
   sinh input theo manifest `params` (text/textarea/num/list/logical);
   `DashboardLayoutService.UpdateSettings`; TestHost preview Dashboard; schema v2
@@ -765,8 +753,8 @@ xác minh đường dẫn settings/library/PDF.
   Shell settings lưu `Skin`; theme chèn trước skin; test 57/57.
 - **P3.1 (2026-11-29):** QuickScan bỏ ProjectReference DesignSystem, dùng trực tiếp
   Material.Icons.WPF; còn phụ thuộc resource `Fluent.*` lúc runtime.
-- **P3.2 (2026-11-29):** Notes/Weather bỏ ProjectReference DesignSystem; placeholder
-  view không dùng type DesignSystem.
+- **P3.2 (2026-11-29):** Notes/Weather bỏ ProjectReference DesignSystem; view thật
+  không dùng type DesignSystem.
 - **P4 (2026-11-29):** QuickScan nhận `IAppPaths` từ Shell, bỏ hardcode LocalAppData;
   storage/settings/scans/library dùng path injected; test 57/57.
 - **P5.1 (2026-11-29):** `ModuleManifestCatalog`/`PluginModuleLoader` đọc
@@ -774,7 +762,7 @@ xác minh đường dẫn settings/library/PDF.
 - **P5.2 (2026-11-29):** ShellComposition chuyển sang Generic Host
   (`Microsoft.Extensions.Hosting`); MainWindow gọi lifecycle module khi đóng; test 57/57.
 - **P6.1 (2026-11-29):** Notes có view ghi chú đọc/ghi `notes.txt`; Weather có view
-  lịch/đồng hồ dùng `TimeProvider`; `UpSidebar.md` vẫn chưa làm.
+  lịch/đồng hồ dùng `TimeProvider`.
 - **P6.2 (2026-11-29):** `ShellNavigation` Expanded/Collapsed/Hidden + auto-responsive
   + hamburger; TopBar/Overlay/nested chưa hoàn thiện; test 57/57.
 - **P7 (2026-11-29):** `ThemePreference.HighContrast` + `HighContrastTheme.xaml`;
@@ -790,11 +778,13 @@ xác minh đường dẫn settings/library/PDF.
 - **P3.6 (2026-11-29):** 4 skin dùng cùng bộ token hình dạng/mật độ;
   `SkinManager.TrySetSkin` validate enum; test token từng skin; test 63/63.
 - **P8.0 (2026-11-29):** đồng bộ tài liệu; WPF test serial + sửa đo `Window`; test 63/63.
+- **UI polish (2026-11-29):** sidebar collapsed/expanded gọn; toolbar widget không
+  nền, Xóa trên phải, Min/Max dưới phải; widget manager 4 cột giới hạn chiều cao.
 - **Material.Icons.WPF (2026-11-29):** thay emoji/glyph ở sidebar, module, widget,
   toolbar Min/Max/Xoá, QuickScan, PDF viewer và trạng thái bằng `MaterialIcon`;
   module metadata dùng tên enum Material; fallback `ViewDashboardOutline`.
-- **Tiếp theo (2026-11-30):** tách UI/design khỏi module/widget, chuẩn hóa
-  `UiSkin`/`SkinManager` cho Fluent/Modern/Compact/Glass.
+- **Tiếp theo (2026-11-30):** P9 — hoàn thiện Nền: contract/version/resource key,
+  plugin/package hardening, widget contract, test matrix; sau đó P8.1 ShellNavigation.
 - Bước tiếp theo (cache nâng cao) chưa được duyệt; chỉ làm theo phạm vi người dùng
   duyệt. Xem [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md) và
   [PROJECT_TAICAUTRUC.md](./PROJECT_TAICAUTRUC.md).
