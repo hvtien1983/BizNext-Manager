@@ -1,10 +1,11 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using BizNext.Contracts;
 using BizNext.Infrastructure.Storage;
 
 namespace BizNext.Infrastructure.Settings;
 
-public sealed class ShellSettingsStore(string settingsPath, JsonFileStorage storage)
+public sealed class ShellSettingsStore(IAppPaths appPaths, JsonFileStorage storage)
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -14,8 +15,8 @@ public sealed class ShellSettingsStore(string settingsPath, JsonFileStorage stor
     };
 
     public Task<ShellSettings> LoadAsync(CancellationToken cancellationToken = default) =>
-        storage.ReadAsync(settingsPath, new ShellSettings(), JsonOptions, cancellationToken);
+        storage.ReadAsync(appPaths.ShellSettingsFile, new ShellSettings(), JsonOptions, cancellationToken);
 
     public Task SaveAsync(ShellSettings settings, CancellationToken cancellationToken = default) =>
-        storage.WriteAtomicallyAsync(settingsPath, settings, JsonOptions, cancellationToken);
+        storage.WriteAtomicallyAsync(appPaths.ShellSettingsFile, settings, JsonOptions, cancellationToken);
 }

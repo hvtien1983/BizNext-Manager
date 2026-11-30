@@ -1,6 +1,8 @@
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using BizNext.Contracts;
+using BizNext.Infrastructure;
 using BizNext.Infrastructure.Settings;
 using BizNext.Infrastructure.Storage;
 using BizNext.Contracts.Models;
@@ -14,8 +16,9 @@ public sealed class JsonFileStorageTests
     public async Task MissingFileReturnsDefaultAndSettingsRoundTrip()
     {
         using var temp = new TemporaryDirectory();
-        var path = Path.Combine(temp.Path, "nested", "settings.json");
-        var store = new ShellSettingsStore(path, new JsonFileStorage());
+        var appPaths = new AppPaths(temp.Path);
+        var store = new ShellSettingsStore(appPaths, new JsonFileStorage());
+        var path = appPaths.ShellSettingsFile;
 
         Assert.Null((await store.LoadAsync()).Theme);
         await store.SaveAsync(new ShellSettings { Theme = ThemePreference.Dark, LastSelectedModuleId = "notes" });
